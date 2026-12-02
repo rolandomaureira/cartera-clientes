@@ -848,9 +848,11 @@ function carterasDeUsuario(u){
 
 // Personas que efectivamente tienen clientes bajo su propio ID (para poder ofrecerlas
 // como "cartera adicional" a otorgar a un asistente).
+// Se ofrece a quien ya tiene clientes y también a todo Encargado, aunque todavía no tenga ninguno (recién creado): si no, no se
+// le podía asignar su asistente hasta que le asignaran clientes.
 function carterasDisponibles(sucursal){
   const ids = new Set(state.clientes.map(c => c.encargadoId).filter(Boolean));
-  let opciones = state.usuarios.filter(u => ids.has(u.id));
+  let opciones = state.usuarios.filter(u => ids.has(u.id) || u.rol === 'Encargado');
   if(sucursal) opciones = opciones.filter(u => u.sucursal === sucursal || u.sucursal === 'Ambas');
   return opciones;
 }
@@ -13127,7 +13129,7 @@ async function quitarCarteraVisible(usuarioId, carteraId){
 // Remuneraciones.
 function carterasDisponiblesRemuneraciones(){
   const ids = new Set((state.clientesRemuneraciones||[]).map(c => c.encargadoId).filter(Boolean));
-  return state.usuarios.filter(u => ids.has(u.id));
+  return state.usuarios.filter(u => ids.has(u.id) || esRolEncargadoRemuneraciones(u.rol));
 }
 
 async function agregarCarteraVisibleRemuneraciones(usuarioId){
