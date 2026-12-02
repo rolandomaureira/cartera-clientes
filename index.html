@@ -12527,6 +12527,7 @@ function usuariosContent(){
         <h2 class="display">Usuarios y Roles</h2>
         <div class="meta">${state.usuarios.length} usuario${state.usuarios.length===1?'':'s'} · los administradores (de cualquier tipo) pueden crear nuevos usuarios</div>
       </div>
+      ${esRolAdmin(currentUser.rol) ? '<button class="btn secondary" onclick="abrirEstandarizarUsuarios()">Estandarizar usuarios</button>' : ''}
     </div>
 
     <div style="overflow-x:auto;">
@@ -12704,18 +12705,305 @@ async function reassignClient(clientId, encargadoId){
   showToast('Cliente reasignado.');
 }
 
+// Usuario = primera letra del nombre + apellido (ver usuarioDesdeNombre); si ya existe, se le agrega un número.
 function generarUsuarioLogin(nombre){
-  const primerNombre = nombre.trim().split(' ')[0]
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  let candidato = primerNombre;
+  const base = usuarioDesdeNombre(nombre) || (partesNombre_(nombre)[0] || '');
+  let candidato = base;
   let n = 1;
   const existentes = new Set(state.usuarios.map(u => (u.usuario||'').toLowerCase()));
   while(existentes.has(candidato)){
     n++;
-    candidato = primerNombre + n;
+    candidato = base + n;
   }
   return candidato;
+}
+
+/* ---------------- ESTANDARIZAR USUARIOS (2026-12-01, pedido por Rolando) ----------------
+   Regla: el usuario de acceso es la primera letra del nombre junto con el apellido, en minúsculas y sin tildes (Pablo Prieto → pprieto).
+   Vale para los usuarios nuevos (generarUsuarioLogin) y, con esta herramienta del Administrador, para los antiguos y para crear a quienes
+   falten del equipo (la lista de personas se pega en pantalla: no va escrita en esta página pública). Los correos del equipo siguen la
+   misma forma: usuario@DOMINIO_CORREO_EQUIPO. Cambiar el usuario no toca las claves (van por id). El aviso por correo lo envía el
+   backend (acción avisarUsuarios): solo escribe a correos ya guardados en el perfil y con texto fijo; nunca incluye la clave. */
+const DOMINIO_CORREO_EQUIPO = 'bpoconsultores.cl';
+
+function partesNombre_(nombre){
+  return String(nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .split(/\s+/).map(p => p.replace(/[^a-z0-9]/g, '')).filter(Boolean);
+}
+
+// Dos palabras = nombre y apellido; tres = nombre y dos apellidos; cuatro o más = dos nombres y los apellidos (se toma el primer
+// apellido). Con una sola palabra no hay apellido y queda vacío (la vista previa pide escribirlo).
+function usuarioDesdeNombre(nombre){
+  const p = partesNombre_(nombre);
+  if(p.length < 2) return '';
+  return p[0][0] + (p.length >= 4 ? p[2] : p[1]);
+}
+
+function tituloNombre_(s){
+  return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|\s)([a-zñáéíóúü])/g, (m, a, b) => a + b.toUpperCase());
+}
+
+let estUsr = null; // { texto, sucursal, completarCorreos, filas, avisos, resultado }
+
+function abrirEstandarizarUsuarios(){
+  if(!esRolAdmin(currentUser.rol)){ showToast('Solo el Administrador puede estandarizar usuarios.'); return; }
+  estUsr = { texto: '', sucursal: 'Temuco', completarCorreos: true, filas: [], avisos: [], resultado: null };
+  estUsrCalcular();
+  renderEstUsr();
+}
+
+function cerrarEstUsr(){
+  estUsr = null; // también descarta las claves mostradas
+  renderEstUsr();
+}
+
+function estUsrPersonas_(texto){
+  return String(texto || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [nom, cargo] = l.split(/[,;\t]/).map(s => (s || '').trim());
+    const rol = /asist/i.test(cargo || '') ? 'Asistente' : (/encarg/i.test(cargo || '') ? 'Encargado' : '');
+    return { nombre: tituloNombre_(nom), rol, linea: l };
+  });
+}
+
+// Arma la lista de cambios: un renglón por usuario existente y uno por cada persona pegada que todavía no tenga usuario.
+function estUsrCalcular(){
+  const filas = state.usuarios.map(u => {
+    const p = partesNombre_(u.name);
+    return {
+      tipo: 'existente', id: u.id, name: u.name, nombreNuevo: '', rol: u.rol, sucursal: u.sucursal, usuarioActual: u.usuario || '',
+      usuarioNuevo: usuarioDesdeNombre(u.name), email: u.email || '', aplicar: p.length >= 2,
+      nota: p.length < 2 ? 'Sin apellido en el nombre: escribe el usuario a mano o corrige el nombre' : (p.length === 3 ? 'Revisa: ¿dos apellidos o dos nombres?' : '')
+    };
+  });
+  const avisos = [];
+  estUsrPersonas_(estUsr.texto).forEach(per => {
+    const p = partesNombre_(per.nombre);
+    if(p.length < 2 || !per.rol){ avisos.push(`Línea no válida (usa «Nombre Apellido, Encargado|Asistente»): ${per.linea}`); return; }
+    const hallado = filas.find(f => {
+      if(f.tipo !== 'existente' || f.emparejado) return false;
+      const q = partesNombre_(f.name);
+      return (q[0] === p[0] && q.includes(p[1])) || (q.length === 1 && q[0] === p[0] && f.sucursal === estUsr.sucursal);
+    });
+    const usuario = usuarioDesdeNombre(per.nombre);
+    if(hallado){
+      hallado.emparejado = true;
+      if(partesNombre_(hallado.name).join(' ') !== p.join(' ')) hallado.nombreNuevo = per.nombre;
+      hallado.usuarioNuevo = usuario; hallado.aplicar = true;
+      hallado.nota = 'Ya existe: se usa su perfil' + (hallado.nombreNuevo ? ' y se completa el nombre' : '');
+    }else{
+      filas.push({ tipo: 'nuevo', id: uid('u'), name: per.nombre, nombreNuevo: '', rol: per.rol, sucursal: estUsr.sucursal, usuarioActual: '', usuarioNuevo: usuario, email: '', aplicar: true, nota: 'Se crea' });
+    }
+  });
+  estUsr.filas = filas;
+  estUsr.avisos = avisos;
+}
+
+function estUsrCorreo_(f){
+  if(f.email) return f.email;
+  if(f.tipo === 'nuevo' || estUsr.completarCorreos) return f.usuarioNuevo ? `${f.usuarioNuevo}@${DOMINIO_CORREO_EQUIPO}` : '';
+  return '';
+}
+
+function estUsrCambia_(f){
+  if(f.tipo === 'nuevo') return f.aplicar;
+  if(!f.aplicar) return false;
+  return f.usuarioNuevo.toLowerCase() !== (f.usuarioActual || '').toLowerCase() || !!f.nombreNuevo || (!f.email && !!estUsrCorreo_(f));
+}
+
+// Usuario que tendrá cada renglón al terminar (los que no se aplican conservan el suyo) y qué renglones chocan o no son válidos.
+function estUsrProblemas_(){
+  const final = f => (f.tipo === 'nuevo' ? (f.aplicar ? f.usuarioNuevo : '') : (f.aplicar && f.usuarioNuevo ? f.usuarioNuevo : f.usuarioActual)).toLowerCase();
+  const cuenta = {};
+  estUsr.filas.forEach(f => { const u = final(f); if(u) cuenta[u] = (cuenta[u] || 0) + 1; });
+  const problemas = new Map();
+  estUsr.filas.forEach((f, i) => {
+    if(!f.aplicar) return;
+    const u = final(f);
+    if(!/^[a-z0-9]{2,40}$/.test(u)) problemas.set(i, 'Usuario no válido (2 a 40 letras o números, sin espacios)');
+    else if(cuenta[u] > 1) problemas.set(i, 'Ese usuario ya está en uso por otra persona');
+  });
+  return problemas;
+}
+
+function estUsrEditar(i, valor){
+  const f = estUsr.filas[i];
+  if(!f) return;
+  f.usuarioNuevo = String(valor || '').trim().toLowerCase();
+  renderEstUsr();
+}
+
+function estUsrMarcar(i, marcado){
+  if(estUsr.filas[i]) estUsr.filas[i].aplicar = !!marcado;
+  renderEstUsr();
+}
+
+function estUsrRevisar(){
+  const t = document.getElementById('euTexto'), s = document.getElementById('euSucursal');
+  if(t) estUsr.texto = t.value;
+  if(s) estUsr.sucursal = s.value;
+  estUsrCalcular();
+  renderEstUsr();
+}
+
+function renderEstUsr(){
+  const root = document.getElementById('modalRoot');
+  if(!root) return;
+  if(!estUsr){ root.innerHTML = ''; return; }
+  if(estUsr.resultado){ root.innerHTML = estUsrResultadoHtml_(); return; }
+  const problemas = estUsrProblemas_();
+  const cambios = estUsr.filas.filter(estUsrCambia_);
+  const nuevos = cambios.filter(f => f.tipo === 'nuevo').length;
+  const fila = (f, i) => {
+    const prob = problemas.get(i);
+    return `
+      <tr style="${prob ? 'background:#FBE9E7;' : ''}">
+        <td><input type="checkbox" ${f.aplicar ? 'checked' : ''} onchange="estUsrMarcar(${i}, this.checked)"></td>
+        <td>${f.tipo === 'nuevo' ? '<span class="estado-pill chip-green">Nuevo</span> ' : ''}${escapeHtml(f.name)}${f.nombreNuevo ? `<div class="pt-sub">→ ${escapeHtml(f.nombreNuevo)}</div>` : ''}<div class="pt-sub">${escapeHtml(f.rol || '')} · ${escapeHtml(f.sucursal || '')}</div></td>
+        <td class="mono">${escapeHtml(f.usuarioActual || '—')}</td>
+        <td><input type="text" value="${escapeAttr(f.usuarioNuevo)}" onchange="estUsrEditar(${i}, this.value)" style="width:140px;"></td>
+        <td style="font-size:12px;">${escapeHtml(estUsrCorreo_(f) || '—')}${f.email ? '' : (estUsrCorreo_(f) ? '<div class="pt-sub">(se completa)</div>' : '')}</td>
+        <td style="font-size:12px;color:${prob ? 'var(--danger)' : '#6b6a5f'};">${escapeHtml(prob || f.nota || (estUsrCambia_(f) ? 'Se actualiza' : 'Sin cambios'))}</td>
+      </tr>`;
+  };
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal-card" style="max-width:1000px;">
+        <div class="modal-head">
+          <h3 class="display">Estandarizar usuarios</h3>
+          <button class="switch-btn" onclick="cerrarEstUsr()">Cerrar</button>
+        </div>
+        <p style="font-size:13px;color:#6b6a5f;margin:0 0 12px;">Usuario = primera letra del nombre + apellido (Pablo Prieto → pprieto). Revisa la lista, corrige lo que haga falta y aplica: se cambian los usuarios, se crean los que faltan y cada persona recibe un aviso por correo (nunca con la clave).</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px;">
+          <div style="flex:1;min-width:320px;">
+            <label class="pt-fl">Equipo por crear (una persona por línea: Nombre Apellido, Encargado o Asistente)</label>
+            <textarea id="euTexto" class="pt-area" rows="5" placeholder="Pablo Silva, Encargado&#10;Camila Gutierrez, Asistente">${escapeHtml(estUsr.texto)}</textarea>
+          </div>
+          <div>
+            <label class="pt-fl">Sucursal de esas personas</label>
+            <select id="euSucursal"><option value="Temuco" ${estUsr.sucursal === 'Temuco' ? 'selected' : ''}>Temuco</option><option value="Concepcion" ${estUsr.sucursal === 'Concepcion' ? 'selected' : ''}>Concepción</option></select>
+            <div style="margin-top:8px;"><button class="btn secondary small" onclick="estUsrRevisar()">Revisar lista</button></div>
+          </div>
+        </div>
+        ${estUsr.avisos.map(a => `<div class="msg-doc error">${escapeHtml(a)}</div>`).join('')}
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 10px;"><input type="checkbox" ${estUsr.completarCorreos ? 'checked' : ''} onchange="estUsr.completarCorreos = this.checked; renderEstUsr();"> Completar con usuario@${DOMINIO_CORREO_EQUIPO} los correos que estén vacíos</label>
+        <div style="overflow:auto;max-height:46vh;">
+          <table>
+            <thead><tr><th></th><th>Persona</th><th>Usuario actual</th><th>Usuario nuevo</th><th>Correo</th><th>Estado</th></tr></thead>
+            <tbody>${estUsr.filas.map(fila).join('')}</tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:14px;">
+          <span style="flex:1;font-size:13px;color:#6b6a5f;">${cambios.length} cambio${cambios.length === 1 ? '' : 's'} (${nuevos} usuario${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'})${problemas.size ? ` · <b style="color:var(--danger);">${problemas.size} por corregir</b>` : ''}</span>
+          <button class="btn secondary" onclick="cerrarEstUsr()">Cancelar</button>
+          <button class="btn" id="euAplicarBtn" ${(problemas.size || !cambios.length) ? 'disabled' : ''} onclick="estUsrAplicar()">Aplicar y avisar por correo</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function estUsrResultadoHtml_(){
+  const r = estUsr.resultado;
+  const claves = r.nuevos.map(n => `${n.name} — usuario: ${n.usuario} — clave: ${n.clave}`).join('\n');
+  return `
+    <div class="modal-backdrop">
+      <div class="modal-card" style="max-width:760px;">
+        <div class="modal-head"><h3 class="display">Listo</h3><button class="switch-btn" onclick="cerrarEstUsr()">Cerrar</button></div>
+        <p style="margin:0 0 8px;"><b>${r.renombrados}</b> usuario${r.renombrados === 1 ? '' : 's'} actualizado${r.renombrados === 1 ? '' : 's'} y <b>${r.nuevos.length}</b> creado${r.nuevos.length === 1 ? '' : 's'}.</p>
+        <p style="margin:0 0 12px;font-size:13px;">${escapeHtml(r.correo)}</p>
+        ${r.nuevos.length ? `
+          <div class="msg-doc error"><b>Claves de los usuarios nuevos: se muestran una sola vez.</b> Entrégalas por un canal seguro y aparte del correo (el correo solo informa el usuario).</div>
+          <textarea class="pt-area" rows="${Math.min(14, r.nuevos.length + 1)}" readonly onclick="this.select()">${escapeHtml(claves)}</textarea>` : ''}
+        <div style="margin-top:14px;"><button class="btn" onclick="cerrarEstUsr()">Cerrar</button></div>
+      </div>
+    </div>`;
+}
+
+async function enviarAvisosUsuarios_(items){
+  try{
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ accion: 'avisarUsuarios', items, urlApp: location.origin + location.pathname, token: API_TOKEN })
+    });
+    const data = await res.json().catch(() => null);
+    return data || { ok: false, error: 'sin_respuesta' };
+  }catch(e){
+    console.error('No se pudo pedir el aviso por correo:', e);
+    return { ok: false, error: 'red' };
+  }
+}
+
+async function estUsrAplicar(){
+  if(!estUsr || !esRolAdmin(currentUser.rol)) return;
+  if(estUsrProblemas_().size) return;
+  const cambios = estUsr.filas.filter(estUsrCambia_);
+  if(!cambios.length) return;
+  const nuevos = cambios.filter(f => f.tipo === 'nuevo');
+  if(!confirm(`Se actualizarán ${cambios.length - nuevos.length} usuario(s) y se crearán ${nuevos.length}. Después se enviará el aviso por correo. ¿Continuar?`)) return;
+  const boton = document.getElementById('euAplicarBtn');
+  if(boton){ boton.disabled = true; boton.textContent = 'Aplicando…'; }
+
+  // 1) Claves de los usuarios nuevos primero: si no se pueden guardar, no queda nadie sin acceso (ni nada a medias).
+  const claves = [];
+  if(nuevos.length){
+    const conClave = [];
+    for(const f of nuevos){ const pass = generatePassword(); conClave.push({ f, pass, hash: await sha256(pass) }); }
+    if(typeof claveUsuarioBackend === 'function'){
+      for(const c of conClave){
+        const r = await claveUsuarioBackend('establecer', c.f.id, c.hash);
+        if(!r.ok){ showToast(mensajeErrorClaveUsuario_(r)); renderEstUsr(); return; }
+      }
+    }else{
+      if(!(await ensureCredsLoaded())){ renderEstUsr(); return; }
+      conClave.forEach(c => { creds.usuarios[c.f.id] = c.hash; });
+      if(!(await guardarCredsAhora())){ conClave.forEach(c => { delete creds.usuarios[c.f.id]; }); renderEstUsr(); return; }
+    }
+    conClave.forEach(c => claves.push({ name: c.f.nombreNuevo || c.f.name, usuario: c.f.usuarioNuevo, clave: c.pass }));
+  }
+
+  // 2) Perfiles: se guardan de inmediato y se espera la confirmación del servidor (el aviso lee lo guardado).
+  const antes = JSON.parse(JSON.stringify(state.usuarios));
+  const items = [];
+  cambios.forEach(f => {
+    const correo = estUsrCorreo_(f);
+    if(f.tipo === 'nuevo'){
+      const u = { id: f.id, name: f.name, rol: f.rol, usuario: f.usuarioNuevo, sucursal: f.sucursal, email: correo };
+      if(esRolAsistente(f.rol)) u.carterasVisibles = [];
+      state.usuarios.push(u);
+      items.push({ id: f.id, tipo: 'nuevo' });
+    }else{
+      const u = state.usuarios.find(x => x.id === f.id);
+      if(!u) return;
+      const anterior = u.usuario || '';
+      if(f.nombreNuevo) u.name = f.nombreNuevo;
+      u.usuario = f.usuarioNuevo;
+      if(!u.email && correo) u.email = correo;
+      if(anterior.toLowerCase() !== f.usuarioNuevo.toLowerCase()) items.push({ id: f.id, tipo: 'cambio', anterior: anterior.toLowerCase() });
+    }
+  });
+  const { cambios: filas, eliminados } = calcularDiffColeccion('usuarios', state.usuarios);
+  const enviado = JSON.parse(JSON.stringify(state.usuarios));
+  usuariosSaveDebouncer.cancel();
+  const ok = await kvMergeColeccion('usuarios', filas, eliminados);
+  if(!ok){
+    state.usuarios = antes;
+    showToast('No se pudieron guardar los usuarios. No se envió ningún aviso. (Si ya se crearon claves, se pueden reintentar sin problema.)');
+    renderEstUsr();
+    return;
+  }
+  baseSnapshots.usuarios = enviado;
+  registrarAuditoria('usuarios');
+
+  // 3) Aviso por correo (el servidor solo escribe a correos ya guardados en el perfil).
+  let correo = 'No había nadie a quien avisar.';
+  if(items.length){
+    const r = await enviarAvisosUsuarios_(items);
+    if(r && r.ok) correo = `Aviso por correo enviado a ${r.enviados} persona${r.enviados === 1 ? '' : 's'}${(r.sinCorreo || []).length ? `; ${r.sinCorreo.length} sin correo válido en su perfil` : ''}${(r.errores || []).length ? `; ${r.errores.length} con error` : ''}.`;
+    else correo = 'Los usuarios quedaron actualizados, pero el aviso por correo NO se pudo enviar (' + ((r && r.error) || 'sin respuesta') + '). Avísales por otro medio.';
+  }
+  estUsr.resultado = { nuevos: claves, renombrados: cambios.length - nuevos.length, correo };
+  renderApp();
+  renderEstUsr();
 }
 
 async function addUsuario(){
