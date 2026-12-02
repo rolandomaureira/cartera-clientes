@@ -799,7 +799,102 @@ function clearBulkSelections(){ f29Selected.clear(); facturaSelected.clear(); re
 // Sub-pestaña activa dentro de "Obligaciones Tributarias".
 let obligacionesSubTab = 'confeccion-iva';
 
-const ROLES_DISPONIBLES = ['Administrador', 'Contabilidad', 'TAX', 'Encargado', 'Asistente', 'Encargado Remuneraciones', 'Asistente Remuneraciones'];
+/* ---------------- CONTABILIDAD POR SUCURSAL (2026-12-01, pedido de Rolando) ----------------
+   El rol «Contabilidad» se divide en «Contabilidad Concepción» y «Contabilidad Temuco». En los datos el rol guardado sigue siendo
+   'Contabilidad' (el servidor, Code.gs, lo reconoce por ese nombre exacto para dar acceso contable) y lo que distingue a cada uno es
+   su sucursal ('Concepcion' | 'Temuco'); las etiquetas de abajo son lo que se ve y se elige en pantalla. Una persona 'Contabilidad'
+   con sucursal 'Ambas' (el rol de antes) sigue viendo todo. Cada Contabilidad por sucursal recibe SOLO la información de su
+   sucursal: clientes, obligaciones, F-29, trabajos especiales y requerimientos (ver recorte en las funciones obtener*Backend y en
+   aplicarAlcanceEstadoPrevio_). El recorte se hace al cargar y la base de comparación de guardado queda en el mismo subconjunto,
+   así que guardar no toca ni borra lo de la otra sucursal. Es control de pantalla, igual que ACCESO_TABS: el servidor sigue
+   entregando por rol lo mismo que antes. Las pestañas que ve este rol no cambian (ver ACCESO_TABS, código CON). */
+const ROL_CONT_CONCEPCION = 'Contabilidad Concepción';
+const ROL_CONT_TEMUCO = 'Contabilidad Temuco';
+const ROLES_DISPONIBLES = ['Administrador', ROL_CONT_CONCEPCION, ROL_CONT_TEMUCO, 'TAX', 'Encargado', 'Asistente', 'Encargado Remuneraciones', 'Asistente Remuneraciones'];
+
+// Lo que se muestra como rol de una persona (Contabilidad + sucursal → «Contabilidad Concepción» / «Contabilidad Temuco»).
+function etiquetaRolUsuario(u){
+  if(!u) return '';
+  if(u.rol === 'Contabilidad'){
+    if(u.sucursal === 'Concepcion') return ROL_CONT_CONCEPCION;
+    if(u.sucursal === 'Temuco') return ROL_CONT_TEMUCO;
+  }
+  return u.rol || '';
+}
+
+// Al revés: de la etiqueta elegida en un <select> al rol guardado y, si el rol la fija, la sucursal.
+function rolDesdeEtiqueta_(etiqueta){
+  if(etiqueta === ROL_CONT_CONCEPCION) return { rol: 'Contabilidad', sucursal: 'Concepcion' };
+  if(etiqueta === ROL_CONT_TEMUCO) return { rol: 'Contabilidad', sucursal: 'Temuco' };
+  return { rol: etiqueta, sucursal: null };
+}
+
+// Sucursal a la que queda limitada una persona ('Concepcion' | 'Temuco'), o null si ve todo.
+function sucursalAlcance(u){
+  return u && u.rol === 'Contabilidad' && (u.sucursal === 'Concepcion' || u.sucursal === 'Temuco') ? u.sucursal : null;
+}
+function alcanceActual_(){ return currentUser ? sucursalAlcance(currentUser) : null; }
+
+let alcanceClientesCrudos_ = null; // Promise con la respuesta de obtenerClientes SIN recortar (hace falta para ubicar por sucursal las obligaciones, F-29 y trabajos especiales)
+let alcanceRecortado_ = false;     // true mientras state.obligaciones / state.estimacionesF29 sean el subconjunto de una sucursal
+
+function clientesCrudosAlcance_(usuarioId){
+  if(!alcanceClientesCrudos_){
+    alcanceClientesCrudos_ = fetchBackendConReintento_({ accion: 'obtenerClientes', usuarioId }).then(d => {
+      if(!d || !Array.isArray(d.clientes)){ alcanceClientesCrudos_ = null; return null; }
+      return d;
+    });
+  }
+  return alcanceClientesCrudos_;
+}
+async function mapaSucursalClientes_(usuarioId){
+  const d = await clientesCrudosAlcance_(usuarioId);
+  return d ? new Map(d.clientes.map(c => [c.id, c.sucursal])) : null;
+}
+
+function usuarioEnAlcance_(u, suc){ return !suc || u.sucursal === suc || u.sucursal === 'Ambas'; }
+// Personas con las que puede trabajar quien está limitado a una sucursal (las de su sucursal y las de ambas); el resto ve a todos.
+function usuariosEnAlcance_(){
+  const suc = alcanceActual_();
+  return (state.usuarios || []).filter(u => usuarioEnAlcance_(u, suc));
+}
+function participantesEnSucursal_(ids, suc){
+  return ids.some(id => { const u = (state.usuarios || []).find(x => x.id === id); return !!u && u.sucursal === suc; });
+}
+// Un requerimiento no tiene cliente: pertenece a la sucursal de quien lo creó o de alguno de sus destinatarios.
+function reqEnAlcance_(r, suc){
+  return participantesEnSucursal_([r.creadoPor].concat(dirigidoAIds(r)).filter(Boolean), suc);
+}
+// Un trabajo especial va por la sucursal de su cliente; sin cliente (o si ya no existe), por la de quien lo asignó o lo recibe.
+function trabajoEnAlcance_(t, mapa, suc){
+  if(t.clienteId && mapa.has(t.clienteId)) return mapa.get(t.clienteId) === suc;
+  return participantesEnSucursal_([t.asignadoA, t.asignadoPor].filter(Boolean), suc);
+}
+
+// Obligaciones y F-29 se cargan antes de entrar (loadState) completas; para quien está limitado a una sucursal se vuelven a leer y se
+// recortan por la sucursal de su cliente. Si la sesión anterior de esta misma página estaba recortada y la actual no, se leen
+// completas de nuevo (si no, quedaría el subconjunto de la sucursal anterior).
+async function aplicarAlcanceEstadoPrevio_(){
+  const suc = alcanceActual_();
+  if(!suc && !alcanceRecortado_) return;
+  const valores = await kvGetMany(['obligaciones', 'estimacionesF29']);
+  const mapa = suc ? await mapaSucursalClientes_(currentUser.id) : null;
+  const fallo = !('obligaciones' in valores) || !('estimacionesF29' in valores) || (suc && !mapa);
+  if(fallo){
+    if(suc){ state.obligaciones = []; state.estimacionesF29 = []; actualizarBaseSnapshot('obligaciones', []); actualizarBaseSnapshot('estimacionesF29', []); alcanceRecortado_ = true; }
+    showToast('No se pudieron cargar las obligaciones y F-29. Recarga la página.');
+    return;
+  }
+  ['obligaciones', 'estimacionesF29'].forEach(nombre => {
+    let lista = [];
+    try{ lista = valores[nombre] ? JSON.parse(valores[nombre]) : []; }catch(e){ lista = []; }
+    if(!Array.isArray(lista)) lista = [];
+    if(suc) lista = lista.filter(x => mapa.get(x.clienteId) === suc);
+    state[nombre] = lista;
+    actualizarBaseSnapshot(nombre, lista);
+  });
+  alcanceRecortado_ = !!suc;
+}
 function esRolAdmin(rol){ return typeof rol === 'string' && rol.startsWith('Administrador'); }
 // Igualdad exacta (antes era rol.startsWith('Asistente')): con 'Asistente
 // Remuneraciones' agregado a ROLES_DISPONIBLES, el prefijo también lo habría
@@ -1226,7 +1321,9 @@ async function obtenerRequerimientosBackend(usuarioId){
   const data = await fetchBackendConReintento_({ accion: 'obtenerRequerimientos', usuarioId });
   if(!data){ coleccionesConErrorDeCarga.add('requerimientos'); return []; }
   coleccionesConErrorDeCarga.delete('requerimientos');
-  return Array.isArray(data.requerimientos) ? data.requerimientos : [];
+  const lista = Array.isArray(data.requerimientos) ? data.requerimientos : [];
+  const suc = alcanceActual_();
+  return suc ? lista.filter(r => reqEnAlcance_(r, suc)) : lista;
 }
 
 // Mismo patrón que obtenerRequerimientosBackend. El criterio de visibilidad
@@ -1236,10 +1333,12 @@ async function obtenerRequerimientosBackend(usuarioId){
 // nadie que hoy vea la lista completa deja de verla.
 async function obtenerTrabajosEspecialesBackend(usuarioId){
   if(!BACKEND_URL) return [];
-  const data = await fetchBackendConReintento_({ accion: 'obtenerTrabajosEspeciales', usuarioId });
-  if(!data){ coleccionesConErrorDeCarga.add('trabajosEspeciales'); return []; }
+  const suc = alcanceActual_();
+  const [data, mapa] = await Promise.all([fetchBackendConReintento_({ accion: 'obtenerTrabajosEspeciales', usuarioId }), suc ? mapaSucursalClientes_(usuarioId) : null]);
+  if(!data || (suc && !mapa)){ coleccionesConErrorDeCarga.add('trabajosEspeciales'); return []; }
   coleccionesConErrorDeCarga.delete('trabajosEspeciales');
-  return Array.isArray(data.trabajosEspeciales) ? data.trabajosEspeciales : [];
+  const lista = Array.isArray(data.trabajosEspeciales) ? data.trabajosEspeciales : [];
+  return suc ? lista.filter(t => trabajoEnAlcance_(t, mapa, suc)) : lista;
 }
 
 // Mismo patrón que obtenerRequerimientosBackend/obtenerTrabajosEspecialesBackend.
@@ -1251,10 +1350,12 @@ async function obtenerTrabajosEspecialesBackend(usuarioId){
 // quedaría en blanco en "Mis trabajos especiales" para quien lo reciba.
 async function obtenerClientesBackend(usuarioId){
   if(!BACKEND_URL) return [];
-  const data = await fetchBackendConReintento_({ accion: 'obtenerClientes', usuarioId });
+  const suc = alcanceActual_();
+  const data = suc ? await clientesCrudosAlcance_(usuarioId) : await fetchBackendConReintento_({ accion: 'obtenerClientes', usuarioId });
   if(!data){ coleccionesConErrorDeCarga.add('clientes'); return []; }
   coleccionesConErrorDeCarga.delete('clientes');
-  return Array.isArray(data.clientes) ? data.clientes : [];
+  const lista = Array.isArray(data.clientes) ? data.clientes : [];
+  return suc ? lista.filter(c => c.sucursal === suc) : lista;
 }
 
 // Mismo patrón que las demás. Sin concepto de cartera: el servidor devuelve
@@ -1962,11 +2063,13 @@ async function enterAsUsuario(id){
   // (actualizarBaseSnapshot) tiene que quedar en ese mismo subconjunto, o el
   // próximo guardado interpretaría como "borrado" cualquier fila ajena
   // (invisible para este usuario, pero presente en el backend).
+  alcanceClientesCrudos_ = null;
   const resultados = await Promise.all(CARGA_INICIAL_USUARIO.map(c => c.fetch(currentUser.id)));
   CARGA_INICIAL_USUARIO.forEach((c, i) => {
     state[c.clave] = resultados[i];
     actualizarBaseSnapshot(c.clave, state[c.clave]);
   });
+  await aplicarAlcanceEstadoPrevio_();
   renderErrorCargaBanner();
   renderApp(); // ya incluye renderNotifBell() al final
 }
@@ -1975,11 +2078,13 @@ async function reintentarCargaFallida(){
   if(!currentUser || !coleccionesConErrorDeCarga.size) return;
   const pendientes = CARGA_INICIAL_USUARIO.filter(c => coleccionesConErrorDeCarga.has(c.clave));
   showToast('Reintentando...');
+  alcanceClientesCrudos_ = null;
   const resultados = await Promise.all(pendientes.map(c => c.fetch(currentUser.id)));
   pendientes.forEach((c, i) => {
     state[c.clave] = resultados[i];
     actualizarBaseSnapshot(c.clave, state[c.clave]);
   });
+  if(pendientes.some(c => c.clave === 'clientes' || c.clave === 'trabajosEspeciales')) await aplicarAlcanceEstadoPrevio_();
   renderErrorCargaBanner();
   renderApp();
 }
@@ -2009,8 +2114,8 @@ function showWhoami(){
   const badge = document.getElementById('roleBadge');
   box.style.display = 'flex';
   badge.innerHTML = currentUser.isAdmin
-    ? `<span class="role-badge admin">${escapeHtml(currentUser.name)} · ${escapeHtml(currentUser.rol)}</span>`
-    : `<span class="role-badge encargado">${escapeHtml(currentUser.name)} · ${escapeHtml(currentUser.rol)}</span>`;
+    ? `<span class="role-badge admin">${escapeHtml(currentUser.name)} · ${escapeHtml(etiquetaRolUsuario(currentUser))}</span>`
+    : `<span class="role-badge encargado">${escapeHtml(currentUser.name)} · ${escapeHtml(etiquetaRolUsuario(currentUser))}</span>`;
   renderUFBadge();
   renderDolarBadge();
   renderNotifBell();
@@ -2355,6 +2460,7 @@ function currentList(unassigned){
 }
 
 function sucursalFilterBar(){
+  if(alcanceActual_()) return ''; // Contabilidad Concepción / Temuco ya ve solo su sucursal
   const sucursales = ['Concepcion', 'Temuco'];
   return `
     <div class="filter-bar" style="margin-bottom:10px;">
@@ -5288,14 +5394,15 @@ function buscarUsuarioPorNombre(nombre){
 // importar el "Tipo" elegido. Selección múltiple por checkboxes.
 function renderDirigidoAField(tipo, seleccionPrevia){
   const seleccionados = new Set(seleccionPrevia || []);
-  const opciones = [...state.usuarios].sort((a,b) => a.name.localeCompare(b.name, 'es'));
+  const suc = alcanceActual_();
+  const opciones = [...state.usuarios].filter(u => usuarioEnAlcance_(u, suc) || seleccionados.has(u.id)).sort((a,b) => a.name.localeCompare(b.name, 'es'));
   return `
     <input type="hidden" id="reqDirigidoA" value="${opciones.filter(o=>seleccionados.has(o.id)).map(o=>o.id).join(',')}">
     <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;border:1px solid #d1d5db;border-radius:12px;padding:10px 14px;background:#fff;">
       ${opciones.length ? opciones.map(o => `
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:#374151;">
           <input type="checkbox" class="reqDirigidoACheck" value="${o.id}" ${seleccionados.has(o.id)?'checked':''} onchange="actualizarReqDirigidoA()">
-          ${escapeHtml(o.name)}${o.rol ? ` <span style="color:#9ca3af;">· ${escapeHtml(o.rol)}</span>` : ''}
+          ${escapeHtml(o.name)}${o.rol ? ` <span style="color:#9ca3af;">· ${escapeHtml(etiquetaRolUsuario(o))}</span>` : ''}
         </label>
       `).join('') : `<span style="font-size:13px;color:#9ca3af;">No hay usuarios registrados.</span>`}
     </div>
@@ -6492,7 +6599,7 @@ function trabajosEspecialesContent(linea){
   const clientesLinea = linea === 'remuneraciones' ? (state.clientesRemuneraciones||[]) : state.clientes;
   const lista = state.trabajosEspeciales.filter(t => lineaTrabajo(t) === linea).sort((a,b) => (a.fechaLimite||'').localeCompare(b.fechaLimite||''));
   const hoy = todayISO();
-  const usuariosOrdenados = [...state.usuarios].sort((a,b) => a.name.localeCompare(b.name, 'es'));
+  const usuariosOrdenados = usuariosEnAlcance_().sort((a,b) => a.name.localeCompare(b.name, 'es'));
 
   return `
     <div class="max-w-5xl">
@@ -6522,7 +6629,7 @@ function trabajosEspecialesContent(linea){
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Asignado a</label>
             <select id="teAsignado" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
-              ${usuariosOrdenados.map(u=>`<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(u.rol)})</option>`).join('')}
+              ${usuariosOrdenados.map(u=>`<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(etiquetaRolUsuario(u))})</option>`).join('')}
             </select>
           </div>
           <div>
@@ -12406,7 +12513,7 @@ function derivarCarteraForm(){
         </select>
         <select id="derivarCarteraDestino">
           <option value="">Para (nuevo responsable)</option>
-          ${[...state.usuarios].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(u => `<option value="${u.id}">${escapeHtml(u.name)} — ${escapeHtml(u.rol)}</option>`).join('')}
+          ${usuariosEnAlcance_().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(u => `<option value="${u.id}">${escapeHtml(u.name)} — ${escapeHtml(etiquetaRolUsuario(u))}</option>`).join('')}
         </select>
         <button class="btn" onclick="derivarCarteraMasiva()">Derivar cartera</button>
       </div>
@@ -12539,11 +12646,12 @@ function configuracionContent(){
             <td class="mono">${escapeHtml(u.usuario||'—')}</td>
             <td>
               <select onchange="actualizarPerfilRol('${u.id}', this.value)">
-                ${ROLES_DISPONIBLES.map(r=>`<option value="${r}" ${u.rol===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}
+                ${(ROLES_DISPONIBLES.includes(etiquetaRolUsuario(u)) ? ROLES_DISPONIBLES : [etiquetaRolUsuario(u)].concat(ROLES_DISPONIBLES)).map(r=>`<option value="${r}" ${etiquetaRolUsuario(u)===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}
               </select>
             </td>
             <td>
-              ${(esRolAdmin(u.rol) || esRolContabilidad(u.rol))
+              ${sucursalAlcance(u) ? '<span class="mono" style="color:#8a8879;">' + (u.sucursal === 'Temuco' ? 'Temuco' : 'Concepción') + '</span>'
+                : (esRolAdmin(u.rol) || esRolContabilidad(u.rol))
                 ? '<span class="mono" style="color:#8a8879;">Ambas</span>'
                 : `<select onchange="actualizarPerfilSucursal('${u.id}', this.value)">
                      <option value="Concepcion" ${u.sucursal==='Concepcion'?'selected':''}>Concepción</option>
@@ -12637,7 +12745,7 @@ function usuariosContent(){
           <tr>
             <td class="client-name">${escapeHtml(u.name)}</td>
             <td class="mono">${escapeHtml(u.usuario||'—')}</td>
-            <td><span class="role-badge ${esRolAdmin(u.rol)?'admin':'encargado'}">${escapeHtml(u.rol)}</span></td>
+            <td><span class="role-badge ${esRolAdmin(u.rol)?'admin':'encargado'}">${escapeHtml(etiquetaRolUsuario(u))}</span></td>
             <td>${escapeHtml(u.sucursal||'—')}</td>
             <td style="font-size:12px;color:${u.email?'inherit':'#8a8879'};">${escapeHtml(u.email||'Sin correo')}</td>
             <td class="row-actions">
@@ -13112,10 +13220,11 @@ async function addUsuario(){
   const sucursalSelect = document.getElementById('newUserSucursal');
   const name = nameInput.value.trim();
   const email = emailInput ? emailInput.value.trim() : '';
-  const rol = rolSelect.value;
-  // Administrador y Contabilidad ven ambas sucursales; el resto queda en la
+  const elegido = rolDesdeEtiqueta_(rolSelect.value);
+  const rol = elegido.rol;
+  // El Administrador ve ambas sucursales; Contabilidad Concepción / Temuco, la suya; el resto queda en la
   // sucursal que se elija en el formulario.
-  const sucursal = (esRolAdmin(rol) || esRolContabilidad(rol)) ? 'Ambas' : sucursalSelect.value;
+  const sucursal = elegido.sucursal || (esRolAdmin(rol) ? 'Ambas' : sucursalSelect.value);
   if(!name) return showToast('Escribe el nombre del usuario.');
   if(!(await ensureCredsLoaded())) return;
   const id = uid('u');
@@ -13135,7 +13244,7 @@ async function addUsuario(){
   await saveCreds();
   nameInput.value = '';
   renderApp();
-  alert(`Acceso creado para ${name} (${rol} · ${sucursal}):\n\nUsuario: ${usuarioLogin}\nClave: ${pass}\n\nCompártelos por un canal seguro. No se mostrarán de nuevo.`);
+  alert(`Acceso creado para ${name} (${etiquetaRolUsuario(nuevoUsuario)} · ${sucursal}):\n\nUsuario: ${usuarioLogin}\nClave: ${pass}\n\nCompártelos por un canal seguro. No se mostrarán de nuevo.`);
 }
 
 /* ---- Edición de perfiles desde "Configuración" (Contabilidad) ---- */
@@ -13162,9 +13271,11 @@ async function actualizarPerfilEmail(id, email){
   showToast('Correo actualizado.');
 }
 
-async function actualizarPerfilRol(id, rol){
+async function actualizarPerfilRol(id, etiquetaRol){
   const u = state.usuarios.find(u => u.id === id);
   if(!u) return;
+  const elegido = rolDesdeEtiqueta_(etiquetaRol);
+  const rol = elegido.rol;
   // Mismo resguardo que removeUsuario(): no dejar el sistema sin ningún
   // Administrador al cambiarle el rol al último que queda.
   if(esRolAdmin(u.rol) && !esRolAdmin(rol)){
@@ -13179,7 +13290,9 @@ async function actualizarPerfilRol(id, rol){
   // Misma regla que al crear: Administrador y Contabilidad ven ambas
   // sucursales; si se le quita ese rol, vuelve a necesitar una sucursal
   // concreta (queda en Concepción por defecto, editable abajo).
-  if(esRolAdmin(rol) || esRolContabilidad(rol)){
+  if(elegido.sucursal){
+    u.sucursal = elegido.sucursal;
+  }else if(esRolAdmin(rol) || esRolContabilidad(rol)){
     u.sucursal = 'Ambas';
   }else if(u.sucursal === 'Ambas'){
     u.sucursal = 'Concepcion';
