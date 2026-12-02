@@ -267,6 +267,18 @@
   .filter-chip.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
   .filter-chip.active .count{color:var(--paper);}
   .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;}
+
+  /* Pestaña Archivos: Grupo > Empresa */
+  .arch-grupo{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--white);}
+  .arch-grupo > summary{padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;font-weight:600;background:var(--paper-2);border-radius:6px;}
+  .arch-grupo[open] > summary{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;}
+  .arch-cuerpo{padding:8px 12px 12px 28px;}
+  .arch-empresa{border-left:2px solid var(--line);margin:6px 0;}
+  .arch-empresa > summary{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;}
+  .arch-empresa > summary:hover{background:var(--paper-2);}
+  .arch-empresa[open]{border-left-color:var(--teal);}
+  .arch-empresa table{margin:4px 0 8px 12px;width:calc(100% - 12px);}
+  .arch-cuenta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;font-weight:400;white-space:nowrap;}
   /* Ancho máximo centrado para el contenido de todas las secciones (mismo
      criterio ya usado en F-29/Configuración): en monitores grandes evita que
      las tablas se estiren de borde a borde; en pantallas angostas no hace
@@ -4761,6 +4773,24 @@ function badgeTipoArchivo(a){
 // pantalla desde la que se pueden AGREGAR archivos nuevos a un trabajo
 // especial (ver el bloque "Adjuntar archivo a un trabajo especial" más
 // abajo) — Trabajos Especiales solo los muestra, ya no permite subirlos.
+// Archivos agrupados: Grupo > Empresa (cada empresa con sus archivos). Los trabajos especiales con cliente
+// van bajo la empresa de ese cliente; los demás y las reuniones tienen su propio grupo al final.
+// El estado abierto/cerrado se recuerda en archivosAbiertos (un re-dibujado no lo pierde).
+let archivosAbiertos = new Set();
+let archivosClavesTodas = [];
+function archivosFiltrosActivos_(){
+  return !!(searchQuery||'').trim() || archivosFiltroTipo !== 'todos' || archivosFiltroCategoria !== 'todas';
+}
+function archivosAlternar(el){
+  if(archivosFiltrosActivos_()) return;
+  const k = el.dataset.k;
+  if(el.open) archivosAbiertos.add(k); else archivosAbiertos.delete(k);
+}
+function archivosExpandir(abrir){
+  archivosAbiertos = abrir ? new Set(archivosClavesTodas) : new Set();
+  renderApp();
+}
+
 function archivosContent(){
   const verTodo = puedeVerTodasLasCarteras(currentUser);
   const misCarteras = carterasDeUsuario(currentUser);
@@ -4768,22 +4798,28 @@ function archivosContent(){
   const trabajosVisibles = verTodo ? (state.trabajosEspeciales||[]) : (state.trabajosEspeciales||[]).filter(t => t.asignadoA === currentUser.id);
 
   const reunionesVisibles = state.reuniones||[];
+  const GRUPO_SIN = 'Sin grupo', GRUPO_TRABAJOS = 'Trabajos especiales sin empresa', GRUPO_REUNIONES = 'Reuniones';
+  const claveGrupoCliente = c => ((c.grupo||'').trim() || GRUPO_SIN);
 
   let filas = [];
   clientesVisibles.forEach(c => {
-    (c.archivos||[]).forEach((archivo, index) => filas.push({ origenTipo:'cliente', origenNombre: c.name, clienteId: c.id, archivo, index }));
+    (c.archivos||[]).forEach((archivo, index) => filas.push({ origenTipo:'cliente', grupo: claveGrupoCliente(c), empresa: c.name || '(sin nombre)', empresaId: 'c:'+c.id, detalle:'', clienteId: c.id, archivo, index }));
   });
   trabajosVisibles.forEach(t => {
-    (t.archivos||[]).forEach((archivo, index) => filas.push({ origenTipo:'trabajo', origenNombre: `Trabajo especial: ${t.titulo}`, trabajoId: t.id, archivo, index }));
+    const cli = t.clienteId ? (state.clientes||[]).find(c => c.id === t.clienteId) : null;
+    (t.archivos||[]).forEach((archivo, index) => filas.push(cli
+      ? { origenTipo:'trabajo', grupo: claveGrupoCliente(cli), empresa: cli.name || '(sin nombre)', empresaId: 'c:'+cli.id, detalle:`Trabajo especial: ${t.titulo}`, trabajoId: t.id, archivo, index }
+      : { origenTipo:'trabajo', grupo: GRUPO_TRABAJOS, empresa: t.titulo || '(sin título)', empresaId: 't:'+t.id, detalle:'', trabajoId: t.id, archivo, index }));
   });
   reunionesVisibles.forEach(r => {
-    (r.archivos||[]).forEach((archivo, index) => filas.push({ origenTipo:'reunion', origenNombre: `Reunión: ${r.lugar||r.conQuien||r.fecha}`, reunionId: r.id, archivo, index }));
+    const lugar = r.lugar||r.conQuien||r.fecha||'Reunión';
+    (r.archivos||[]).forEach((archivo, index) => filas.push({ origenTipo:'reunion', grupo: GRUPO_REUNIONES, empresa: lugar, empresaId: 'r:'+lugar, detalle: r.fecha||'', reunionId: r.id, archivo, index }));
   });
 
   const q = (searchQuery||'').trim().toLowerCase();
   if(q){
-    filas = filas.filter(({origenNombre, archivo}) =>
-      (origenNombre||'').toLowerCase().includes(q) || (archivo.nombre||'').toLowerCase().includes(q)
+    filas = filas.filter(({grupo, empresa, detalle, archivo}) =>
+      (grupo||'').toLowerCase().includes(q) || (empresa||'').toLowerCase().includes(q) || (detalle||'').toLowerCase().includes(q) || (archivo.nombre||'').toLowerCase().includes(q)
     );
   }
   const hoy = todayISO();
@@ -4794,10 +4830,58 @@ function archivosContent(){
 
   filas.sort((a,b) => (b.archivo.fecha||'').localeCompare(a.archivo.fecha||''));
 
-  const { pageItems, totalPages, page } = paginate(filas, tablePage);
   const totalSinFiltrar = clientesVisibles.reduce((n, c) => n + (c.archivos ? c.archivos.length : 0), 0)
     + trabajosVisibles.reduce((n, t) => n + (t.archivos ? t.archivos.length : 0), 0)
     + reunionesVisibles.reduce((n, r) => n + (r.archivos ? r.archivos.length : 0), 0);
+
+  // Árbol grupo > empresa
+  const grupos = new Map();
+  filas.forEach(f => {
+    if(!grupos.has(f.grupo)) grupos.set(f.grupo, new Map());
+    const emps = grupos.get(f.grupo);
+    if(!emps.has(f.empresaId)) emps.set(f.empresaId, { nombre: f.empresa, filas: [] });
+    emps.get(f.empresaId).filas.push(f);
+  });
+  const rango = g => g === GRUPO_SIN ? 1 : g === GRUPO_TRABAJOS ? 2 : g === GRUPO_REUNIONES ? 3 : 0;
+  const nombresGrupos = Array.from(grupos.keys()).sort((a,b) => rango(a) - rango(b) || a.localeCompare(b, 'es', { sensitivity:'base' }));
+  const forzar = archivosFiltrosActivos_();
+  archivosClavesTodas = [];
+  const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+
+  const filaHtml = ({origenTipo, clienteId, trabajoId, reunionId, detalle, archivo, index}) => `
+          <tr>
+            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a>${detalle ? `<div style="font-size:11px;color:#8a8879;margin-top:2px;">${escapeHtml(detalle)}</div>` : ''}</td>
+            <td style="font-size:12px;color:#6b6a5f;white-space:nowrap;">${escapeHtml(categoriaArchivo(archivo))}</td>
+            <td>${badgeTipoArchivo(archivo)}</td>
+            <td style="color:#8a8879;font-size:12px;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
+            <td class="row-actions"><button class="btn danger small" onclick="${origenTipo==='cliente' ? `quitarArchivoCliente('${clienteId}', ${index})` : origenTipo==='trabajo' ? `quitarArchivoTrabajoEspecial('${trabajoId}', ${index})` : `quitarArchivoReunion('${reunionId}', ${index})`}">Quitar</button></td>
+          </tr>`;
+
+  const arbolHtml = nombresGrupos.map(g => {
+    const emps = Array.from(grupos.get(g).entries()).sort((a,b) => a[1].nombre.localeCompare(b[1].nombre, 'es', { sensitivity:'base' }));
+    const kG = 'g:' + g;
+    archivosClavesTodas.push(kG);
+    const totalG = emps.reduce((n, e) => n + e[1].filas.length, 0);
+    const empresasHtml = emps.map(([eid, e]) => {
+      const kE = kG + '|' + eid;
+      archivosClavesTodas.push(kE);
+      return `
+      <details class="arch-empresa" data-k="${escapeAttr(kE)}" ${forzar || archivosAbiertos.has(kE) ? 'open' : ''} ontoggle="archivosAlternar(this)">
+        <summary><span class="arch-nombre">${escapeHtml(e.nombre)}</span><span class="arch-cuenta">${plural(e.filas.length, 'archivo', 'archivos')}</span></summary>
+        <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Archivo</th><th>Carpeta</th><th></th><th>Subido</th><th></th></tr></thead>
+          <tbody>${e.filas.map(filaHtml).join('')}</tbody>
+        </table>
+        </div>
+      </details>`;
+    }).join('');
+    return `
+    <details class="arch-grupo" data-k="${escapeAttr(kG)}" ${forzar || archivosAbiertos.has(kG) ? 'open' : ''} ontoggle="archivosAlternar(this)">
+      <summary><span class="arch-nombre">${escapeHtml(g)}</span><span class="arch-cuenta">${plural(emps.length, 'empresa', 'empresas')} · ${plural(totalG, 'archivo', 'archivos')}</span></summary>
+      <div class="arch-cuerpo">${empresasHtml}</div>
+    </details>`;
+  }).join('');
 
   const chip = (tipo, label) => `<div class="filter-chip ${archivosFiltroTipo===tipo?'active':''}" onclick="setArchivosFiltroTipo('${tipo}')">${label}</div>`;
   const chipCategoria = (cat, label) => `<div class="filter-chip ${archivosFiltroCategoria===cat?'active':''}" onclick="setArchivosFiltroCategoria('${escapeAttr(cat)}')">${escapeHtml(label)}</div>`;
@@ -4808,7 +4892,7 @@ function archivosContent(){
         <h2 class="display">Archivos</h2>
         <div class="meta">${filas.length} de ${totalSinFiltrar} archivo${totalSinFiltrar===1?'':'s'} · ${verTodo ? 'de todos los clientes' : 'de tu cartera'}</div>
       </div>
-      <input type="text" id="searchBox" placeholder="Buscar por cliente, trabajo especial o nombre de archivo…" value="${escapeHtml(searchQuery||'')}" oninput="onSearch(this.value)" style="min-width:240px;">
+      <input type="text" id="searchBox" placeholder="Buscar por grupo, empresa, trabajo especial o nombre de archivo…" value="${escapeHtml(searchQuery||'')}" oninput="onSearch(this.value)" style="min-width:240px;">
     </div>
     ${trabajosVisibles.length ? `
     <div class="panel">
@@ -4834,23 +4918,8 @@ function archivosContent(){
       ${chipCategoria('todas', 'Todas las carpetas')}
       ${CATEGORIAS_ARCHIVO.map(cat => chipCategoria(cat, cat)).join('')}
     </div>
-    <div style="overflow-x:auto;">
-    <table>
-      <thead><tr><th>Origen</th><th>Archivo</th><th></th><th>Subido</th><th></th></tr></thead>
-      <tbody>
-        ${pageItems.length ? pageItems.map(({origenTipo, origenNombre, clienteId, trabajoId, reunionId, archivo, index}) => `
-          <tr>
-            <td class="client-name">${escapeHtml(origenNombre)}</td>
-            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a></td>
-            <td>${badgeTipoArchivo(archivo)}</td>
-            <td style="color:#8a8879;font-size:12px;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
-            <td class="row-actions"><button class="btn danger small" onclick="${origenTipo==='cliente' ? `quitarArchivoCliente('${clienteId}', ${index})` : origenTipo==='trabajo' ? `quitarArchivoTrabajoEspecial('${trabajoId}', ${index})` : `quitarArchivoReunion('${reunionId}', ${index})`}">Quitar</button></td>
-          </tr>
-        `).join('') : `<tr><td colspan="5" style="padding:32px;text-align:center;color:#8a8879;">${q || archivosFiltroTipo!=='todos' || archivosFiltroCategoria!=='todas' ? 'No hay archivos que coincidan con el filtro.' : 'Todavía no se ha subido ningún archivo.'}</td></tr>`}
-      </tbody>
-    </table>
-    </div>
-    ${paginationControls(page, totalPages)}
+    ${nombresGrupos.length && !forzar ? `<div style="margin-bottom:10px;font-size:12px;"><a href="#" onclick="archivosExpandir(true);return false;" style="color:var(--teal-dark);">Expandir todo</a> · <a href="#" onclick="archivosExpandir(false);return false;" style="color:var(--teal-dark);">Contraer todo</a></div>` : ''}
+    ${nombresGrupos.length ? arbolHtml : `<div style="padding:32px;text-align:center;color:#8a8879;">${forzar ? 'No hay archivos que coincidan con el filtro.' : 'Todavía no se ha subido ningún archivo.'}</div>`}
   `;
 }
 
