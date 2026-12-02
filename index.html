@@ -835,6 +835,15 @@ function sucursalAlcance(u){
 }
 function alcanceActual_(){ return currentUser ? sucursalAlcance(currentUser) : null; }
 
+// Mientras Rolando programa la app (pedido del 2026-12-01), «Contabilidad Concepción» tiene acceso de Administrador: abre todas las
+// pestañas del Administrador y sus botones (agregar clientes, estandarizar usuarios, ficha administrativa, Pendientes TAX), pero sigue
+// recibiendo solo los datos de su sucursal. Quedan solo para el rol Administrador exacto RR.HH. (el servidor tampoco se los entrega) y
+// el importador de Excel (necesita ver todos los clientes). Para quitarlo basta poner la constante en false.
+const CONTABILIDAD_CONCEPCION_COMO_ADMIN = true;
+function esAdminEfectivo(u){
+  return !!u && (esRolAdmin(u.rol) || (CONTABILIDAD_CONCEPCION_COMO_ADMIN && sucursalAlcance(u) === 'Concepcion'));
+}
+
 let alcanceClientesCrudos_ = null; // Promise con la respuesta de obtenerClientes SIN recortar (hace falta para ubicar por sucursal las obligaciones, F-29 y trabajos especiales)
 let alcanceRecortado_ = false;     // true mientras state.obligaciones / state.estimacionesF29 sean el subconjunto de una sucursal
 
@@ -2177,7 +2186,7 @@ function puedeVerTab(tab, u){
   u = u || currentUser;
   const roles = ACCESO_TABS[tab];
   if(!roles || !u) return true;
-  return roles.split(' ').includes(claveRolAcceso(u.rol));
+  return roles.split(' ').includes(esAdminEfectivo(u) ? 'ADM' : claveRolAcceso(u.rol));
 }
 
 // Deja en cada grupo del menú solo las pestañas que el rol puede abrir (y quita los grupos que quedan vacíos).
@@ -2190,7 +2199,7 @@ function renderApp(){
   const app = document.getElementById('app');
   // Criterio de roles (ver ACCESO_TABS): una pestaña que este rol no puede abrir vuelve a Inicio.
   if(!puedeVerTab(activeTab)){ activeTab = 'inicio'; navGrupoPreview = null; }
-  if(esRolContabilidad(currentUser.rol)){
+  if(esRolContabilidad(currentUser.rol) && !esAdminEfectivo(currentUser)){
     // Contabilidad tiene isAdmin=true (acceso total, ver enterAsUsuario), pero
     // se sigue enrutando por su propio layout en vez del de Administrador:
     // así conserva sus herramientas exclusivas (Reporte Semanal, Derivar
@@ -2707,7 +2716,7 @@ function toggleObPersonaNatural(regimen){
 }
 
 async function submitIncorporarCliente(isAdmin){
-  if(!esRolAdmin(currentUser.rol)) return showToast('Solo un administrador puede agregar clientes.');
+  if(!esAdminEfectivo(currentUser)) return showToast('Solo un administrador puede agregar clientes.');
   const name = document.getElementById('ob_name').value.trim();
   const rut = document.getElementById('ob_rut').value.trim();
   const clave = document.getElementById('ob_clave').value.trim();
@@ -2759,7 +2768,7 @@ function adminMainContent(unassigned){
   // suma el rol Contabilidad (además del Administrador, que ya podía);
   // Contabilidad también puede reasignar el encargado de cada cliente,
   // pero no crear clientes nuevos.
-  const puedeAgregarCliente = esRolAdmin(currentUser.rol);
+  const puedeAgregarCliente = esAdminEfectivo(currentUser);
   const puedeEliminarCliente = currentUser.isAdmin || esRolContabilidad(currentUser.rol);
 
   return `
@@ -3219,7 +3228,7 @@ let capacidadClavesIntentos = 0;
 
 // Solo Administrador (rol exacto, como RR.HH.: ni Contabilidad). Contacto del cliente y montos de cobranza.
 function puedeVerFichaAdministrativa(u){
-  return !!u && esRolAdmin(u.rol);
+  return esAdminEfectivo(u);
 }
 
 function fichaTabsVisibles(){
@@ -7216,7 +7225,7 @@ let pendTaxTimer = null;
 
 function esRolTax(rol){ return rol === 'TAX'; }
 // Ven la sección el equipo TAX y el Administrador (criterio de roles: el Administrador ve todo); solo el equipo TAX puede tomar un pendiente.
-function puedeVerPendientesTax(u){ return !!u && (esRolTax(u.rol) || esRolAdmin(u.rol)); }
+function puedeVerPendientesTax(u){ return !!u && (esRolTax(u.rol) || esAdminEfectivo(u)); }
 function puedeTomarPendientesTax(u){ return !!u && esRolTax(u.rol); }
 
 // Los ids se meten dentro de onclick="f('…')": se escapan para el texto JS y para el atributo HTML (sin recortarlos: el id tiene que
@@ -12734,7 +12743,7 @@ function usuariosContent(){
         <h2 class="display">Usuarios y Roles</h2>
         <div class="meta">${state.usuarios.length} usuario${state.usuarios.length===1?'':'s'} · los administradores (de cualquier tipo) pueden crear nuevos usuarios</div>
       </div>
-      ${esRolAdmin(currentUser.rol) ? '<button class="btn secondary" onclick="abrirEstandarizarUsuarios()">Estandarizar usuarios</button>' : ''}
+      ${esAdminEfectivo(currentUser) ? '<button class="btn secondary" onclick="abrirEstandarizarUsuarios()">Estandarizar usuarios</button>' : ''}
     </div>
 
     <div style="overflow-x:auto;">
@@ -12879,7 +12888,7 @@ async function editarEmail(id, label){
 function setFolder(id){ flushPendingSaves(); searchDebouncer.cancel(); clearBulkSelections(); activeFolder = id; searchQuery=''; tablePage = 1; renderApp(); }
 
 async function addClient(){
-  if(!esRolAdmin(currentUser.rol)) return showToast('Solo un administrador puede agregar clientes.');
+  if(!esAdminEfectivo(currentUser)) return showToast('Solo un administrador puede agregar clientes.');
   const name = document.getElementById('newClientName').value.trim();
   const rut = document.getElementById('newClientRut').value.trim();
   const clave = document.getElementById('newClientClave').value.trim();
@@ -12953,7 +12962,7 @@ function tituloNombre_(s){
 let estUsr = null; // { texto, sucursal, completarCorreos, filas, avisos, resultado }
 
 function abrirEstandarizarUsuarios(){
-  if(!esRolAdmin(currentUser.rol)){ showToast('Solo el Administrador puede estandarizar usuarios.'); return; }
+  if(!esAdminEfectivo(currentUser)){ showToast('Solo el Administrador puede estandarizar usuarios.'); return; }
   estUsr = { texto: '', sucursal: 'Temuco', completarCorreos: true, filas: [], avisos: [], resultado: null };
   estUsrCalcular();
   renderEstUsr();
@@ -13141,7 +13150,7 @@ async function enviarAvisosUsuarios_(items){
 }
 
 async function estUsrAplicar(){
-  if(!estUsr || !esRolAdmin(currentUser.rol)) return;
+  if(!estUsr || !esAdminEfectivo(currentUser)) return;
   if(estUsrProblemas_().size) return;
   const cambios = estUsr.filas.filter(estUsrCambia_);
   if(!cambios.length) return;
