@@ -2030,6 +2030,7 @@ const ACCESO_TABS = {
   'inicio': 'ADM CON TAX ENC ASI REM',
   'requerimientos': 'ADM CON TAX ENC ASI REM',
   'pendientes-tax': 'ADM TAX',
+  'clientes-tax': 'ADM TAX',
   'trabajos-especiales': 'ADM CON TAX ENC ASI REM',
   'agenda-eduardo': 'ADM',
   'cartera': 'ADM CON TAX ENC ASI REM',
@@ -2177,6 +2178,7 @@ function construirGruposNav(){
         {tab:'tareas', label:'Tareas'},
         {tab:'archivos', label:'Archivos'},
         {tab:'mallas-societarias', label:'Mallas Societarias'},
+        ...(esRolTax(currentUser.rol) ? [{tab:'clientes-tax', label:'Clientes TAX'}] : []),
         ...(puedeVerTodasLasCarteras(currentUser) ? [{tab:'trabajos-especiales', label:'Trabajos Especiales'}] : []),
       ]},
     ];
@@ -2191,6 +2193,7 @@ function construirGruposNav(){
         {tab:'facturacion', label:'Facturación'},
         {tab:'cobranza', label:'Cobranza'},
         {tab:'mallas-societarias', label:'Mallas Societarias'},
+        {tab:'clientes-tax', label:'Clientes TAX'},
         {tab:'incorporar', label:'Incorporar Clientes'},
       ]},
       { key:'gestion', label:'Gestión', icon: NAV_ICONS.list, tabs: [
@@ -2427,6 +2430,8 @@ function adminLayout(){
           ? mallasSocietariasContent()
           : activeTab === 'pendientes-tax'
           ? pendientesTaxContent()
+          : activeTab === 'clientes-tax'
+          ? clientesTaxContent()
           : activeTab === 'reporte-semanal'
           ? reporteSemanalContent()
           : activeTab === 'derivar-cartera'
@@ -7773,6 +7778,98 @@ async function pendTaxAgregarObservacion(){
     renderApp();
     showToast('Observación agregada.');
   }
+}
+
+/* ---------------- CLIENTES TAX (2026-12-01) ----------------
+   Los clientes de la hoja TAX de la nómina de Temuco no tienen un encargado personal: son del equipo TAX. Se marcan con c.carteraTax = true
+   (y, si la nómina lo indica, c.carteraTaxNota: «Sin movimiento: evaluar término de giro» / «Término de giro en proceso») y esta pestaña los
+   lista para que las personas TAX identifiquen los suyos. La ven el equipo TAX y el Administrador (criterio de roles, ver ACCESO_TABS);
+   ambos pueden agregar o quitar clientes de la cartera TAX. No cambia el encargado ni nada más del cliente. */
+let ctFiltro = 'todos'; // 'todos' | 'activos' | 'nota'
+let ctEtiquetas = new Map(); // "Nombre · RUT" -> id de cliente (sugerencias de «Agregar»)
+
+function clientesTaxLista_(){
+  return (state.clientes || []).filter(c => c.carteraTax);
+}
+
+function clientesTaxContent(){
+  if(!puedeVerPendientesTax(currentUser)){
+    return `<div class="empty-state"><div class="display">No disponible</div><div>Esta sección es exclusiva del equipo TAX y del Administrador.</div></div>`;
+  }
+  const todos = clientesTaxLista_();
+  const q = normTexto(searchQuery);
+  const qd = String(searchQuery || '').replace(/[^0-9kK]/g, '').toUpperCase();
+  const coincide = c => !q || normTexto([c.name, c.grupo, c.carteraTaxNota].join(' ')).includes(q) || (qd.length >= 3 && String(c.rut || '').replace(/[^0-9kK]/g, '').toUpperCase().includes(qd));
+  const base = todos.filter(coincide);
+  const conNota = base.filter(c => c.carteraTaxNota).length;
+  const lista = base.filter(c => ctFiltro === 'todos' || (ctFiltro === 'nota' ? !!c.carteraTaxNota : !c.carteraTaxNota))
+    .sort((a, b) => (a.grupo || '').localeCompare(b.grupo || '', 'es') || (a.name || '').localeCompare(b.name || '', 'es'));
+  const chip = (v, et, n) => `<button onclick="ctFiltro='${v}'; renderApp();" class="filter-chip ${ctFiltro === v ? 'active' : ''}">${et} <span class="count">${n}</span></button>`;
+  ctEtiquetas = new Map();
+  const sugerencias = (state.clientes || []).filter(c => !c.carteraTax).map(c => {
+    const e = c.name + (c.rut ? ' · ' + c.rut : '');
+    ctEtiquetas.set(e, c.id);
+    return `<option value="${escapeAttr(e)}"${c.sucursal ? ` label="Oficina ${escapeAttr(pendTaxEtiquetaOficina(c.sucursal))}"` : ''}></option>`;
+  }).join('');
+  const fila = c => `
+    <tr>
+      <td><div class="client-name client-clickable" onclick="openClientDetail('${pendTaxIdJs(c.id)}')">${escapeHtml(c.name || '(sin nombre)')}</div></td>
+      <td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(c.rut || '—')}</td>
+      <td>${c.grupo ? escapeHtml(c.grupo) : '<span class="pt-sub">—</span>'}</td>
+      <td style="font-size:12px;">${escapeHtml(c.regimenTributario || '—')}</td>
+      <td>${escapeHtml(pendTaxEtiquetaOficina(c.sucursal) || '—')}</td>
+      <td>${c.encargadoId ? escapeHtml(nombreDeUsuario(c.encargadoId) || '—') : '<span class="pt-sin-enc">Sin encargado</span>'}</td>
+      <td>${c.carteraTaxNota ? `<span class="estado-pill chip-amber">${escapeHtml(c.carteraTaxNota)}</span>` : ''}</td>
+      <td style="text-align:right;white-space:nowrap;"><button class="btn danger small" onclick="ctQuitar('${pendTaxIdJs(c.id)}')">Quitar</button></td>
+    </tr>`;
+  return `
+    <div>
+      <div class="main-head">
+        <div>
+          <h2 class="display">Clientes TAX</h2>
+          <div class="meta">Cartera del equipo TAX: ${todos.length} cliente${todos.length === 1 ? '' : 's'}. Haz clic en un cliente para abrir su ficha.</div>
+        </div>
+        <input type="text" id="searchBox" placeholder="Buscar por nombre, RUT o grupo…" value="${escapeAttr(searchQuery || '')}" oninput="onSearch(this.value)" style="min-width:260px;">
+      </div>
+      <div class="filter-bar">
+        ${chip('todos', 'Todos', base.length)}
+        ${chip('activos', 'Sin observación', base.length - conNota)}
+        ${chip('nota', 'Sin movimiento / término de giro', conNota)}
+      </div>
+      <div class="form-inline" style="margin-bottom:14px;">
+        <input type="text" id="ctAgregar" list="ctSugerencias" autocomplete="off" placeholder="Agregar a la cartera TAX: busca un cliente por nombre o RUT">
+        <datalist id="ctSugerencias">${sugerencias}</datalist>
+        <button class="btn" onclick="ctAgregar()">Agregar</button>
+      </div>
+      <div style="overflow-x:auto;">
+      <table style="min-width:980px;">
+        <thead><tr><th>Cliente</th><th>RUT</th><th>Grupo</th><th>Régimen</th><th>Oficina</th><th>Encargado</th><th>Observación</th><th></th></tr></thead>
+        <tbody>${lista.length ? lista.map(fila).join('') : `<tr><td colspan="8" style="text-align:center;color:#8a8879;padding:40px 20px;">${todos.length ? 'No hay clientes que coincidan con la búsqueda.' : 'Todavía no hay clientes en la cartera TAX.'}</td></tr>`}</tbody>
+      </table>
+      </div>
+    </div>`;
+}
+
+async function ctAgregar(){
+  const campo = document.getElementById('ctAgregar');
+  const id = campo ? ctEtiquetas.get(campo.value) : null;
+  const c = id ? (state.clientes || []).find(x => x.id === id) : null;
+  if(!c){ showToast('Elige un cliente de la lista de sugerencias.'); return; }
+  c.carteraTax = true;
+  await saveClientes();
+  renderApp();
+  showToast('Cliente agregado a la cartera TAX.');
+}
+
+async function ctQuitar(id){
+  const c = (state.clientes || []).find(x => x.id === id);
+  if(!c) return;
+  if(!confirm(`¿Quitar a "${c.name}" de la cartera TAX? El cliente no se elimina ni cambia de encargado.`)) return;
+  delete c.carteraTax;
+  delete c.carteraTaxNota;
+  await saveClientes();
+  renderApp();
+  showToast('Cliente quitado de la cartera TAX.');
 }
 
 function formatoCLP(n){
@@ -13195,6 +13292,7 @@ function encargadoLayout(){
   const content = activeTab === 'inicio' ? inicioContent()
     : activeTab === 'requerimientos' ? requerimientosContent()
     : activeTab === 'pendientes-tax' ? pendientesTaxContent()
+    : activeTab === 'clientes-tax' ? clientesTaxContent()
     : activeTab === 'mallas-societarias' ? mallasSocietariasContent()
     : activeTab === 'obligaciones' ? obligacionesContent(verTodo)
     : activeTab === 'f29' ? estimacionF29Content(verTodo)
