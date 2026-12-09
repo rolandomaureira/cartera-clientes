@@ -311,6 +311,36 @@
   .dlg .btn.peligro:hover{background:#8A3426;border-color:#8A3426;}
   @keyframes dlgFondo{from{opacity:0}to{opacity:1}}
   @keyframes dlgEntra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+  /* Punto 4: Inicio «Mi día» y botón fijo de Inicio en el menú */
+  .nav-pill.nav-inicio{font-weight:600;}
+  .md-panel{padding:18px 20px;}
+  .md-h{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 6px;letter-spacing:-0.01em;}
+  .md-vacio{padding:24px 4px;color:var(--text-3);font-size:14px;}
+  .md-bloque{margin-top:14px;}
+  .md-bloque-t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);padding:6px 0;border-bottom:1px solid var(--line);}
+  .md-b-vencido .md-bloque-t{color:var(--danger);}
+  .md-n{font-family:'IBM Plex Mono',monospace;font-weight:400;color:var(--text-3);margin-left:4px;}
+  .md-fila{display:grid;grid-template-columns:120px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .md-fila:last-child{border-bottom:none;}
+  .md-tipo{font-size:11px;font-weight:600;border-radius:var(--radius-pill);padding:3px 9px;justify-self:start;white-space:nowrap;}
+  .md-req{background:#E7ECFA;color:var(--teal-dark);}
+  .md-trabajo{background:#EDE7F5;color:#6B4FA0;}
+  .md-tax{background:#FBF1DC;color:#8a5a00;}
+  .md-cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;background:none;border:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+  .md-cuerpo:disabled{cursor:default;}
+  .md-cuerpo:not(:disabled):hover .md-titulo{color:var(--teal-dark);text-decoration:underline;text-underline-offset:3px;}
+  .md-titulo{font-size:14px;font-weight:500;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .md-sub{font-size:12px;color:var(--text-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .md-nuevo{background:var(--teal-dark);color:var(--white);font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border-radius:var(--radius-pill);padding:2px 7px;margin-right:6px;}
+  .md-vence{font-size:12px;color:var(--text-2);white-space:nowrap;}
+  .md-vence.md-vencido{color:var(--danger);font-weight:600;}
+  .md-pie{margin-top:12px;font-size:12px;color:var(--text-3);}
+  .md-pie a{color:var(--teal-dark);}
+  @media (max-width:640px){
+    .md-fila{grid-template-columns:minmax(0,1fr) auto;}
+    .md-tipo{grid-column:1 / -1;}
+  }
   @media (prefers-reduced-motion: reduce){
     .eg-punto{animation:none;}
     .dlg, .dlg-fondo{animation:none;}
@@ -2421,6 +2451,7 @@ function clientsFor(encargadoId){
 // Íconos de línea reutilizables para las pestañas superiores de secciones
 // (mismo trazo/estilo que ya usa la campana de notificaciones).
 const NAV_ICONS = {
+  home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>`,
   folder: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path></svg>`,
   list: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg>`,
   gear: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
@@ -2475,7 +2506,6 @@ function construirGruposNav(){
     // propio grupo "Gestión" más abajo).
     grupos = [
       { key:'gestion', label:'Gestión', icon: NAV_ICONS.list, tabs: [
-        {tab:'inicio', label:'Inicio'},
         {tab:'requerimientos', label:'Requerimientos'},
         ...(esRolTax(currentUser.rol) ? [{tab:'pendientes-tax', label:'Pendientes TAX'}] : []),
       ]},
@@ -2505,7 +2535,6 @@ function construirGruposNav(){
         {tab:'incorporar', label:'Incorporar Clientes'},
       ]},
       { key:'gestion', label:'Gestión', icon: NAV_ICONS.list, tabs: [
-        {tab:'inicio', label:'Inicio'},
         {tab:'requerimientos', label:'Requerimientos'},
         {tab:'pendientes-tax', label:'Pendientes TAX'},
         {tab:'trabajos-especiales', label:'Trabajos Especiales'},
@@ -2571,23 +2600,27 @@ function sectionNav(){
 
   // La pestaña activa sigue a la sección donde se está parado, salvo que se
   // haya elegido otra a mano (navGrupoPreview) sin haber navegado todavía.
-  const grupoActivoKey = (navGrupoPreview && grupos.some(g=>g.key===navGrupoPreview))
+  // Inicio es un botón fijo, el primero del menú (punto 4): siempre a un clic, en todos los roles.
+  const enInicio = activeTab === 'inicio' && !navGrupoPreview;
+  const grupoActivoKey = enInicio ? null : (navGrupoPreview && grupos.some(g=>g.key===navGrupoPreview))
     ? navGrupoPreview
     : (grupos.find(g => g.tabs.some(t => t.tab === activeTab)) || grupos[0]).key;
   const grupoActivo = grupos.find(g => g.key === grupoActivoKey);
 
   return `
     <div class="nav-pills">
+      ${puedeVerTab('inicio') ? `<button class="nav-pill nav-inicio ${enInicio?'active':''}" onclick="setTab('inicio')" ${enInicio?'aria-current="page"':''}>${NAV_ICONS.home}<span>Inicio</span></button>` : ''}
       ${grupos.map(g => `
         <button class="nav-pill ${g.key===grupoActivoKey?'active':''}" onclick="setNavGrupoActivo('${g.key}')">
           ${g.icon}<span>${g.label}</span>
         </button>
       `).join('')}
     </div>
+    ${grupoActivo ? `
     <div class="nav-panel-title">${grupoActivo.label}</div>
     <div class="nav-columns">
       ${grupoActivo.tabs.map(it => link(it.tab, it.label)).join('')}
-    </div>
+    </div>` : ''}
   `;
 }
 
@@ -4790,7 +4823,7 @@ function toggleDtPersonaNatural(regimen){
 }
 
 function mesActualISO(){
-  return new Date().toISOString().slice(0,7);
+  return todayISO().slice(0,7);
 }
 
 // Trae del backend las claves de Previred/Clave Única/Facturación del
@@ -5688,9 +5721,11 @@ function reqEstadoClass(estado){
   return estadoPillClass(REQ_ESTADO_CLASS, estado, 'Pendiente');
 }
 
+// Fecha de HOY según el reloj del computador (hora de Chile), no la de Greenwich: con toISOString(),
+// desde las 21:00 (20:00 en horario de verano) la app ya creía que era el día siguiente.
 function todayISO(){
   const d = new Date();
-  return d.toISOString().slice(0,10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 // Reglas de "Dirigido a" por tipo de requerimiento.
@@ -6398,7 +6433,7 @@ function eventosDeLaSemanaActual(){
 // Grilla del mini calendario tributario (mes navegable + eventos por día).
 // Usada por el panel "Calendario tributario" de Inicio.
 function calendarioMiniGrid(){
-  if(!calendarioMes) calendarioMes = new Date().toISOString().slice(0,7);
+  if(!calendarioMes) calendarioMes = todayISO().slice(0,7);
   const [year, mesStr] = calendarioMes.split('-');
   const y = Number(year), m = Number(mesStr);
 
@@ -6756,127 +6791,137 @@ function agendaEduardoContent(){
 }
 
 /* ---------------- INICIO (resumen de pendientes) ---------------- */
-function inicioContent(){
-  // Administrador, Contabilidad y TAX ven todo el sistema; Encargado y
-  // Asistente solo su(s) cartera(s) asignada(s).
-  const verTodo = puedeVerTodasLasCarteras(currentUser);
-  const misClientes = verTodo ? state.clientes : state.clientes.filter(c => carterasDeUsuario(currentUser).includes(c.encargadoId));
-
-  const misRequerimientos = state.requerimientos.filter(r => puedeVerRequerimiento(r, currentUser));
-  const reqPendientes = misRequerimientos.filter(r => r.estado !== 'Resuelto');
-  const hoy = todayISO();
-  const reqVencidos = reqPendientes.filter(r => r.fechaRespuesta && r.fechaRespuesta < hoy);
-  const reqNuevos = reqPendientes.filter(esNoLeidoParaMi);
-
-  // Confección Iva (F-29) es una sección exclusiva del Administrador ahora;
-  // igual se calcula por si se necesita, pero solo se muestra la tarjeta si
-  // currentUser.isAdmin.
-  const f29Pendientes = misClientes.filter(c => (c.f29Requerido || c.f29CasoEspecialMes === mesActualISO()) && c.f29Estado !== 'enviado');
-
-  const obScopeIds = new Set(obligacionesScope(verTodo).map(c => c.id));
-  const obPendientes = state.obligaciones.filter(o => obScopeIds.has(o.clienteId) && o.estado !== 'Presentado');
-  const obVencidas = obPendientes.filter(o => o.fechaLimite && o.fechaLimite < hoy);
-
-  const mesActualTareas = new Date().toISOString().slice(0,7);
-  const plantillaTareas = state.tareasPlantilla;
-  const tareasIncompletas = misClientes.filter(c => {
-    const registro = (c.tareas||{})[mesActualTareas] || {};
-    return plantillaTareas.some(t => !registro[t]);
-  }).length;
-
-  // Tarjeta 3 del panel: Facturación pendiente (solo quien ve la pestaña
-  // Facturación: el Administrador) o el total de cartera visible
-  // (Contabilidad/Encargado/Asistente/TAX) — nunca ambas a la vez.
-  let tileCarteraOFactura;
-  if(puedeVerTab('facturacion')){
-    const mesActual = new Date().toISOString().slice(0,7);
-    const facPendientes = state.clientes.filter(c => facturaDisplay(c, mesActual).estado === 'Pendiente');
-    tileCarteraOFactura = { accion:"setTab('facturacion')", icon:'trend', color:'purple',
-      label:`Facturación pendiente · ${mesLabel(mesActual)}`, valor:facPendientes.length,
-      nota:'clientes sin marcar como facturados este mes' };
-  }else{
-    // Contabilidad/TAX no tienen "cartera propia" (ven todo), así que la
-    // tarjeta de respaldo cambia de etiqueta para no decir "Tu cartera" cuando
-    // en realidad son los clientes de todo el sistema.
-    tileCarteraOFactura = { accion:"setTab('cartera')", icon:'users', color:'teal',
-      label: verTodo ? 'Clientes en seguimiento' : 'Tu cartera', valor:misClientes.length,
-      nota: verTodo ? 'total en el sistema' : 'clientes asignados' };
+// Inicio «Mi día» (punto 4, pedido de Rolando 2026-12-08): una sola lista de lo que la persona tiene que
+// atender, ordenada por urgencia (Vencido · Hoy · Próximos 7 días · Sin fecha), con sus requerimientos (los
+// dirigidos a ella o creados por ella, no resueltos), sus trabajos especiales (asignados a ella, no
+// completados) y, para el equipo TAX, sus Pendientes TAX de prioridad Alta (no tienen fecha: bloque aparte).
+// Al costado sigue el calendario. Las tarjetas con números de antes se quitaron (decisión de Rolando).
+const MIDIA_DIAS = 7;
+function diasHasta_(desdeISO, hastaISO){
+  const a = Date.UTC(+desdeISO.slice(0,4), +desdeISO.slice(5,7) - 1, +desdeISO.slice(8,10));
+  const b = Date.UTC(+hastaISO.slice(0,4), +hastaISO.slice(5,7) - 1, +hastaISO.slice(8,10));
+  return Math.round((b - a) / 86400000);
+}
+function etiquetaVenceMiDia_(fecha, hoy){
+  if(!fecha) return 'Sin fecha';
+  const d = diasHasta_(hoy, fecha);
+  if(d < 0) return d === -1 ? 'Venció ayer' : `Venció hace ${-d} días`;
+  if(d === 0) return 'Vence hoy';
+  if(d === 1) return 'Vence mañana';
+  const f = new Date(Date.UTC(+fecha.slice(0,4), +fecha.slice(5,7) - 1, +fecha.slice(8,10)));
+  return 'Vence el ' + f.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', timeZone:'UTC' });
+}
+function destinoTrabajoMiDia_(t){
+  const tab = lineaTrabajo(t) === 'remuneraciones' ? 'trabajos-especiales-remuneraciones' : 'trabajos-especiales';
+  if(puedeVerTab(tab)) return tab;
+  return puedeVerTab('tareas') ? 'tareas' : null;
+}
+function itemsMiDia_(){
+  const yo = currentUser.id;
+  const items = [];
+  (state.requerimientos||[]).forEach(r => {
+    if(r.estado === 'Resuelto') return;
+    if(!(dirigidoAIds(r).includes(yo) || r.creadoPor === yo)) return;
+    items.push({ tipo:'req', fecha: r.fechaRespuesta || '', r });
+  });
+  (state.trabajosEspeciales||[]).forEach(t => {
+    if(t.asignadoA !== yo || t.estado === 'Completado') return;
+    items.push({ tipo:'trabajo', fecha: t.fechaLimite || '', t });
+  });
+  return items;
+}
+function filaMiDia_(it, hoy){
+  const vence = etiquetaVenceMiDia_(it.fecha, hoy);
+  const vencido = it.fecha && it.fecha < hoy;
+  if(it.tipo === 'req'){
+    const r = it.r;
+    const yoLoCree = r.creadoPor === currentUser.id && !dirigidoAIds(r).includes(currentUser.id);
+    const para = yoLoCree ? dirigidoAIds(r).map(id => (state.usuarios.find(u => u.id === id) || {}).name).filter(Boolean).join(', ') : '';
+    return `
+      <div class="md-fila">
+        <span class="md-tipo md-req">Requerimiento</span>
+        <button type="button" class="md-cuerpo" onclick="setTab('requerimientos')">
+          <span class="md-titulo">${esNoLeidoParaMi(r) ? '<span class="md-nuevo">Nuevo</span>' : ''}${escapeHtml(r.tipo || 'Requerimiento')}</span>
+          <span class="md-sub">${escapeHtml([r.descripcion, para ? 'para ' + para : ''].filter(Boolean).join(' · ') || 'Sin descripción')}</span>
+        </button>
+        <span class="md-vence${vencido ? ' md-vencido' : ''}">${vence}</span>
+        <select aria-label="Estado del requerimiento" onchange="this.className = reqEstadoClass(this.value); updateRequerimientoEstado('${r.id}', this.value)" class="${reqEstadoClass(r.estado)}">
+          ${REQ_ESTADOS.map(e => `<option value="${e}" ${r.estado === e ? 'selected' : ''}>${e}</option>`).join('')}
+        </select>
+      </div>`;
   }
-  const statTiles = [
-    { accion:"setTab('requerimientos')", icon:'clipboard', color:'blue',
-      label:`Requerimientos pendientes${reqNuevos.length ? ` <span class="inline-flex items-center justify-center bg-[var(--teal-dark)] text-white rounded-full" style="min-width:16px;height:16px;font-size:10px;padding:0 4px;">${reqNuevos.length}</span>` : ''}`,
-      valor:reqPendientes.length,
-      nota: reqVencidos.length ? `${reqVencidos.length} vencido${reqVencidos.length===1?'':'s'}` : 'ninguno vencido', alerta:reqVencidos.length>0 },
-    ...(currentUser.isAdmin ? [{ accion:"irAConfeccionIva()", icon:'percent', color:'orange',
-      label:'IVA (F-29) sin enviar', valor:f29Pendientes.length, nota:'de la nómina vigente en tu cartera' }] : []),
-    tileCarteraOFactura,
-    { accion:"setTab('obligaciones')", icon:'calendar', color:'amber', label:'Obligaciones Tributarias', valor:obPendientes.length,
-      nota: obVencidas.length ? `${obVencidas.length} vencida${obVencidas.length===1?'':'s'}` : 'ninguna vencida', alerta:obVencidas.length>0 },
-    ...(puedeVerTab('tareas') ? [{ accion:"setTab('tareas')", icon:'badge', color:'green', label:'Tareas mensuales incompletas', valor:tareasIncompletas, nota:`de ${misClientes.length} clientes, este mes` }] : []),
-  ];
-  const statTileHtml = t => `
-    <div class="stat cursor-pointer hover:border-[var(--teal-dark)] transition-colors" onclick="${t.accion}">
-      <div class="chip chip-${t.color}">${ICONS_DOC[t.icon]}</div>
-      <div>
-        <div class="v">${t.valor}</div>
-        <div class="l">${t.label}</div>
-        <div style="font-size:0.72rem;margin-top:2px;${t.alerta ? 'color:var(--danger);font-weight:600;' : 'color:var(--text-3);'}">${t.nota}</div>
-      </div>
+  const t = it.t;
+  const lista = lineaTrabajo(t) === 'remuneraciones' ? (state.clientesRemuneraciones||[]) : (state.clientes||[]);
+  const cli = t.clienteId ? lista.find(c => c.id === t.clienteId) : null;
+  const destino = destinoTrabajoMiDia_(t);
+  return `
+    <div class="md-fila">
+      <span class="md-tipo md-trabajo">Trabajo especial</span>
+      <button type="button" class="md-cuerpo" ${destino ? `onclick="setTab('${destino}')"` : 'disabled'}>
+        <span class="md-titulo">${escapeHtml(t.titulo || 'Trabajo especial')}</span>
+        <span class="md-sub">${escapeHtml([cli ? cli.name : '', t.estado || 'Pendiente'].filter(Boolean).join(' · '))}</span>
+      </button>
+      <span class="md-vence${vencido ? ' md-vencido' : ''}">${vence}</span>
+      <span></span>
     </div>`;
-
+}
+function inicioContent(){
+  const hoy = todayISO();
+  const limite = sumarDias(hoy, MIDIA_DIAS);
+  const items = itemsMiDia_().sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+  const bloques = [
+    { clave:'vencido', titulo:'Vencido', items: items.filter(i => i.fecha && i.fecha < hoy) },
+    { clave:'hoy', titulo:'Hoy', items: items.filter(i => i.fecha === hoy) },
+    { clave:'proximos', titulo:`Próximos ${MIDIA_DIAS} días`, items: items.filter(i => i.fecha > hoy && i.fecha <= limite) },
+    { clave:'sinfecha', titulo:'Sin fecha', items: items.filter(i => !i.fecha) },
+  ].filter(b => b.items.length);
+  const masAdelante = items.filter(i => i.fecha > limite).length;
+  const tax = (esRolTax(currentUser.rol) ? (state.tareasTax||[]) : [])
+    .filter(p => p.encargadoId === currentUser.id && p.prioridad === 'Alta' && p.estado !== 'Terminada');
+  const n = k => (bloques.find(b => b.clave === k) || { items: [] }).items.length;
+  const resumen = [n('vencido') ? `${n('vencido')} vencido${n('vencido') === 1 ? '' : 's'}` : '', n('hoy') ? `${n('hoy')} para hoy` : '', n('proximos') ? `${n('proximos')} esta semana` : ''].filter(Boolean).join(' · ');
+  const fechaLarga = new Date(Date.UTC(+hoy.slice(0,4), +hoy.slice(5,7) - 1, +hoy.slice(8,10))).toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' });
+  const nada = !bloques.length && !tax.length;
   return `
     <div class="flex gap-6" style="align-items:flex-start;flex-wrap:wrap;">
-    <div class="max-w-4xl flex-1">
+    <div class="max-w-4xl flex-1" style="min-width:0;">
       <div class="main-head">
         <div>
           <h2 class="display">Hola, ${escapeHtml(currentUser.name.split(' ')[0])}</h2>
-          <div class="meta">Esto es lo que tienes pendiente hoy.</div>
+          <div class="meta" style="text-transform:none;">${escapeHtml(fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1))}${resumen ? ' · ' + resumen : ''}</div>
         </div>
       </div>
-
-      <div class="stats">
-        ${statTiles.map(statTileHtml).join('')}
+      <div class="panel md-panel">
+        <h3 class="md-h">Mi día</h3>
+        ${nada ? `<div class="md-vacio">No tienes nada vencido ni por vencer en los próximos ${MIDIA_DIAS} días.</div>` : ''}
+        ${bloques.map(b => `
+          <div class="md-bloque md-b-${b.clave}">
+            <div class="md-bloque-t">${b.titulo} <span class="md-n">${b.items.length}</span></div>
+            ${b.items.map(i => filaMiDia_(i, hoy)).join('')}
+          </div>`).join('')}
+        ${tax.length ? `
+          <div class="md-bloque">
+            <div class="md-bloque-t">Pendientes TAX de prioridad alta <span class="md-n">${tax.length}</span></div>
+            ${tax.map(p => `
+              <div class="md-fila">
+                <span class="md-tipo md-tax">Pendiente TAX</span>
+                <button type="button" class="md-cuerpo" onclick="setTab('pendientes-tax')">
+                  <span class="md-titulo">${escapeHtml(p.titulo || 'Pendiente')}</span>
+                  <span class="md-sub">${escapeHtml([p.empresa, p.estado].filter(Boolean).join(' · '))}</span>
+                </button>
+                <span class="md-vence">Prioridad alta</span>
+                <span></span>
+              </div>`).join('')}
+          </div>` : ''}
+        ${masAdelante ? `<div class="md-pie">${masAdelante} más con fecha posterior · <a href="#" onclick="setTab('requerimientos');return false;">Ver requerimientos</a></div>` : ''}
       </div>
-
-      ${reqPendientes.length ? `
-      <div class="panel">
-        <h3 class="text-sm font-bold text-gray-700 mb-4">Tus requerimientos pendientes (${reqPendientes.length})</h3>
-        <div class="space-y-2">
-          ${(inicioReqExpandido ? reqPendientes : reqPendientes.slice(0,6)).map(r => `
-            <div class="flex items-center justify-between text-sm border-b border-gray-100 pb-2">
-              <div>
-                ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--teal-dark)] text-white font-semibold" style="font-size:10px;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}
-                <span class="font-medium text-gray-800">${escapeHtml(r.tipo)}</span>
-                <span class="text-gray-400 ml-2">creado ${escapeHtml(r.fechaCreacion||'—')}</span>
-                ${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(r.descripcion)}</div>` : ''}
-              </div>
-              <div class="flex items-center gap-2">
-                ${badgeDiasFaltantes(r)}
-                <select onchange="this.className = reqEstadoClass(this.value); updateRequerimientoEstado('${r.id}', this.value)" class="${reqEstadoClass(r.estado)}">
-                  ${REQ_ESTADOS.map(e=>`<option value="${e}" ${r.estado===e?'selected':''}>${e}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        ${reqPendientes.length > 6 ? `<button onclick="toggleInicioReqExpandido()" class="text-[var(--teal-dark)] hover:text-[var(--ink)] text-xs font-semibold mt-4">${inicioReqExpandido ? 'Mostrar menos' : `Desplegar los ${reqPendientes.length} pendientes`}</button>` : ''}
-      </div>
-      ` : `
-      <div class="panel" style="text-align:center;color:var(--text-3);font-size:14px;">
-        No tienes requerimientos pendientes. 🎉
-      </div>
-      `}
     </div>
     ${calendarioInicioSidebar()}
     </div>
   `;
 }
 
-let inicioReqExpandido = false;
-function toggleInicioReqExpandido(){
-  inicioReqExpandido = !inicioReqExpandido;
-  renderApp();
-}
+let inicioReqExpandido = false; // se conserva: setTab() lo reinicia
 
 /* ---------------- TRABAJOS ESPECIALES ---------------- */
 // Sección visible solo para Administrador, TAX y Contabilidad (mismos roles
@@ -9840,7 +9885,7 @@ async function quitarArchivoRRHH(fichaId, index){
 // =================== FIN RR.HH. ===============
 
 function facturacionRemuneracionesContent(){
-  if(!facturacionRemuneracionesMes) facturacionRemuneracionesMes = new Date().toISOString().slice(0,7);
+  if(!facturacionRemuneracionesMes) facturacionRemuneracionesMes = todayISO().slice(0,7);
   const mes = facturacionRemuneracionesMes;
   const meses = mesesDesdeEnero2026();
   const verTodo = puedeVerTodasLasCarterasRemuneraciones(currentUser);
@@ -11475,7 +11520,7 @@ async function quitarFirmanteDoc(id){
 // ==================== FIN MEMOS Y PROPUESTAS (parte 2: pantallas) ====================
 
 function facturacionContent(){
-  if(!facturacionMes) facturacionMes = new Date().toISOString().slice(0,7);
+  if(!facturacionMes) facturacionMes = todayISO().slice(0,7);
   const mes = facturacionMes;
   const meses = mesesDesdeEnero2026();
   const isAdmin = currentUser.isAdmin;
