@@ -45,6 +45,7 @@
     --accent-bg:#0A1A73;   /* fondo de botones y elementos activos */
     --inverse-bg:#12172A;  /* avisos oscuros */
     --danger-bg:#A3402F;   /* fondo de botones de peligro */
+    --notif-nueva:#E7F0FD; --notif-nueva-borde:#E7F0FD; --notif-hover:#F1F3F7; /* notificaciones no leídas */
   }
   *{box-sizing:border-box;}
   body{
@@ -149,10 +150,10 @@
   .notif-item{
     display:flex;gap:10px;padding:12px 16px;
     border-bottom:1px solid var(--line);cursor:pointer;
-    background:#E7ECFA;
+    background:var(--notif-nueva);
   }
   .notif-item:last-child{border-bottom:none;}
-  .notif-item:hover{background:#DCE3F5;}
+  .notif-item:hover{background:var(--notif-hover);}
   .notif-avatar{
     width:36px;height:36px;border-radius:50%;flex-shrink:0;
     background:var(--teal);color:var(--on-accent);
@@ -163,6 +164,54 @@
   .notif-time{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--text-3);margin-top:4px;}
   .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent-bg);flex-shrink:0;margin-top:5px;}
   .notif-empty{padding:30px 16px;text-align:center;color:var(--text-3);font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;}
+
+  /* Centro de notificaciones (estilo Facebook) */
+  .nf-panel{width:380px;max-height:none;padding-bottom:0;display:flex;flex-direction:column;}
+  .nf-panel-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;}
+  .nf-panel-titulo{font-family:'Fraunces',serif;font-size:1.375rem;font-weight:600;color:var(--ink);}
+  .nf-panel-lista{max-height:420px;overflow-y:auto;padding:4px 8px;}
+  .nf-tabs{display:flex;gap:6px;padding:4px 16px 8px;}
+  .nf-pagina .nf-tabs{padding:0 0 12px;}
+  .nf-tab{border:none;border-radius:var(--radius-pill);padding:7px 14px;font:inherit;font-size:0.875rem;font-weight:600;background:transparent;color:var(--ink);cursor:pointer;}
+  .nf-tab:hover{background:var(--paper-2);}
+  .nf-tab.activa{background:var(--notif-nueva);color:var(--teal-dark);}
+  .nf-enlace{background:none;border:none;padding:0;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--teal-dark);cursor:pointer;white-space:nowrap;}
+  .nf-enlace:hover{text-decoration:underline;}
+  .nf-fila{border-radius:10px;margin:2px 0;}
+  .nf-fila.nueva{background:var(--notif-nueva);}
+  .nf-principal{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:none;background:none;border-radius:10px;font:inherit;color:inherit;text-align:left;cursor:pointer;}
+  .nf-principal:hover{background:var(--notif-hover);}
+  .nf-avatar{position:relative;display:block;flex:none;width:48px;height:48px;}
+  .nf-avatar.grande{width:56px;height:56px;}
+  .nf-cara{display:flex;width:100%;height:100%;border-radius:50%;background:var(--teal);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9375rem;}
+  .nf-cara-sis svg{width:52%;height:52%;}
+  .nf-insignia{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);}
+  .nf-fila.nueva .nf-insignia{border-color:var(--notif-nueva-borde);}
+  .nf-insignia svg{width:13px;height:13px;}
+  .nf-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .nf-texto{font-size:0.875rem;line-height:1.35;color:var(--ink);}
+  .nf-texto b{font-weight:600;}
+  .nf-hora{font-size:0.75rem;color:var(--text-3);}
+  .nf-fila.nueva .nf-hora{color:var(--teal-dark);font-weight:600;}
+  .nf-punto{flex:none;width:11px;height:11px;border-radius:50%;background:var(--accent-bg);}
+  .nf-ver-todas{border:none;border-top:1px solid var(--line);background:none;font:inherit;font-size:0.875rem;font-weight:600;color:var(--teal-dark);padding:12px;cursor:pointer;border-radius:0 0 12px 12px;}
+  .nf-ver-todas:hover{background:var(--paper-2);}
+  .nf-vacio{padding:28px 12px;text-align:center;color:var(--text-3);font-size:0.875rem;}
+  .nf-pagina{max-width:720px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:18px 16px 12px;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
+  .nf-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .nf-cab h2{margin:0;font-size:1.625rem;}
+  .nf-seccion{font-size:1rem;font-weight:600;color:var(--ink);padding:10px 8px 4px;}
+  .nf-extra{padding:0 10px 12px 76px;}
+  .nf-detalle{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:0.8125rem;}
+  .nf-k{color:var(--text-3);white-space:nowrap;}
+  .nf-v{color:var(--ink);overflow-wrap:anywhere;}
+  .nf-falta{background:var(--surface);border:1px dashed var(--line-strong);border-radius:10px;padding:10px 14px;font-size:0.8125rem;color:var(--text-2);}
+  .nf-acciones{display:flex;gap:10px;align-items:center;margin-top:10px;}
+  .nf-secundarias{margin-top:8px;}
+  .nf-nota{font-size:0.75rem;color:var(--text-3);padding:12px 8px 4px;border-top:1px solid var(--line);margin-top:10px;}
+  .fila-resaltada td{animation:filaResaltada 2.6s ease-out;}
+  @keyframes filaResaltada{0%,40%{background:var(--notif-nueva);}100%{background:transparent;}}
+  @media (max-width:600px){ .nf-panel{width:calc(100vw - 24px);right:-60px;} .nf-extra{padding-left:10px;} }
 
   /* ---------- Color personal por cliente (solo Pablo Prieto y Sara Barriga) ---------- */
   .color-swatch-wrap{position:relative;}
@@ -339,6 +388,7 @@
       --line:#283249; --line-strong:#3A4660; --danger:#F29A88;
       --text-2:#B8C0CF; --text-3:#9099AC;
       --accent-bg:#3557C8; --inverse-bg:#2B3550; --danger-bg:#B54834;
+      --notif-nueva:#1C2A4A; --notif-nueva-borde:#1C2A4A; --notif-hover:#222C40;
     }
     :root[data-tema="oscuro"] body{background:var(--paper);color:var(--ink);}
     :root[data-tema="oscuro"] .topbar{background:#0B1430;border-bottom-color:#1C2A55;}
@@ -2516,6 +2566,7 @@ function showWhoami(){
    notificación o por las tarjetas de Inicio aunque no estén en su menú). */
 const ACCESO_TABS = {
   'inicio': 'ADM CON TAX ENC ASI REM',
+  'notificaciones': 'ADM CON TAX ENC ASI REM',
   'requerimientos': 'ADM CON TAX ENC ASI REM',
   'pendientes-tax': 'ADM TAX',
   'clientes-tax': 'ADM TAX',
@@ -2748,7 +2799,9 @@ function sectionNav(){
   // haya elegido otra a mano (navGrupoPreview) sin haber navegado todavía.
   // Inicio es un botón fijo, el primero del menú (punto 4): siempre a un clic, en todos los roles.
   const enInicio = activeTab === 'inicio' && !navGrupoPreview;
-  const grupoActivoKey = enInicio ? null : (navGrupoPreview && grupos.some(g=>g.key===navGrupoPreview))
+  // Una sección que no está en ningún grupo del menú (p. ej. Notificaciones) no marca ningún grupo como activo.
+  const fueraDelMenu = !navGrupoPreview && !grupos.some(g => g.tabs.some(t => t.tab === activeTab));
+  const grupoActivoKey = (enInicio || fueraDelMenu) ? null : (navGrupoPreview && grupos.some(g=>g.key===navGrupoPreview))
     ? navGrupoPreview
     : (grupos.find(g => g.tabs.some(t => t.tab === activeTab)) || grupos[0]).key;
   const grupoActivo = grupos.find(g => g.key === grupoActivoKey);
@@ -2864,7 +2917,9 @@ function adminLayout(){
         ${sectionNav()}
       </div>
       <div class="main">
-        ${activeTab === 'inicio'
+        ${activeTab === 'notificaciones'
+          ? notificacionesContent()
+          : activeTab === 'inicio'
           ? inicioContent()
           : activeTab === 'incorporar'
           ? incorporarClienteForm(true)
@@ -2939,7 +2994,9 @@ function contabilidadLayout(){
         ${sectionNav()}
       </div>
       <div class="main">
-        ${activeTab === 'inicio'
+        ${activeTab === 'notificaciones'
+          ? notificacionesContent()
+          : activeTab === 'inicio'
           ? inicioContent()
           : activeTab === 'incorporar'
           ? incorporarClienteForm(true)
@@ -6106,35 +6163,216 @@ function cerrarNotifPanel(){
 // Navega según el tipo de la notificación y la marca como leída. 'sistema'
 // no tiene a dónde ir (es un aviso general) — solo cierra el panel.
 function irANotificacion(id){
-  const notif = state.notificaciones.find(n => n.id === id);
-  notifPanelOpen = false;
-  if(!notif){ renderApp(); return; }
-  marcarNotificacionesLeidas([notif.id]);
-  if(notif.tipo === 'requerimiento_asignado' || notif.tipo === 'requerimiento_estado'){
-    setTab('requerimientos');
-  }else if(notif.tipo === 'trabajo_especial_asignado'){
-    setTab('trabajos-especiales');
-  }else if(notif.tipo === 'cliente_reasignado'){
-    setTab('cartera');
-    if(notif.entidadId) openClientDetail(notif.entidadId);
-  }else if(notif.tipo === 'vencimiento'){
-    if(notif.entidadTipo === 'estimacionF29') setTab('f29');
-    else if(notif.entidadTipo === 'obligacion') setTab('obligaciones');
-    else setTab('requerimientos');
+  // Desde el panel, un aviso push o un toast: abre el centro de notificaciones con ese aviso desplegado.
+  abrirCentroNotificaciones(idNotifJs_(id));
+}
+
+// ===== Centro de notificaciones (2026-12-08, pedido de Rolando; referencia: el centro de notificaciones de Facebook) =====
+// Panel de la campana y página «Notificaciones» con el mismo estilo: pestañas Todas / No leídas, secciones
+// Nuevas / Anteriores, avatar con insignia del tipo de aviso, texto con lo importante en negrita, hora relativa
+// y punto azul en lo no leído. A diferencia de Facebook, al hacer clic en un aviso se despliega su contexto
+// completo (por ejemplo, qué requerimiento venció: tipo, descripción, quién lo creó, a quién va, fecha límite,
+// estado) con un botón para ir a él. Los avisos de vencimiento los crea el servidor cada mañana y solo traen el
+// texto + el id del registro: el detalle se arma acá con los datos que la página ya tiene cargados.
+let notifPanelFiltro = 'todas';   // panel de la campana: 'todas' | 'noleidas'
+let notifCentroFiltro = 'todas';  // página: 'todas' | 'noleidas'
+let notifCentroAbiertas = new Set(); // avisos desplegados en la página
+const NOTIF_TIPOS_UI = {
+  vencimiento:   { color: '#C0392B', icono: '<circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l2.5 2"></path>' },
+  requerimiento: { color: '#2F5BD3', icono: '<path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v4h4M9.5 12h5M9.5 16h5"></path>' },
+  trabajo:       { color: '#7B4FC0', icono: '<rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M9 7V5h6v2"></path>' },
+  cliente:       { color: '#2E8B57', icono: '<circle cx="12" cy="9" r="3.5"></circle><path d="M5.5 19c1.2-3.2 3.6-4.8 6.5-4.8s5.3 1.6 6.5 4.8"></path>' },
+  sistema:       { color: '#B8892B', icono: '<path d="M4 10v4h3l6 4V6L7 10z"></path><path d="M17 9.5a4 4 0 0 1 0 5"></path>' },
+  otro:          { color: '#5B6776', icono: '<circle cx="12" cy="12" r="8"></circle><path d="M12 8h.01M11 12h1v4h1"></path>' }
+};
+function categoriaNotif_(n){
+  if(n.tipo === 'vencimiento') return 'vencimiento';
+  if(/^requerimiento_/.test(n.tipo || '')) return 'requerimiento';
+  if(n.tipo === 'trabajo_especial_asignado') return 'trabajo';
+  if(n.tipo === 'cliente_reasignado') return 'cliente';
+  if(n.tipo === 'sistema') return 'sistema';
+  return 'otro';
+}
+function idNotifJs_(id){ return String(id == null ? '' : id).replace(/[^\w-]/g, ''); }
+function misNotificaciones_(){
+  return (state.notificaciones || []).filter(n => n.destinatarioId === currentUser.id).sort((a, b) => (b.creadaEn || 0) - (a.creadaEn || 0));
+}
+function horaRelativaNotif_(ms){
+  if(!ms) return '';
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if(s < 60) return 'hace un momento';
+  if(s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if(s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86400);
+  if(d === 1) return 'ayer';
+  if(d < 7) return `hace ${d} días`;
+  if(d < 30) return `hace ${Math.floor(d / 7)} sem`;
+  return formatoFechaHoraNotif(ms).split(',')[0];
+}
+// Texto del aviso con lo importante en negrita, como Facebook: quién lo hizo y lo que va entre comillas.
+function textoNotifHtml_(n){
+  let h = escapeHtml(n.mensaje || '');
+  const actor = n.actorId ? nombreDeUsuario(n.actorId) : '';
+  if(actor){ const a = escapeHtml(actor); if(h.startsWith(a)) h = `<b>${a}</b>` + h.slice(a.length); }
+  return h.replace(/&quot;([^&]{1,80}?)&quot;|"([^"]{1,80}?)"/g, (m, x, y) => `<b>«${x || y}»</b>`);
+}
+function avatarNotif_(n, grande){
+  const t = NOTIF_TIPOS_UI[categoriaNotif_(n)];
+  const actor = n.actorId ? nombreDeUsuario(n.actorId) : '';
+  const cara = actor
+    ? `<span class="nf-cara">${escapeHtml(inicialesUsuario(actor))}</span>`
+    : `<span class="nf-cara nf-cara-sis" style="background:${t.color};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.icono}</svg></span>`;
+  const insignia = actor ? `<span class="nf-insignia" style="background:${t.color};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.icono}</svg></span>` : '';
+  return `<span class="nf-avatar${grande ? ' grande' : ''}">${cara}${insignia}</span>`;
+}
+function filaDetalleNotif_(k, v){ return v ? `<div class="nf-k">${k}</div><div class="nf-v">${v}</div>` : ''; }
+// Contexto completo del registro al que apunta el aviso, con la acción para ir a él.
+function detalleNotif_(n){
+  const tipo = n.entidadTipo || (/^requerimiento_/.test(n.tipo || '') ? 'requerimiento' : n.tipo === 'trabajo_especial_asignado' ? 'trabajoEspecial' : null);
+  const cliNombre = id => { const c = (state.clientes || []).find(x => x.id === id); return c ? escapeHtml(c.name) : ''; };
+  const falta = txt => `<div class="nf-falta">${txt}</div>`;
+  let filas = '', accion = '';
+  if(tipo === 'requerimiento'){
+    const r = (state.requerimientos || []).find(x => x.id === n.entidadId);
+    if(!r) return falta('Este requerimiento ya no está disponible: pudo ser eliminado o no está dentro de lo que puedes ver.');
+    filas = filaDetalleNotif_('Requerimiento', `<b>${escapeHtml(r.tipo || '—')}</b>`)
+      + filaDetalleNotif_('Descripción', escapeHtml(r.descripcion || 'Sin descripción'))
+      + filaDetalleNotif_('Creado por', escapeHtml([nombreCreador(r), r.fechaCreacion ? 'el ' + r.fechaCreacion : ''].filter(Boolean).join(' ') || '—'))
+      + filaDetalleNotif_('Dirigido a', escapeHtml(nombresDirigidoA(r) || '—'))
+      + filaDetalleNotif_('Fecha límite', `${escapeHtml(r.fechaRespuesta || 'Sin fecha')} ${r.estado !== 'Resuelto' ? badgeDiasFaltantes(r) : ''}`)
+      + filaDetalleNotif_('Estado actual', escapeHtml(r.estado || 'Pendiente'));
+    if(puedeVerTab('requerimientos')) accion = `<button type="button" class="btn small" onclick="ncAbrirRequerimiento('${idNotifJs_(r.id)}')">Ver en Requerimientos</button>`;
+  }else if(tipo === 'obligacion'){
+    const o = (state.obligaciones || []).find(x => x.id === n.entidadId);
+    if(!o) return falta('Esta obligación ya no está disponible: pudo ser eliminada o no está dentro de lo que puedes ver.');
+    filas = filaDetalleNotif_('Cliente', `<b>${cliNombre(o.clienteId) || '—'}</b>`)
+      + filaDetalleNotif_('Obligación', escapeHtml([o.tipo, o.periodo].filter(Boolean).join(' · ') || '—'))
+      + filaDetalleNotif_('Fecha límite', escapeHtml(o.fechaLimite || 'Sin fecha'))
+      + filaDetalleNotif_('Estado actual', escapeHtml(o.estado || 'Pendiente'));
+    if(puedeVerTab('obligaciones')) accion = `<button type="button" class="btn small" onclick="obligacionesSubTab='general'; setTab('obligaciones')">Ver en Obligaciones Tributarias</button>`;
+  }else if(tipo === 'estimacionF29'){
+    const e = (state.estimacionesF29 || []).find(x => x.id === n.entidadId);
+    if(!e) return falta('Esta estimación de F-29 ya no está disponible.');
+    filas = filaDetalleNotif_('Cliente', `<b>${cliNombre(e.clienteId) || '—'}</b>`)
+      + filaDetalleNotif_('Período', escapeHtml(e.periodo || '—'))
+      + filaDetalleNotif_('Fecha límite de pago', escapeHtml(e.fechaLimitePago || 'Sin fecha'));
+    if(puedeVerTab('f29')) accion = `<button type="button" class="btn small" onclick="setTab('f29')">Ver en F-29</button>`;
+  }else if(tipo === 'trabajoEspecial'){
+    const t = (state.trabajosEspeciales || []).find(x => x.id === n.entidadId);
+    if(!t) return falta('Este trabajo especial ya no está disponible.');
+    const lista = lineaTrabajo(t) === 'remuneraciones' ? (state.clientesRemuneraciones || []) : (state.clientes || []);
+    const cli = t.clienteId ? lista.find(c => c.id === t.clienteId) : null;
+    filas = filaDetalleNotif_('Trabajo', `<b>${escapeHtml(t.titulo || '—')}</b>`)
+      + filaDetalleNotif_('Descripción', escapeHtml(t.descripcion || ''))
+      + filaDetalleNotif_('Cliente', cli ? escapeHtml(cli.name) : '')
+      + filaDetalleNotif_('Asignado por', escapeHtml(nombreDeUsuario(t.asignadoPor) || ''))
+      + filaDetalleNotif_('Fecha límite', escapeHtml(t.fechaLimite || 'Sin fecha'))
+      + filaDetalleNotif_('Estado actual', escapeHtml(t.estado || 'Pendiente'));
+    const destino = destinoTrabajoMiDia_(t);
+    if(destino) accion = `<button type="button" class="btn small" onclick="setTab('${destino}')">Ver el trabajo</button>`;
+  }else if(tipo === 'cliente'){
+    const c = (state.clientes || []).find(x => x.id === n.entidadId);
+    if(!c) return falta('Este cliente ya no está disponible.');
+    filas = filaDetalleNotif_('Cliente', `<b>${escapeHtml(c.name)}</b>`)
+      + filaDetalleNotif_('RUT', escapeHtml(c.rut || ''))
+      + filaDetalleNotif_('Encargado', escapeHtml(nombreDeUsuario(c.encargadoId) || 'Sin asignar'));
+    accion = `<button type="button" class="btn small" onclick="openClientDetail('${idNotifJs_(c.id)}')">Abrir ficha</button>`;
   }else{
-    renderApp();
+    filas = filaDetalleNotif_('Aviso', escapeHtml(n.mensaje || ''));
   }
+  return `<div class="nf-detalle">${filas}</div>${accion ? `<div class="nf-acciones">${accion}</div>` : ''}`;
+}
+function filaNotif_(n, enPagina){
+  const id = idNotifJs_(n.id);
+  const abierta = enPagina && notifCentroAbiertas.has(n.id);
+  const quien = n.actorId ? '' : (n.tipo === 'vencimiento' ? 'Aviso automático · ' : '');
+  return `
+    <div class="nf-fila${n.leida ? '' : ' nueva'}${abierta ? ' abierta' : ''}" id="${enPagina ? 'nc_' + id : 'np_' + id}">
+      <button type="button" class="nf-principal" aria-expanded="${abierta ? 'true' : 'false'}" onclick="${enPagina ? `ncAlternar('${id}')` : `abrirCentroNotificaciones('${id}')`}">
+        ${avatarNotif_(n, enPagina)}
+        <span class="nf-cuerpo">
+          <span class="nf-texto">${textoNotifHtml_(n)}</span>
+          <span class="nf-hora" title="${escapeAttr(formatoFechaHoraNotif(n.creadaEn))}">${quien}${escapeHtml(horaRelativaNotif_(n.creadaEn))}</span>
+        </span>
+        ${n.leida ? '' : '<span class="nf-punto" aria-label="No leída"></span>'}
+      </button>
+      ${abierta ? `<div class="nf-extra">${detalleNotif_(n)}<div class="nf-acciones nf-secundarias"><button type="button" class="nf-enlace" onclick="ncCambiarLeida('${id}', ${n.leida ? 'false' : 'true'})">${n.leida ? 'Marcar como no leída' : 'Marcar como leída'}</button></div></div>` : ''}
+    </div>`;
+}
+function tabsNotif_(actual, fn){
+  return `<div class="nf-tabs" role="tablist">${[['todas', 'Todas'], ['noleidas', 'No leídas']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${actual === k}" class="nf-tab${actual === k ? ' activa' : ''}" onclick="event.stopPropagation(); ${fn}('${k}')">${l}</button>`).join('')}</div>`;
+}
+function setNotifPanelFiltro(k){ notifPanelFiltro = k; renderNotifBell(); }
+function setNotifCentroFiltro(k){ notifCentroFiltro = k; renderApp(); }
+function abrirCentroNotificaciones(id){
+  notifPanelOpen = false;
+  if(id){
+    const n = (state.notificaciones || []).find(x => idNotifJs_(x.id) === id);
+    if(n){ notifCentroAbiertas = new Set([n.id]); if(!n.leida) marcarNotificacionesLeidas([n.id]); }
+    notifCentroFiltro = 'todas';
+  }
+  setTab('notificaciones');
+  renderNotifBell();
+  if(id) setTimeout(() => { const el = document.getElementById('nc_' + id); if(el) el.scrollIntoView({ block: 'center' }); }, 60);
+}
+function ncAlternar(id){
+  const n = (state.notificaciones || []).find(x => idNotifJs_(x.id) === id);
+  if(!n) return;
+  if(notifCentroAbiertas.has(n.id)) notifCentroAbiertas.delete(n.id);
+  else{ notifCentroAbiertas.add(n.id); if(!n.leida) marcarNotificacionesLeidas([n.id]); }
+  renderApp();
+}
+async function ncCambiarLeida(id, leida){
+  const n = (state.notificaciones || []).find(x => idNotifJs_(x.id) === id);
+  if(!n) return;
+  if(leida) await marcarNotificacionesLeidas([n.id]);
+  else{ n.leida = false; n.leidaEn = null; await saveNotificaciones(); renderNotifBell(); }
+  renderApp();
+}
+async function ncMarcarTodas(){ await marcarTodasNotificacionesLeidas(); renderApp(); }
+function ncAbrirRequerimiento(id){
+  requerimientosFiltroUrgencia = 'todos'; requerimientosFiltroDirigidoA = 'todos';
+  requerimientosFiltroFechaDesde = ''; requerimientosFiltroFechaHasta = '';
+  setTab('requerimientos');
+  setTimeout(() => {
+    const fila = document.getElementById('fila_req_' + id);
+    if(!fila) return;
+    fila.scrollIntoView({ block: 'center' });
+    fila.classList.add('fila-resaltada');
+    setTimeout(() => fila.classList.remove('fila-resaltada'), 2600);
+  }, 80);
+}
+function notificacionesContent(){
+  const todas = misNotificaciones_();
+  const sinLeer = todas.filter(n => !n.leida);
+  const lista = notifCentroFiltro === 'noleidas' ? sinLeer : todas;
+  const nuevas = lista.filter(n => !n.leida), anteriores = lista.filter(n => n.leida);
+  const seccion = (titulo, arr) => arr.length ? `<div class="nf-seccion">${titulo}</div>${arr.map(n => filaNotif_(n, true)).join('')}` : '';
+  return `
+    <div class="nf-pagina">
+      <div class="nf-cab">
+        <h2 class="display">Notificaciones</h2>
+        ${sinLeer.length ? `<button type="button" class="nf-enlace" onclick="ncMarcarTodas()">Marcar todas como leídas</button>` : ''}
+      </div>
+      ${tabsNotif_(notifCentroFiltro, 'setNotifCentroFiltro')}
+      <div class="nf-lista">
+        ${lista.length ? seccion('Nuevas', nuevas) + seccion('Anteriores', anteriores)
+          : `<div class="nf-vacio">${notifCentroFiltro === 'noleidas' ? 'No tienes notificaciones sin leer.' : 'Todavía no tienes notificaciones.'}</div>`}
+      </div>
+      <div class="nf-nota">Haz clic en un aviso para ver su detalle completo. Las notificaciones leídas se borran solas después de 60 días.</div>
+    </div>`;
 }
 
 function renderNotifBell(){
   const box = document.getElementById('notifBox');
   if(!box || !currentUser) return;
-  const notifs = notificacionesDeUsuarioActual();
-  const count = notifs.length;
+  const todas = misNotificaciones_();
+  const count = todas.filter(n => !n.leida).length;
+  const lista = (notifPanelFiltro === 'noleidas' ? todas.filter(n => !n.leida) : todas).slice(0, 15);
   box.innerHTML = `
     ${currentUser.isAdmin ? `<button class="switch-btn" onclick="abrirModalAlertaSistema()" title="Enviar un aviso a todos los usuarios" style="margin-right:8px;">Aviso</button>` : ''}
     <div class="notif-wrap" id="notifWrap">
-      <button class="notif-bell" onclick="toggleNotifPanel(event)" title="Notificaciones" aria-label="Notificaciones">
+      <button class="notif-bell" onclick="toggleNotifPanel(event)" title="Notificaciones" aria-label="Notificaciones${count ? ` (${count} sin leer)` : ''}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -6142,21 +6380,16 @@ function renderNotifBell(){
         ${count > 0 ? `<span class="notif-badge">${count > 9 ? '9+' : count}</span>` : ''}
       </button>
       ${notifPanelOpen ? `
-        <div class="notif-panel">
-          <div class="notif-panel-head">
-            <span>Notificaciones</span>
-            ${count > 0 ? `<button class="notif-marcar-todas" onclick="marcarTodasNotificacionesLeidas(event)">Marcar todas como leídas</button>` : ''}
+        <div class="notif-panel nf-panel">
+          <div class="nf-panel-cab">
+            <span class="nf-panel-titulo">Notificaciones</span>
+            ${count > 0 ? `<button class="nf-enlace" onclick="marcarTodasNotificacionesLeidas(event)">Marcar todas como leídas</button>` : ''}
           </div>
-          ${notifs.length ? notifs.map(n => `
-            <div class="notif-item" role="button" tabindex="0" data-clic onclick="irANotificacion('${n.id}')">
-              <div class="notif-avatar">${escapeHtml(inicialesUsuario(nombreDeUsuario(n.actorId)))}</div>
-              <div style="flex:1;">
-                <div class="notif-text">${escapeHtml(n.mensaje)}</div>
-                <div class="notif-time">${escapeHtml(formatoFechaHoraNotif(n.creadaEn))}</div>
-              </div>
-              <div class="notif-dot"></div>
-            </div>
-          `).join('') : `<div class="notif-empty">No tienes notificaciones nuevas.</div>`}
+          ${tabsNotif_(notifPanelFiltro, 'setNotifPanelFiltro')}
+          <div class="nf-panel-lista">
+            ${lista.length ? lista.map(n => filaNotif_(n, false)).join('') : `<div class="nf-vacio">${notifPanelFiltro === 'noleidas' ? 'No tienes notificaciones sin leer.' : 'No tienes notificaciones.'}</div>`}
+          </div>
+          <button type="button" class="nf-ver-todas" onclick="abrirCentroNotificaciones()">Ver todas las notificaciones</button>
         </div>
       ` : ''}
     </div>
@@ -6319,9 +6552,10 @@ async function sondearNotificacionesNuevas(opciones){
     }else if(notificacionesNuevasParaMi.length > 1){
       const texto = `Tienes ${notificacionesNuevasParaMi.length} notificaciones nuevas.`;
       showToast(texto);
-      notificarPush('BPO Gestión', texto, () => { notifPanelOpen = true; renderNotifBell(); });
+      notificarPush('BPO Gestión', texto, () => abrirCentroNotificaciones());
     }
     renderNotifBell();
+    if(activeTab === 'notificaciones' && !document.querySelector('.modal-backdrop, .dlg-fondo')) renderApp();
   }
 
   // Requerimientos: solo si llegó una notificación de requerimiento, si se
@@ -7416,14 +7650,14 @@ function requerimientosContent(){
   const hayFiltrosExtra = requerimientosFiltroDirigidoA !== 'todos' || requerimientosFiltroFechaDesde || requerimientosFiltroFechaHasta;
 
   return `
-    <div class="max-w-4xl">
+    <div>
       <div class="main-head">
         <div>
           <h2 class="display">Requerimientos</h2>
           <div class="meta">Crea y da seguimiento a solicitudes internas (contables, tributarias o administrativas). ${puedeVerTodasLasCarteras(currentUser) ? 'Ves todos los requerimientos del sistema.' : 'Ves los que creaste, los dirigidos a ti, y los de tu encargado/asistente relacionado.'}</div>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel max-w-4xl">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Tipo de Requerimiento</label>
@@ -7501,23 +7735,23 @@ function requerimientosContent(){
         </thead>
         <tbody>
           ${rows.length ? filasRequerimientosConEncabezado(rows, r => `
-              <tr>
+              <tr id="fila_req_${escapeAttr(r.id)}">
                 <td>
                   ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--accent-bg)] text-white font-semibold" style="font-size:0.625rem;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}${escapeHtml(r.tipo)}
-                  ${r.descripcion ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:3px;max-width:220px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
+                  ${r.descripcion ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:3px;max-width:340px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
                 </td>
-                <td>
+                <td style="white-space:nowrap;">
                   ${escapeHtml(r.fechaCreacion || '—')}
                   ${nombreCreador(r) ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;">por ${escapeHtml(nombreCreador(r))}</div>` : ''}
                 </td>
-                <td>${escapeHtml(nombresDirigidoA(r))}</td>
-                <td>${escapeHtml(r.fechaRespuesta || '—')}</td>
+                <td style="min-width:170px;">${escapeHtml(nombresDirigidoA(r))}</td>
+                <td style="white-space:nowrap;">${escapeHtml(r.fechaRespuesta || '—')}</td>
                 <td>
                   <select onchange="this.className = reqEstadoClass(this.value); updateRequerimientoEstado('${r.id}', this.value)" class="${reqEstadoClass(r.estado)}">
                     ${REQ_ESTADOS.map(e=>`<option value="${e}" ${r.estado===e?'selected':''}>${e}</option>`).join('')}
                   </select>
                 </td>
-                <td>${badgeDiasFaltantes(r)}</td>
+                <td style="white-space:nowrap;">${badgeDiasFaltantes(r)}</td>
                 <td style="text-align:right;white-space:nowrap;">
                   ${puedeDerivarTax(r) ? `
                     <select id="derivarSel_${r.id}" style="margin-right:6px;">
@@ -13886,7 +14120,8 @@ function encargadoLayout(){
   const filtered = q ? baseList.filter(c => (c.name||'').toLowerCase().includes(q) || (c.rut||'').toLowerCase().includes(q)) : baseList;
   const { pageItems, totalPages, page } = paginate(ordenarPorGrupo(filtered), tablePage);
 
-  const content = activeTab === 'inicio' ? inicioContent()
+  const content = activeTab === 'notificaciones' ? notificacionesContent()
+    : activeTab === 'inicio' ? inicioContent()
     : activeTab === 'requerimientos' ? requerimientosContent()
     : activeTab === 'pendientes-tax' ? pendientesTaxContent()
     : activeTab === 'clientes-tax' ? clientesTaxContent()
