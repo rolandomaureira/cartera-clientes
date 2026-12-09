@@ -1305,23 +1305,6 @@ const API_TOKEN = '4612fb0489acc4364a4ec8fdbbc2c1b3a81d4781116827274056e2ff5f7df
 
 const MARCADOR_LIMITE_TASA = '{"__rateLimited__":true}';
 
-async function kvGet(key){
-  if(!BACKEND_URL) return null; // sin backend configurado: se usa el respaldo de más abajo
-  try{
-    const res = await fetch(`${BACKEND_URL}?key=${encodeURIComponent(key)}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
-    const text = await res.text();
-    if(!text || text === 'null') return null;
-    if(text === MARCADOR_LIMITE_TASA){
-      showToast('Demasiadas solicitudes seguidas. Espera un momento y reintenta.');
-      return null;
-    }
-    return { value: text };
-  }catch(e){
-    console.error('No se pudo leer del backend:', e);
-    return null;
-  }
-}
-
 // Trae varias colecciones en UNA sola llamada al backend (en vez de una
 // petición HTTP por colección, como hacía antes loadState() con Promise.all
 // de kvGet). Esas ~9 llamadas simultáneas contra el mismo despliegue de
@@ -1926,7 +1909,6 @@ async function saveObligaciones(){ registrarAuditoria('obligaciones'); obligacio
 async function saveReuniones(){ registrarAuditoria('reuniones'); reunionesSaveDebouncer.run(); }
 async function saveTrabajosEspeciales(){ registrarAuditoria('trabajosEspeciales'); trabajosEspecialesSaveDebouncer.run(); }
 async function saveEstimacionesF29(){ registrarAuditoria('estimacionesF29'); estimacionesF29SaveDebouncer.run(); }
-async function savePropuestas(){ registrarAuditoria('propuestas'); propuestasSaveDebouncer.run(); }
 async function saveClientesRemuneraciones(){ registrarAuditoria('clientesRemuneraciones'); clientesRemuneracionesSaveDebouncer.run(); }
 async function saveRRHHFichas(){ registrarAuditoria('rrhhFichas'); rrhhFichasSaveDebouncer.run(); }
 async function saveDocumentosTrabajo(){ registrarAuditoria('documentosTrabajo'); documentosTrabajoSaveDebouncer.run(); }
@@ -2611,10 +2593,6 @@ function renderApp(){
   renderNotifBell();
 }
 
-function clientsFor(encargadoId){
-  return state.clientes.filter(c => c.encargadoId === encargadoId);
-}
-
 /* --- Admin --- */
 // Íconos de línea reutilizables para las pestañas superiores de secciones
 // (mismo trazo/estilo que ya usa la campana de notificaciones).
@@ -2815,14 +2793,6 @@ function setTab(tab){
   if(tab === 'pendientes-tax') refrescarPendientesTax();
   if(TAB_A_TIPOS_NOTIF[tab]) marcarNotificacionesLeidasPorTipo(TAB_A_TIPOS_NOTIF[tab]);
   renderApp();
-}
-
-// Confección Iva vive dentro de Obligaciones Tributarias como sub-pestaña;
-// este helper navega directo a esa combinación (usado desde la tarjeta de
-// Inicio "IVA (F-29) sin enviar").
-function irAConfeccionIva(){
-  obligacionesSubTab = 'confeccion-iva';
-  setTab('obligaciones');
 }
 
 function encargadoFilterBar(unassigned){
