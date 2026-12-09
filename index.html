@@ -31,6 +31,13 @@
     --line:#DDE1E6;
     --danger:#A3402F;
     --white:#FFFFFF;
+    /* Sistema visual (punto 2): grises fríos legibles y tres radios */
+    --text-2:#4B5563;      /* texto secundario (7.6:1 sobre blanco) */
+    --text-3:#6B7280;      /* metadatos (4.8:1 sobre blanco) */
+    --line-strong:#C9CFD8;
+    --radius-control:8px;  /* botones, campos, avisos */
+    --radius-card:16px;    /* tarjetas, tablas, modales */
+    --radius-pill:999px;   /* chips */
   }
   *{box-sizing:border-box;}
   body{
@@ -146,9 +153,9 @@
     font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:13px;
   }
   .notif-text{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);line-height:1.4;}
-  .notif-time{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;margin-top:4px;}
+  .notif-time{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);margin-top:4px;}
   .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--teal-dark);flex-shrink:0;margin-top:5px;}
-  .notif-empty{padding:30px 16px;text-align:center;color:#8a8879;font-family:'IBM Plex Sans',sans-serif;font-size:13px;}
+  .notif-empty{padding:30px 16px;text-align:center;color:var(--text-3);font-family:'IBM Plex Sans',sans-serif;font-size:13px;}
 
   /* ---------- Color personal por cliente (solo Pablo Prieto y Sara Barriga) ---------- */
   .color-swatch-wrap{position:relative;}
@@ -167,7 +174,7 @@
   }
   .color-popover .swatch-label{
     font-family:'IBM Plex Sans',sans-serif;font-size:11px;text-transform:uppercase;
-    letter-spacing:0.4px;color:#8a8879;margin:8px 0 6px;
+    letter-spacing:0.4px;color:var(--text-3);margin:8px 0 6px;
   }
   .color-popover .swatch-label:first-child{margin-top:0;}
   .swatch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
@@ -194,7 +201,7 @@
   .gate-card h2{
     font-size:28px;margin:0 0 6px;font-weight:600;
   }
-  .gate-card p.lead{color:#6b6a5f;font-size:14px;margin:0 0 28px;}
+  .gate-card p.lead{color:var(--text-2);font-size:14px;margin:0 0 28px;}
   .gate-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
   .gate-option{
     display:flex;align-items:center;justify-content:space-between;
@@ -203,12 +210,12 @@
     font-family:'IBM Plex Sans',sans-serif;font-size:15px;color:var(--ink);
   }
   .gate-option:hover{border-color:var(--teal);background:#E4EFEC;}
-  .gate-option .tag{font-size:11px;color:#6b6a5f;font-family:'IBM Plex Mono',monospace;}
+  .gate-option .tag{font-size:12px;color:var(--text-2);font-family:'IBM Plex Mono',monospace;}
   .gate-admin{border-left:4px solid var(--gold);}
   .gate-enc{border-left:4px solid var(--teal);}
   .gate-divider{
     display:flex;align-items:center;gap:10px;margin:18px 0;
-    color:#9a9689;font-size:12px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--text-3);font-size:12px;text-transform:uppercase;letter-spacing:1px;
   }
   .gate-divider::before,.gate-divider::after{content:'';flex:1;height:1px;background:var(--line);}
   .add-enc-row{display:flex;gap:8px;}
@@ -235,7 +242,7 @@
     display:flex;align-items:center;gap:8px;
     padding:9px 16px;border-radius:8px;cursor:pointer;
     font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;
-    color:#6b6a5f;border:none;background:none;white-space:nowrap;
+    color:var(--text-2);border:none;background:none;white-space:nowrap;
   }
   .nav-pill svg{flex-shrink:0;opacity:0.7;}
   .nav-pill:hover{color:var(--ink);}
@@ -260,14 +267,14 @@
     display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
   }
   .filter-chip{
-    padding:7px 14px;border-radius:20px;border:1px solid var(--line);
+    padding:7px 14px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);
     background:var(--white);font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:center;
     font-family:inherit;color:inherit;line-height:inherit;
   }
   .filter-chip:hover{border-color:var(--teal);}
-  .filter-chip.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+  .filter-chip.active{background:var(--teal-dark);color:var(--white);border-color:var(--teal-dark);}
   .filter-chip.active .count{color:var(--paper);}
-  .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;}
+  .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);}
 
   /* Punto 1 (criterio Apple): respuesta inmediata al presionar, foco visible con teclado y aviso con «Deshacer» */
   :where(button, .btn, .filter-chip){ transition:transform 100ms ease-out, background-color .15s ease, border-color .15s ease, color .15s ease; }
@@ -292,16 +299,16 @@
   }
 
   /* Pestaña Archivos: Grupo > Empresa */
-  .arch-grupo{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--white);}
-  .arch-grupo > summary{padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;font-weight:600;background:var(--paper-2);border-radius:6px;}
-  .arch-grupo[open] > summary{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;}
+  .arch-grupo{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--white);}
+  .arch-grupo > summary{padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;font-weight:600;background:var(--paper-2);border-radius:12px;}
+  .arch-grupo[open] > summary{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;}
   .arch-cuerpo{padding:8px 12px 12px 28px;}
   .arch-empresa{border-left:2px solid var(--line);margin:6px 0;}
   .arch-empresa > summary{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;}
   .arch-empresa > summary:hover{background:var(--paper-2);}
   .arch-empresa[open]{border-left-color:var(--teal);}
   .arch-empresa table{margin:4px 0 8px 12px;width:calc(100% - 12px);}
-  .arch-cuenta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;font-weight:400;white-space:nowrap;}
+  .arch-cuenta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);font-weight:400;white-space:nowrap;}
   /* Ancho máximo centrado para el contenido de todas las secciones (mismo
      criterio ya usado en F-29/Configuración): en monitores grandes evita que
      las tablas se estiren de borde a borde; en pantallas angostas no hace
@@ -310,43 +317,47 @@
   .main-head{
     display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;
   }
-  .main-head h2{font-size:26px;margin:0;font-weight:600;}
-  .main-head .meta{font-size:13px;color:#6b6a5f;margin-top:4px;}
+  .main-head h2{font-size:26px;margin:0;font-weight:600;letter-spacing:-0.01em;line-height:1.15;}
+  .main-head .meta{font-size:13px;color:var(--text-2);margin-top:4px;}
 
   .btn{
-    background:var(--ink);color:var(--white);border:none;
-    padding:9px 16px;border-radius:4px;font-size:13px;cursor:pointer;
+    background:var(--teal-dark);color:var(--white);border:1px solid var(--teal-dark);
+    padding:8px 16px;border-radius:var(--radius-control);font-size:14px;line-height:1.3;cursor:pointer;
     font-family:'IBM Plex Sans',sans-serif;font-weight:500;
   }
-  .btn:hover{background:var(--teal-dark);}
-  .btn.secondary{background:none;border:1px solid var(--ink);color:var(--ink);}
-  .btn.secondary:hover{background:var(--ink);color:var(--white);}
-  .btn.danger{background:none;color:var(--danger);border:1px solid var(--danger);}
-  .btn.danger:hover{background:var(--danger);color:var(--white);}
-  .btn.small{padding:5px 10px;font-size:12px;}
+  .btn:hover{background:var(--navy-deep);border-color:var(--navy-deep);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.lg{padding:11px 22px;font-weight:600;}
+  .btn.secondary{background:var(--white);border:1px solid var(--line-strong);color:var(--ink);}
+  .btn.secondary:hover{background:var(--paper-2);border-color:var(--text-3);}
+  .btn.danger{background:var(--white);color:var(--danger);border:1px solid #E2B8AF;}
+  .btn.danger:hover{background:#FBE9E7;border-color:var(--danger);}
+  .row-actions .btn.danger{border-color:transparent;background:none;color:var(--text-3);}
+  .row-actions .btn.danger:hover{color:var(--danger);background:#FBE9E7;}
+  .btn.small{padding:5px 11px;font-size:13px;}
   .btn.ghost{background:none;border:1px solid var(--line);color:var(--teal-dark);}
   .btn.ghost:hover{background:var(--paper-2);border-color:var(--teal-dark);}
 
   table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
   thead th{
     text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;
-    color:#6b6a5f;padding:12px 16px;border-bottom:2px solid var(--ink);background:var(--paper-2);
+    color:var(--text-2);padding:12px 16px;border-bottom:1px solid var(--line-strong);background:var(--paper-2);
   }
   tbody td{padding:13px 16px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle;}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:hover{background:var(--paper-2);}
   select, input[type=text]{
-    font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:7px 9px;
-    border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:8px 10px;
+    border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--white);color:var(--ink);
   }
   .empty-state{
-    padding:60px 20px;text-align:center;color:#8a8879;background:var(--white);
-    border:1px dashed var(--line);border-radius:6px;
+    padding:60px 20px;text-align:center;color:var(--text-3);background:var(--white);
+    border:1px dashed var(--line-strong);border-radius:var(--radius-card);
   }
   .empty-state .display{font-size:20px;color:var(--ink);margin-bottom:6px;}
   .row-actions{display:flex;gap:6px;}
   .client-name{font-weight:500;}
-  .client-notes{font-size:12px;color:#8a8879;margin-top:2px;}
+  .client-notes{font-size:12px;color:var(--text-3);margin-top:2px;}
   .form-inline{
     display:flex;gap:8px;padding:16px;background:var(--white);
     border:1px solid var(--line);border-radius:6px;margin-bottom:16px;flex-wrap:wrap;
@@ -354,7 +365,7 @@
   .form-inline input{flex:1;min-width:140px;}
   .toast{
     position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--white);
-    padding:12px 18px;border-radius:5px;font-size:13px;opacity:0;transform:translateY(8px);
+    padding:12px 18px;border-radius:var(--radius-control);font-size:13px;opacity:0;transform:translateY(8px);
     transition:all .25s ease;pointer-events:none;
   }
   .toast.show{opacity:1;transform:translateY(0);}
@@ -372,7 +383,7 @@
     display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--ink);
   }
   .tab-item{
-    padding:10px 18px;font-size:14px;cursor:pointer;color:#6b6a5f;
+    padding:10px 18px;font-size:14px;cursor:pointer;color:var(--text-2);
     border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500;
   }
   .tab-item:hover{color:var(--ink);}
@@ -388,7 +399,7 @@
   }
   .onboard-grid label{
     display:flex;flex-direction:column;gap:6px;font-size:12px;
-    text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;font-weight:500;
+    text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;
   }
   .onboard-grid input, .onboard-grid select{
     font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;
@@ -407,7 +418,7 @@
   }
   .modal-card{
     background:var(--white);border-radius:16px;padding:28px;max-width:640px;width:100%;
-    max-height:88vh;overflow-y:auto;box-shadow:0 8px 0 var(--ink);
+    max-height:88vh;overflow-y:auto;box-shadow:0 24px 48px rgba(16,24,40,0.18), 0 2px 6px rgba(16,24,40,0.08);
   }
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
   .modal-head h3{margin:0;font-size:22px;}
@@ -416,7 +427,7 @@
   .modal-card.ficha{max-width:780px;}
   .ficha-tabs{display:flex;gap:4px;margin:6px 0 18px;border-bottom:2px solid var(--ink);flex-wrap:wrap;}
   .ficha-tab{
-    padding:9px 18px;font-size:14px;cursor:pointer;color:#6b6a5f;font-weight:500;
+    padding:9px 18px;font-size:14px;cursor:pointer;color:var(--text-2);font-weight:500;
     background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;
     font-family:'IBM Plex Sans',sans-serif;
   }
@@ -425,8 +436,8 @@
   .ficha-sec{margin-top:10px;margin-bottom:20px;border-top:1px solid var(--line);padding-top:16px;}
   .ficha-pane > .ficha-sec:first-child{margin-top:0;border-top:none;padding-top:0;}
   .ficha-sec h4{margin:0 0 10px;font-size:14px;}
-  .ficha-sub{font-size:12px;font-weight:600;color:#6b6a5f;margin:0 0 6px;}
-  .ficha-nota{font-size:12px;color:#8a8879;margin-top:6px;}
+  .ficha-sub{font-size:12px;font-weight:600;color:var(--text-2);margin:0 0 6px;}
+  .ficha-nota{font-size:12px;color:var(--text-3);margin-top:6px;}
   .ficha-fila{display:flex;gap:8px;margin-bottom:6px;align-items:center;}
   .ficha-fila input{flex:1;min-width:0;}
   .ficha-check{flex-direction:row !important;align-items:center;gap:8px !important;}
@@ -438,11 +449,11 @@
 
   /* Pendientes TAX (solo rol TAX) */
   .pt-filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px;}
-  .pt-fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;margin-bottom:4px;}
-  .pt-sub{font-size:12px;color:#6b6a5f;margin-top:3px;}
-  .pt-ultima{font-size:12px;color:#6b6a5f;margin-top:4px;white-space:normal;}
-  .pt-sin-enc{color:#8a8879;font-style:italic;}
-  .pt-meta{font-size:12px;color:#8a8879;margin:-8px 0 14px;}
+  .pt-fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);margin-bottom:4px;}
+  .pt-sub{font-size:12px;color:var(--text-2);margin-top:3px;}
+  .pt-ultima{font-size:12px;color:var(--text-2);margin-top:4px;white-space:normal;}
+  .pt-sin-enc{color:var(--text-3);font-style:italic;}
+  .pt-meta{font-size:12px;color:var(--text-3);margin:-8px 0 14px;}
   .pt-area{
     width:100%;box-sizing:border-box;font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.4;
     color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;resize:vertical;
@@ -450,7 +461,7 @@
   }
   .pt-obs{max-height:240px;overflow-y:auto;margin-top:12px;}
   .pt-coment{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--paper-2);}
-  .pt-coment-meta{font-size:11px;color:#6b6a5f;margin-bottom:3px;}
+  .pt-coment-meta{font-size:12px;color:var(--text-2);margin-bottom:3px;}
   .pt-coment-txt{font-size:13px;white-space:pre-wrap;word-break:break-word;}
   /* Botones del formulario siempre a la vista, aunque el historial de observaciones lo alargue (el modal-card tiene padding 28px). */
   .pt-pie{
@@ -532,7 +543,7 @@
   /* Paleta de la malla = la del PDF "Malla_Societaria_Clientes.pdf" (azul marino #0C1A8A, verde cliente, azul persona
      natural, ámbar sociedad que no es cliente). El diagrama (SVG) lleva sus propios estilos adentro para que se vea
      igual al exportarlo a PDF. */
-  .ms-mut{color:#6b6a5f;}
+  .ms-mut{color:var(--text-2);}
   .ms-estado{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap;}
   .ms-estado.ok{color:#14452B;background:#E4F3EA;border-color:#86C3A0;}
   .ms-estado.revisar{color:#6A4A00;background:#FFF3D6;border-color:#E0BF6A;}
@@ -548,7 +559,7 @@
   .ms-tit{flex:1;min-width:0;}
   .ms-kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#0C1A8A;font-weight:600;}
   .ms-cab h3{margin:2px 0 0;font-size:23px;line-height:1.2;font-weight:600;color:var(--ink);}
-  .ms-fecha{font-size:11px;color:#6b6a5f;text-align:right;white-space:nowrap;}
+  .ms-fecha{font-size:12px;color:var(--text-2);text-align:right;white-space:nowrap;}
   .ms-chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;}
   .ms-chip{background:#EEF1FA;border:1px solid #D3D9EF;color:#26325E;border-radius:12px;padding:3px 11px;font-size:12px;}
   .ms-chip b{font-weight:600;}
@@ -573,7 +584,7 @@
   .ms-link{color:var(--teal-dark);cursor:pointer;text-decoration:underline;text-decoration-color:#B8C0DC;text-underline-offset:3px;}
   .ms-link:hover{text-decoration-color:var(--teal-dark);}
   .ms-hermanas .ms-link{white-space:nowrap;}
-  .ms-pie{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:#6b6a5f;}
+  .ms-pie{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--text-2);}
   @media (max-width:600px){
     .ms-doc{padding:16px 14px;}
     .ms-cab h3{font-size:18px;}
@@ -621,12 +632,12 @@
   .stat{ display:flex; align-items:center; gap:14px; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05); }
   .stat .chip{ width:48px; height:48px; }
   .stat .v{ font-family:'IBM Plex Mono',monospace; font-size:1.5rem; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.15; }
-  .stat .l{ font-size:0.78rem; color:#6b6a5f; }
+  .stat .l{ font-size:0.78rem; color:var(--text-2); }
   .tpl-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
   .tpl{ display:flex; flex-direction:column; align-items:flex-start; gap:9px; border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; background:var(--white); text-align:left; font-family:inherit; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,0.03); transition:transform .15s, box-shadow .15s, border-color .15s; }
   .tpl:hover{ transform:translateY(-2px); border-color:transparent; box-shadow:0 8px 18px rgba(16,24,40,0.1); }
   .tpl strong{ display:block; color:var(--teal-dark); font-size:0.9rem; margin-bottom:3px; }
-  .tpl span{ font-size:0.78rem; color:#6b6a5f; line-height:1.35; }
+  .tpl span{ font-size:0.78rem; color:var(--text-2); line-height:1.35; }
   .tpl-head{ display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px; }
   .tpl-head h3{ margin:0; display:flex; align-items:center; gap:9px; font-size:1rem; }
 
@@ -650,13 +661,13 @@
   @media (max-width:1050px){ .editor-layout{ grid-template-columns:1fr; } }
   .meta-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-bottom:14px; }
   .meta-grid .full{ grid-column:1 / -1; }
-  .meta-grid label, .cierre-grid label{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:#6b6a5f; text-transform:none; letter-spacing:normal; font-weight:400; margin-bottom:0; }
+  .meta-grid label, .cierre-grid label{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--text-2); text-transform:none; letter-spacing:normal; font-weight:400; margin-bottom:0; }
   .cierre-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; }
   .cierre-grid .full{ grid-column:1 / -1; }
   .block{ border:1px solid var(--line); border-left:4px solid #9fb3cc; border-radius:4px; padding:8px 10px; margin-bottom:8px; background:var(--white); }
   .block.focus{ border-left-color:var(--gold); box-shadow:0 0 0 2px #F1E6CE; }
   .block-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; }
-  .block-head .tipo{ font-size:0.72rem; font-weight:600; text-transform:uppercase; color:#6b6a5f; letter-spacing:0.04em; }
+  .block-head .tipo{ font-size:0.72rem; font-weight:600; text-transform:uppercase; color:var(--text-2); letter-spacing:0.04em; }
   .block-head .ctl button{ background:none; border:1px solid var(--line); border-radius:3px; cursor:pointer; padding:1px 6px; font-size:0.78rem; color:var(--teal-dark); }
   .block-head .ctl button:hover{ background:var(--paper-2); }
   .block-head .ctl button.del{ color:var(--danger); }
@@ -675,13 +686,13 @@
   .warns .okline{ font-size:0.82rem; padding:6px 10px; border-radius:4px; background:#E3F0E8; border:1px solid #C3DDCB; color:#2F6B4F; }
   .sticky-preview{ position:sticky; top:12px; }
   .preview-bar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
-  .saved-info{ font-size:0.78rem; color:#6b6a5f; margin-left:auto; }
+  .saved-info{ font-size:0.78rem; color:var(--text-2); margin-left:auto; }
   .preview-scroll{ max-height:calc(100vh - 110px); overflow:auto; padding:4px 4px 20px; }
   .editor-pane{ display:flex; flex-direction:column; gap:14px; }
-  .hint{ font-size:0.78rem; color:#6b6a5f; line-height:1.4; }
+  .hint{ font-size:0.78rem; color:var(--text-2); line-height:1.4; }
   .row{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:10px; }
   .row .grow, .field.grow{ flex:1; }
-  .field{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:#6b6a5f; }
+  .field{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--text-2); }
   .field input, .field select{ font-size:14px; color:var(--ink); }
 
   /* ---- Documento (hoja impresa/exportada) ---- */
@@ -1127,7 +1138,7 @@ function ordenarRequerimientosPorUrgencia(list){
 function paginationControls(page, totalPages){
   if(totalPages <= 1) return '';
   return `
-    <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:14px;padding:0 4px;font-size:13px;color:#6b6a5f;">
+    <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:14px;padding:0 4px;font-size:13px;color:var(--text-2);">
       <button class="btn secondary small" ${page<=1?'disabled':''} onclick="setTablePage(${page-1})">← Anterior</button>
       <span class="mono">Página ${page} de ${totalPages}</span>
       <button class="btn secondary small" ${page>=totalPages?'disabled':''} onclick="setTablePage(${page+1})">Siguiente →</button>
@@ -3095,7 +3106,7 @@ function rentaTable(list, showEncargado){
       </tbody>
     </table>
     </div>
-    <div style="margin-top:10px;font-size:13px;color:#6b6a5f;text-align:right;">Total: <span class="mono" id="rentaTotalUF">${sumaUF.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>
+    <div style="margin-top:10px;font-size:13px;color:var(--text-2);text-align:right;">Total: <span class="mono" id="rentaTotalUF">${sumaUF.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>
   `;
 }
 
@@ -3350,13 +3361,13 @@ function actualizarEstadoClavesContables(){
   const nota = document.getElementById('dt_sc_nota');
   if(!nota) return;
   if(capacidadClavesContables === true){
-    nota.style.color = '#8a8879';
+    nota.style.color = 'var(--text-3)';
     nota.textContent = 'Las claves se guardan cifradas en el servidor y solo se ven con «Mostrar claves».';
   }else if(capacidadClavesContables === false){
     nota.style.color = 'var(--danger)';
     nota.textContent = 'Para guardar claves del sistema contable hay que actualizar el servidor (pendiente): por ahora solo se pueden anotar el usuario y el link.';
   }else if(capacidadClavesConsultando){
-    nota.style.color = '#8a8879';
+    nota.style.color = 'var(--text-3)';
     nota.textContent = 'Verificando que el servidor pueda guardar las claves cifradas…';
   }else{
     nota.style.color = 'var(--danger)';
@@ -3491,12 +3502,12 @@ function fichaAdministrativaHtml(c){
         <div class="ficha-sub">Historial de cobranza</div>
         ${(c.historialCobranza||[]).slice().reverse().map(h => `
           <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);">
-            <span class="mono" style="color:#8a8879;font-size:11px;min-width:76px;">${escapeHtml(h.fecha||'')}</span>
+            <span class="mono" style="color:var(--text-3);font-size:12px;min-width:76px;">${escapeHtml(h.fecha||'')}</span>
             <span style="min-width:90px;">${h.monto != null ? formatoCLP(h.monto) : '—'}</span>
             <span style="min-width:100px;">${escapeHtml(h.estado||'')}</span>
-            <span style="flex:1;color:#6b6a5f;">${escapeHtml(h.nota||'')}</span>
+            <span style="flex:1;color:var(--text-2);">${escapeHtml(h.nota||'')}</span>
           </div>
-        `).join('') || '<span style="font-size:13px;color:#8a8879;">Sin registros de cobranza.</span>'}
+        `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin registros de cobranza.</span>'}
       </div>
       <div class="form-inline">
         <input type="date" id="cobFecha" value="${todayISO()}" style="max-width:150px;">
@@ -3519,7 +3530,7 @@ function fichaAdministrativaHtml(c){
           <span class="encargado-chip">${escapeHtml(s.fecha||'—')} · ${escapeHtml(s.descripcion)} · ${s.montoUF} UF
             <button type="button" onclick="quitarServicioExtra('${c.id}','${s.id}')" title="Eliminar">×</button>
           </span>
-        `).join('') || '<span style="font-size:13px;color:#8a8879;">Sin servicios extraordinarios registrados.</span>'}
+        `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin servicios extraordinarios registrados.</span>'}
       </div>
       <div class="form-inline">
         <input type="date" id="extraFecha" value="${todayISO()}" style="max-width:150px;">
@@ -3654,7 +3665,7 @@ function fichaTributariaHtml(c, isAdmin){
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn secondary small" onclick="agregarFilaSocio()">+ Agregar socio</button>
         <button type="button" class="btn secondary small" onclick="copiarSociosAMemos()">Copiar personas naturales a Memos y Propuestas</button>
-        <span id="dt_socios_total" style="font-size:12px;color:#8a8879;"></span>
+        <span id="dt_socios_total" style="font-size:12px;color:var(--text-3);"></span>
       </div>
     </div>
 
@@ -3662,7 +3673,7 @@ function fichaTributariaHtml(c, isAdmin){
       <h4>Actividades económicas (SII)</h4>
       <textarea id="dt_actividades" rows="4" placeholder="Una por línea: Descripción (código)" style="width:100%;font-size:13px;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;">${escapeHtml((c.actividadesEconomicas||[]).map(a => a.codigo ? `${a.glosa} (${a.codigo})` : a.glosa).join('\n'))}</textarea>
       <div class="ficha-nota">La actividad y el código de arriba son los principales; aquí van todas las que figuran en el SII.</div>
-      ${c.siiObservacion ? `<div style="margin-top:10px;font-size:12px;color:${String(c.siiObservacion).trim().toUpperCase()==='OK' ? '#8a8879' : 'var(--danger)'};">Revisión SII${c.siiRevisado ? ` (${escapeHtml(c.siiRevisado)})` : ''}: ${escapeHtml(c.siiObservacion)}</div>` : ''}
+      ${c.siiObservacion ? `<div style="margin-top:10px;font-size:12px;color:${String(c.siiObservacion).trim().toUpperCase()==='OK' ? 'var(--text-3)' : 'var(--danger)'};">Revisión SII${c.siiRevisado ? ` (${escapeHtml(c.siiRevisado)})` : ''}: ${escapeHtml(c.siiObservacion)}</div>` : ''}
     </div>
 
     <div class="ficha-sec">
@@ -3728,21 +3739,21 @@ function fichaArchivosHtml(c, isAdmin){
                 <div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);">
                   <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
                   ${badgeTipoArchivo(a)}
-                  <span style="color:#8a8879;font-size:11px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
+                  <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
                   <button onclick="quitarArchivoCliente('${c.id}', ${i})" title="Quitar de la lista" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
                 </div>
-              `).join('') || `<span style="font-size:13px;color:#8a8879;">Sin archivos en "${escapeHtml(detailArchivoCategoria)}".</span>`}
+              `).join('') || `<span style="font-size:13px;color:var(--text-3);">Sin archivos en "${escapeHtml(detailArchivoCategoria)}".</span>`}
             </div>
             ${detailArchivoCategoria === 'Propuesta' ? (() => {
               const archivosPropuestas = [];
               (state.propuestas||[]).filter(p => p.clienteId === c.id).forEach(p => (p.archivos||[]).forEach(a => archivosPropuestas.push({a,p})));
               if(!archivosPropuestas.length) return '';
               return `<div style="margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--line);">
-                <div style="font-size:11px;color:#8a8879;margin-bottom:6px;">También adjuntos desde el módulo de Propuestas:</div>
+                <div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">También adjuntos desde el módulo de Propuestas:</div>
                 ${archivosPropuestas.map(({a,p}) => `
                   <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;">
                     <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;">${escapeHtml(a.nombre)}</a>
-                    <span style="color:#8a8879;font-size:11px;white-space:nowrap;">N° ${p.numeroPropuesta}</span>
+                    <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">N° ${p.numeroPropuesta}</span>
                   </div>
                 `).join('')}
               </div>`;
@@ -3756,8 +3767,8 @@ function fichaArchivosHtml(c, isAdmin){
               </select>
               <button type="button" class="btn secondary small" id="dt_archivo_btn" onclick="subirArchivoCliente('${c.id}')">Subir a "${escapeHtml(detailArchivoCategoria)}"</button>
             </div>
-            <div style="font-size:11px;color:#8a8879;margin-top:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive y queda visible para todos los roles. Los temporales se eliminan solos al mes de subidos.</div>
-            ` : `<div style="font-size:12px;color:#8a8879;">Solo Administrador o Contabilidad pueden subir a esta carpeta.</div>`}
+            <div style="font-size:12px;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive y queda visible para todos los roles. Los temporales se eliminan solos al mes de subidos.</div>
+            ` : `<div style="font-size:12px;color:var(--text-3);">Solo Administrador o Contabilidad pueden subir a esta carpeta.</div>`}
             `;
           })()}
         </div>`;
@@ -3767,7 +3778,7 @@ function fichaMemosHtml(c){
   return `
         <div class="ficha-sec">
           <h4>Memos y Propuestas</h4>
-          <div class="hint" style="margin:-6px 0 10px;font-size:11px;color:#8a8879;">Se usan al redactar memos y propuestas para este cliente (ver Memos y Propuestas en el nav) — no afectan el resto de la ficha.</div>
+          <div class="hint" style="margin:-6px 0 10px;font-size:12px;color:var(--text-3);">Se usan al redactar memos y propuestas para este cliente (ver Memos y Propuestas en el nav) — no afectan el resto de la ficha.</div>
           <div class="onboard-grid" style="margin-bottom:12px;">
             <label style="grid-column:1 / -1;">Saludo (vacío = se genera uno automático)
               <input type="text" id="dt_saludo_doc" placeholder="Ej: Estimado Joaquín:" value="${escapeAttr(c.saludo||'')}">
@@ -4037,7 +4048,7 @@ function recalcularTotalSocios(){
   if(!socios.length){ el.textContent = ''; return; }
   const total = Math.round(socios.reduce((a, s) => a + s.porcentaje, 0) * 100) / 100;
   const ok = Math.abs(total - 100) <= 0.05;
-  el.style.color = ok ? '#8a8879' : 'var(--danger)';
+  el.style.color = ok ? 'var(--text-3)' : 'var(--danger)';
   el.textContent = `Participación total: ${total.toLocaleString('es-CL', { maximumFractionDigits: 2 })} %${ok ? '' : ' (no suma 100 %)'}`;
 }
 // Agrega a "Memos y Propuestas" las personas naturales de la lista de socios que todavía no están ahí (sin duplicar).
@@ -4456,7 +4467,7 @@ function renderImportarCaracteristicas(){
   let cuerpo = '';
   if(s.fase === 'inicio'){
     cuerpo = `
-      <p style="font-size:13px;color:#6b6a5f;margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
+      <p style="font-size:13px;color:var(--text-2);margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
       <input type="file" accept=".xlsx" onchange="procesarArchivoCaracteristicas(this.files[0])">
       ${s.error ? `<div style="margin-top:12px;font-size:13px;color:var(--danger);">${escapeHtml(s.error)}</div>` : ''}`;
   }else if(s.fase === 'leyendo'){
@@ -4464,7 +4475,7 @@ function renderImportarCaracteristicas(){
   }else if(s.fase === 'listo'){
     cuerpo = vistaPlanImportacion(s);
   }else if(s.fase === 'aplicando'){
-    cuerpo = `<div style="font-size:14px;">Guardando cambios… ${escapeHtml(s.avance || '')}</div><div style="font-size:12px;color:#8a8879;margin-top:6px;">No cierres esta ventana hasta que termine.</div>`;
+    cuerpo = `<div style="font-size:14px;">Guardando cambios… ${escapeHtml(s.avance || '')}</div><div style="font-size:12px;color:var(--text-3);margin-top:6px;">No cierres esta ventana hasta que termine.</div>`;
   }else if(s.fase === 'fin'){
     cuerpo = s.resumenFinal;
   }
@@ -4509,7 +4520,7 @@ function vistaPlanImportacion(s){
       <thead><tr><th style="text-align:left;">Dato</th><th style="text-align:right;">Completar (estaba vacío)</th><th style="text-align:right;">Actualizar (cambia)</th></tr></thead>
       <tbody>${tabla}</tbody>
     </table>
-    <div style="font-size:12px;color:#6b6a5f;margin-bottom:8px;">Se aplica siempre lo de la tabla. Marca además, si quieres:</div>
+    <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Se aplica siempre lo de la tabla. Marca además, si quieres:</div>
     ${opcion('imp_op_claves', true, `Completar claves que estén vacías (clave SII: ${nClaveV} · Clave Única: ${nClaveU})`, nClaveV + nClaveU)}
     ${opcion('imp_op_clavesdif', false, `Reemplazar la clave SII cuando el Excel trae una distinta (${nClaveD})`, nClaveD)}
     ${opcion('imp_op_razon', false, `Actualizar la razón social cuando difiere (${nRazon})`, nRazon)}
@@ -4612,7 +4623,7 @@ async function aplicarImportacionCaracteristicas(){
   s.resumenFinal = `
     <div style="font-size:14px;margin-bottom:10px;"><b>Listo.</b> ${lotes.length} cliente${lotes.length === 1 ? '' : 's'} actualizado${lotes.length === 1 ? '' : 's'}${nuevos.length ? ` y ${nuevos.length} creado${nuevos.length === 1 ? '' : 's'}` : ''}. Comprobado en el servidor: quedó guardado completo.</div>
     <ul style="font-size:13px;margin:0 0 14px 18px;padding:0;line-height:1.6;">${lineas}</ul>
-    <div style="font-size:12px;color:#8a8879;margin-bottom:14px;">Abre la ficha de un par de clientes para revisar los datos nuevos.</div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:14px;">Abre la ficha de un par de clientes para revisar los datos nuevos.</div>
     <button class="btn" onclick="cerrarImportarCaracteristicas();renderApp();">Cerrar</button>`;
   renderImportarCaracteristicas();
   showToast('Importación terminada.');
@@ -4873,10 +4884,10 @@ function archivosContent(){
 
   const filaHtml = ({origenTipo, clienteId, trabajoId, reunionId, detalle, archivo, index}) => `
           <tr>
-            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a>${detalle ? `<div style="font-size:11px;color:#8a8879;margin-top:2px;">${escapeHtml(detalle)}</div>` : ''}</td>
-            <td style="font-size:12px;color:#6b6a5f;white-space:nowrap;">${escapeHtml(categoriaArchivo(archivo))}</td>
+            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a>${detalle ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(detalle)}</div>` : ''}</td>
+            <td style="font-size:12px;color:var(--text-2);white-space:nowrap;">${escapeHtml(categoriaArchivo(archivo))}</td>
             <td>${badgeTipoArchivo(archivo)}</td>
-            <td style="color:#8a8879;font-size:12px;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
+            <td style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
             <td class="row-actions"><button class="btn danger small" onclick="${origenTipo==='cliente' ? `quitarArchivoCliente('${clienteId}', ${index})` : origenTipo==='trabajo' ? `quitarArchivoTrabajoEspecial('${trabajoId}', ${index})` : `quitarArchivoReunion('${reunionId}', ${index})`}">Quitar</button></td>
           </tr>`;
 
@@ -4928,7 +4939,7 @@ function archivosContent(){
         <input type="file" id="archivosTeInput" style="flex:1;">
         <button class="btn secondary small" id="archivosTeBtn" onclick="subirArchivoTrabajoDesdeArchivos()">Subir archivo</button>
       </div>
-      <div style="font-size:11px;color:#8a8879;margin-top:6px;">Máximo 5 MB por archivo. Los archivos de clientes se agregan desde la ficha de cada cliente.</div>
+      <div style="font-size:12px;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Los archivos de clientes se agregan desde la ficha de cada cliente.</div>
     </div>
     ` : ''}
     <div class="filter-bar" style="margin-bottom:10px;">
@@ -4942,7 +4953,7 @@ function archivosContent(){
       ${CATEGORIAS_ARCHIVO.map(cat => chipCategoria(cat, cat)).join('')}
     </div>
     ${nombresGrupos.length && !forzar ? `<div style="margin-bottom:10px;font-size:12px;"><a href="#" onclick="archivosExpandir(true);return false;" style="color:var(--teal-dark);">Expandir todo</a> · <a href="#" onclick="archivosExpandir(false);return false;" style="color:var(--teal-dark);">Contraer todo</a></div>` : ''}
-    ${nombresGrupos.length ? arbolHtml : `<div style="padding:32px;text-align:center;color:#8a8879;">${forzar ? 'No hay archivos que coincidan con el filtro.' : 'Todavía no se ha subido ningún archivo.'}</div>`}
+    ${nombresGrupos.length ? arbolHtml : `<div style="padding:32px;text-align:center;color:var(--text-3);">${forzar ? 'No hay archivos que coincidan con el filtro.' : 'Todavía no se ha subido ningún archivo.'}</div>`}
   `;
 }
 
@@ -5203,7 +5214,7 @@ function filasConEncabezadoDeGrupo(list, renderFila, puedeEditarGrupo){
       grupoAnterior = grupo;
       const etiqueta = grupo ? escapeHtml(grupo) : 'Sin grupo';
       const renombrar = (puedeEditarGrupo && grupo) ? `<button onclick="renombrarGrupo('${escapeAttr(grupo)}')" style="margin-left:10px;font-size:11px;font-weight:600;text-transform:none;letter-spacing:normal;color:var(--teal-dark);background:none;border:none;cursor:pointer;text-decoration:underline;">Renombrar grupo</button>` : '';
-      filas += `<tr><td colspan="99" style="background:var(--paper-2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;padding:8px 16px;color:#6b6a5f;border-top:2px solid var(--line);">${etiqueta}${renombrar}</td></tr>`;
+      filas += `<tr><td colspan="99" style="background:var(--paper-2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;padding:8px 16px;color:var(--text-2);border-top:2px solid var(--line);">${etiqueta}${renombrar}</td></tr>`;
     }
     filas += renderFila(c);
   });
@@ -5472,7 +5483,7 @@ function reporteSemanalContent(){
 
   const filaReq = r => `
     <tr>
-      <td>${escapeHtml(r.tipo)}${r.descripcion ? `<div style="font-size:12px;color:#9ca3af;">${escapeHtml(r.descripcion)}</div>` : ''}</td>
+      <td>${escapeHtml(r.tipo)}${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);">${escapeHtml(r.descripcion)}</div>` : ''}</td>
       <td>${escapeHtml(nombresDirigidoA(r))}</td>
       <td>${escapeHtml(nombreCreador(r) || '—')}</td>
       <td>${escapeHtml(r.fechaCreacion || '—')}</td>
@@ -5491,7 +5502,7 @@ function reporteSemanalContent(){
           <th>Creación</th>
         </tr></thead>
         <tbody>
-          ${lista.length ? lista.map(filaReq).join('') : `<tr><td colspan="4" style="text-align:center;color:#8a8879;padding:24px 20px;">Sin registros esta semana.</td></tr>`}
+          ${lista.length ? lista.map(filaReq).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:24px 20px;">Sin registros esta semana.</td></tr>`}
         </tbody>
       </table>
       </div>
@@ -5552,9 +5563,9 @@ function renderDirigidoAField(tipo, seleccionPrevia){
       ${opciones.length ? opciones.map(o => `
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:#374151;">
           <input type="checkbox" class="reqDirigidoACheck" value="${o.id}" ${seleccionados.has(o.id)?'checked':''} onchange="actualizarReqDirigidoA()">
-          ${escapeHtml(o.name)}${o.rol ? ` <span style="color:#9ca3af;">· ${escapeHtml(etiquetaRolUsuario(o))}</span>` : ''}
+          ${escapeHtml(o.name)}${o.rol ? ` <span style="color:var(--text-3);">· ${escapeHtml(etiquetaRolUsuario(o))}</span>` : ''}
         </label>
-      `).join('') : `<span style="font-size:13px;color:#9ca3af;">No hay usuarios registrados.</span>`}
+      `).join('') : `<span style="font-size:13px;color:var(--text-3);">No hay usuarios registrados.</span>`}
     </div>
   `;
 }
@@ -5869,7 +5880,7 @@ function renderAlertaSistemaModal(){
           <h3 class="display">Enviar aviso a todos</h3>
           <button class="switch-btn" onclick="cerrarModalAlertaSistema()">Cerrar</button>
         </div>
-        <p style="margin:0 0 8px;font-size:13px;color:#8a8879;">Se enviará como notificación, dentro de la app, a todos los usuarios del sistema (excepto tú).</p>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--text-3);">Se enviará como notificación, dentro de la app, a todos los usuarios del sistema (excepto tú).</p>
         <textarea id="alertaSistemaTexto" rows="4" style="width:100%;box-sizing:border-box;" placeholder="Escribe el aviso..."></textarea>
         <div style="display:flex;gap:10px;margin-top:12px;">
           <button class="btn secondary" onclick="cerrarModalAlertaSistema()">Cancelar</button>
@@ -6273,12 +6284,12 @@ function calendarioMiniGrid(){
 
   return `
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
-      <button onclick="cambiarMesCalendario(-1)" style="border:none;background:none;cursor:pointer;color:#6b6a5f;font-size:15px;padding:2px 6px;">←</button>
+      <button onclick="cambiarMesCalendario(-1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:15px;padding:2px 6px;">←</button>
       <span style="font-size:12px;font-weight:600;min-width:92px;text-align:center;">${mesLabel(calendarioMes)}</span>
-      <button onclick="cambiarMesCalendario(1)" style="border:none;background:none;cursor:pointer;color:#6b6a5f;font-size:15px;padding:2px 6px;">→</button>
+      <button onclick="cambiarMesCalendario(1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:15px;padding:2px 6px;">→</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:9px;color:#9a9689;margin-bottom:3px;">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:9px;color:var(--text-3);margin-bottom:3px;">
       ${DIAS_SEMANA_CORTO.map(d=>`<div>${d[0]}</div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;">
@@ -6289,7 +6300,7 @@ function calendarioMiniGrid(){
         const eventosDia = porDia[d] || [];
         return `
           <div style="min-height:30px;border-radius:5px;padding:2px 0 3px;cursor:pointer;${esHoy?'box-shadow:inset 0 0 0 1.5px var(--teal-dark);':''}" onclick="abrirReunionModal('${fechaISO}')" title="Agregar reunión el ${fechaISO}">
-            <div style="font-size:10px;color:#8a8879;text-align:center;">${d}</div>
+            <div style="font-size:10px;color:var(--text-3);text-align:center;">${d}</div>
             <div style="display:flex;justify-content:center;gap:2px;margin-top:2px;">
               ${eventosDia.slice(0,3).map(e => `<span onclick="event.stopPropagation(); ${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:inline-block;width:5px;height:5px;border-radius:50%;${CALENDARIO_COLOR_TIPO[e.tipo]||''}" title="${escapeAttr(e.esReunion ? `${e.hora} · ${e.label}` : e.label)}"></span>`).join('')}
             </div>
@@ -6298,7 +6309,7 @@ function calendarioMiniGrid(){
       }).join('')}
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:7px;font-size:9px;color:#8a8879;">
+    <div style="display:flex;flex-wrap:wrap;gap:7px;font-size:9px;color:var(--text-3);">
       ${CALENDARIO_LEYENDA.map(([tipo,label]) => `<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;${CALENDARIO_COLOR_TIPO[tipo]}"></span>${label}</span>`).join('')}
     </div>
   `;
@@ -6313,10 +6324,10 @@ function tareasSemanaLista(){
       ${eventosSemana.length ? eventosSemana.map(e => `
         <div onclick="${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:12px;border-radius:6px;${(e.esReunion||e.esRequerimiento)?'cursor:pointer;':''}" ${(e.esReunion||e.esRequerimiento)?'onmouseover="this.style.background=\'var(--paper-2)\'" onmouseout="this.style.background=\'transparent\'"':''}>
           <span style="display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0;${CALENDARIO_COLOR_TIPO[e.tipo]||''}"></span>
-          <span class="mono" style="color:#8a8879;font-size:11px;min-width:36px;">${e.fecha.slice(8,10)}/${e.fecha.slice(5,7)}</span>
+          <span class="mono" style="color:var(--text-3);font-size:12px;min-width:36px;">${e.fecha.slice(8,10)}/${e.fecha.slice(5,7)}</span>
           <span style="color:var(--ink);">${escapeHtml(e.esReunion ? `${e.hora} · ${e.label}` : e.label)}</span>
         </div>
-      `).join('') : `<div style="font-size:12px;color:#8a8879;">Sin eventos esta semana.</div>`}
+      `).join('') : `<div style="font-size:12px;color:var(--text-3);">Sin eventos esta semana.</div>`}
     </div>
   `;
 }
@@ -6390,7 +6401,7 @@ function renderReunionModal(){
                 <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
                 <button onclick="quitarArchivoReunion('${r.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
               </div>
-            `).join('') || '<span style="font-size:13px;color:#8a8879;">Sin minutas adjuntas.</span>'}
+            `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin minutas adjuntas.</span>'}
             <div class="form-inline" style="margin-top:8px;">
               <input type="file" id="reunArchivoInput" style="flex:1;">
               <button class="btn secondary small" id="reunArchivoBtn" onclick="subirArchivoReunion('${r.id}')">Adjuntar minuta</button>
@@ -6439,12 +6450,12 @@ function renderReunionModal(){
             <input type="text" id="reunConQuien" placeholder="Ej: Cliente XYZ, SII, banco…">
           </label>
         </div>
-        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;font-weight:500;margin-bottom:14px;">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
           Temas a tratar
           <textarea id="reunTemas" rows="2" placeholder="Breve resumen de los temas a tratar" style="font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;"></textarea>
         </label>
         <div style="margin:14px 0;">
-          <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;font-weight:500;margin-bottom:8px;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:8px;">
             Participantes ${puedeVerTodasLasCarteras(currentUser) ? '(ambas sucursales)' : `(sucursal ${escapeHtml(sucursalesDisponibles[0])})`}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;max-height:180px;overflow-y:auto;">
@@ -6452,7 +6463,7 @@ function renderReunionModal(){
               <label style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;font-size:13px;cursor:pointer;">
                 <input type="checkbox" class="reun-participante" value="${u.id}"> ${escapeHtml(u.name)}
               </label>
-            `).join('') || '<span style="font-size:13px;color:#8a8879;">No hay usuarios disponibles.</span>'}
+            `).join('') || '<span style="font-size:13px;color:var(--text-3);">No hay usuarios disponibles.</span>'}
           </div>
         </div>
         ${(currentUser.id === EDUARDO_ID || currentUser.isAdmin) ? `
@@ -6570,7 +6581,7 @@ function agendaEduardoContent(){
   const fila = r => `
     <div onclick="verReunion('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;">
       <div class="chip sm chip-blue">${ICONS_DOC.calendar}</div>
-      <span class="mono" style="min-width:76px;color:#8a8879;font-size:12px;">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)} · ${escapeHtml(r.hora||'')}</span>
+      <span class="mono" style="min-width:76px;color:var(--text-3);font-size:12px;">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)} · ${escapeHtml(r.hora||'')}</span>
       <span style="flex:1;">
         <b>${escapeHtml(r.lugar||'Sin lugar')}</b>${r.conQuien ? ` — ${escapeHtml(r.conQuien)}` : ''}
       </span>
@@ -6661,7 +6672,7 @@ function inicioContent(){
       <div>
         <div class="v">${t.valor}</div>
         <div class="l">${t.label}</div>
-        <div style="font-size:0.72rem;margin-top:2px;${t.alerta ? 'color:var(--danger);font-weight:600;' : 'color:#9a9689;'}">${t.nota}</div>
+        <div style="font-size:0.72rem;margin-top:2px;${t.alerta ? 'color:var(--danger);font-weight:600;' : 'color:var(--text-3);'}">${t.nota}</div>
       </div>
     </div>`;
 
@@ -6689,7 +6700,7 @@ function inicioContent(){
                 ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--teal-dark)] text-white font-semibold" style="font-size:10px;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}
                 <span class="font-medium text-gray-800">${escapeHtml(r.tipo)}</span>
                 <span class="text-gray-400 ml-2">creado ${escapeHtml(r.fechaCreacion||'—')}</span>
-                ${r.descripcion ? `<div style="font-size:12px;color:#9ca3af;margin-top:2px;">${escapeHtml(r.descripcion)}</div>` : ''}
+                ${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(r.descripcion)}</div>` : ''}
               </div>
               <div class="flex items-center gap-2">
                 ${badgeDiasFaltantes(r)}
@@ -6703,7 +6714,7 @@ function inicioContent(){
         ${reqPendientes.length > 6 ? `<button onclick="toggleInicioReqExpandido()" class="text-[var(--teal-dark)] hover:text-[var(--ink)] text-xs font-semibold mt-4">${inicioReqExpandido ? 'Mostrar menos' : `Desplegar los ${reqPendientes.length} pendientes`}</button>` : ''}
       </div>
       ` : `
-      <div class="panel" style="text-align:center;color:#9a9689;font-size:14px;">
+      <div class="panel" style="text-align:center;color:var(--text-3);font-size:14px;">
         No tienes requerimientos pendientes. 🎉
       </div>
       `}
@@ -6785,7 +6796,7 @@ function trabajosEspecialesContent(linea){
             <input type="number" id="teMontoUF" min="0" step="0.1" placeholder="Ej: 3.5" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
           </div>
           <div class="md:col-span-2">
-            <button onclick="submitTrabajoEspecial('${linea}')" class="bg-[var(--teal-dark)] hover:bg-[var(--ink)] text-white font-semibold px-6 py-3 rounded-xl transition-colors">Asignar trabajo</button>
+            <button onclick="submitTrabajoEspecial('${linea}')" class="btn lg">Asignar trabajo</button>
           </div>
         </div>
       </div>
@@ -6811,7 +6822,7 @@ function trabajosEspecialesContent(linea){
             const vencido = t.fechaLimite && t.fechaLimite < hoy && t.estado !== 'Completado';
             return `
               <tr>
-                <td>${escapeHtml(t.titulo)}${t.descripcion?`<div style="font-size:12px;color:#9ca3af;margin-top:2px;">${escapeHtml(t.descripcion)}</div>`:''}</td>
+                <td>${escapeHtml(t.titulo)}${t.descripcion?`<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(t.descripcion)}</div>`:''}</td>
                 <td>${cli?escapeHtml(cli.name):'—'}</td>
                 <td>${asignado?escapeHtml(asignado.name):'—'}</td>
                 <td style="${vencido?'color:var(--danger);font-weight:600;':''}">${escapeHtml(t.fechaLimite||'—')}${vencido?' (vencido)':''}</td>
@@ -6827,11 +6838,11 @@ function trabajosEspecialesContent(linea){
                 </td>
               </tr>
             `;
-          }).join('') : `<tr><td colspan="8" style="text-align:center;color:#8a8879;padding:40px 20px;">Sin trabajos especiales asignados.</td></tr>`}
+          }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:40px 20px;">Sin trabajos especiales asignados.</td></tr>`}
         </tbody>
       </table>
       </div>
-      ${lista.length ? `<div style="padding:10px 20px;font-size:13px;color:#6b6a5f;text-align:right;border-top:1px solid var(--line);">Total: <span class="mono">${lista.reduce((s,t)=>s+(t.montoUF||0),0).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>` : ''}
+      ${lista.length ? `<div style="padding:10px 20px;font-size:13px;color:var(--text-2);text-align:right;border-top:1px solid var(--line);">Total: <span class="mono">${lista.reduce((s,t)=>s+(t.montoUF||0),0).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>` : ''}
     </div>
   `;
 }
@@ -6998,7 +7009,7 @@ function misTrabajosEspecialesContent(){
             <input type="number" id="mteMontoUF" min="0" step="0.1" placeholder="Ej: 3.5" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
           </div>
           <div class="md:col-span-2">
-            <button onclick="submitMiTrabajoEspecial()" class="bg-[var(--teal-dark)] hover:bg-[var(--ink)] text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">Agregar trabajo</button>
+            <button onclick="submitMiTrabajoEspecial()" class="btn">Agregar trabajo</button>
           </div>
         </div>
       </details>
@@ -7036,7 +7047,7 @@ function filasRequerimientosConEncabezado(list, renderFila){
     const cat = categoriaUrgenciaRequerimiento(r);
     if(cat !== catAnterior){
       catAnterior = cat;
-      filas += `<tr><td colspan="7" style="padding:8px 16px;background:var(--paper-2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;border-top:2px solid var(--ink);">${ETIQUETA_URGENCIA_REQUERIMIENTO[cat]}</td></tr>`;
+      filas += `<tr><td colspan="7" style="padding:8px 16px;background:var(--paper-2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);border-top:2px solid var(--ink);">${ETIQUETA_URGENCIA_REQUERIMIENTO[cat]}</td></tr>`;
     }
     filas += renderFila(r);
   });
@@ -7112,7 +7123,7 @@ function requerimientosContent(){
             </select>
           </div>
           <div class="md:col-span-2">
-            <button onclick="submitRequerimiento()" class="bg-[var(--teal-dark)] hover:bg-[var(--ink)] text-white font-semibold px-6 py-3 rounded-xl transition-colors">Crear requerimiento</button>
+            <button onclick="submitRequerimiento()" class="btn lg">Crear requerimiento</button>
           </div>
         </div>
       </div>
@@ -7162,11 +7173,11 @@ function requerimientosContent(){
               <tr>
                 <td>
                   ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--teal-dark)] text-white font-semibold" style="font-size:10px;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}${escapeHtml(r.tipo)}
-                  ${r.descripcion ? `<div style="font-size:12px;color:#9ca3af;margin-top:3px;max-width:220px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
+                  ${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);margin-top:3px;max-width:220px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
                 </td>
                 <td>
                   ${escapeHtml(r.fechaCreacion || '—')}
-                  ${nombreCreador(r) ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px;">por ${escapeHtml(nombreCreador(r))}</div>` : ''}
+                  ${nombreCreador(r) ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">por ${escapeHtml(nombreCreador(r))}</div>` : ''}
                 </td>
                 <td>${escapeHtml(nombresDirigidoA(r))}</td>
                 <td>${escapeHtml(r.fechaRespuesta || '—')}</td>
@@ -7187,7 +7198,7 @@ function requerimientosContent(){
                   <button onclick="removeRequerimiento('${r.id}')" class="btn danger small">Eliminar</button>
                 </td>
               </tr>
-            `) : `<tr><td colspan="7" style="text-align:center;color:#8a8879;padding:40px 20px;">${visibles.length ? 'No hay requerimientos que coincidan con los filtros seleccionados.' : (currentUser.isAdmin ? 'Aún no hay requerimientos creados.' : 'No tienes requerimientos dirigidos a ti por el momento.')}</td></tr>`}
+            `) : `<tr><td colspan="7" style="text-align:center;color:var(--text-3);padding:40px 20px;">${visibles.length ? 'No hay requerimientos que coincidan con los filtros seleccionados.' : (currentUser.isAdmin ? 'Aún no hay requerimientos creados.' : 'No tienes requerimientos dirigidos a ti por el momento.')}</td></tr>`}
         </tbody>
       </table>
       </div>
@@ -7683,7 +7694,7 @@ function pendientesTaxContent(){
           </tr>
         </thead>
         <tbody>
-          ${visibles.length ? visibles.map(pendTaxFilaHtml).join('') : `<tr><td colspan="6" style="text-align:center;color:#8a8879;padding:40px 20px;">${todas.length ? 'No hay pendientes que coincidan con los filtros seleccionados.' : 'Todavía no hay pendientes. Crea el primero con «Nuevo pendiente».'}</td></tr>`}
+          ${visibles.length ? visibles.map(pendTaxFilaHtml).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:40px 20px;">${todas.length ? 'No hay pendientes que coincidan con los filtros seleccionados.' : 'Todavía no hay pendientes. Crea el primero con «Nuevo pendiente».'}</td></tr>`}
         </tbody>
       </table>
       </div>
@@ -8089,7 +8100,7 @@ function clientesTaxContent(){
       <div style="overflow-x:auto;">
       <table style="min-width:980px;">
         <thead><tr><th>Cliente</th><th>RUT</th><th>Grupo</th><th>Régimen</th><th>Oficina</th><th>Encargado</th><th>Observación</th><th></th></tr></thead>
-        <tbody>${lista.length ? lista.map(fila).join('') : `<tr><td colspan="8" style="text-align:center;color:#8a8879;padding:40px 20px;">${todos.length ? 'No hay clientes que coincidan con la búsqueda.' : 'Todavía no hay clientes en la cartera TAX.'}</td></tr>`}</tbody>
+        <tbody>${lista.length ? lista.map(fila).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:40px 20px;">${todos.length ? 'No hay clientes que coincidan con la búsqueda.' : 'Todavía no hay clientes en la cartera TAX.'}</td></tr>`}</tbody>
       </table>
       </div>
     </div>`;
@@ -8334,7 +8345,7 @@ function dashboardContent(){
       <div>
         <div class="v" style="font-size:1.25rem;">${value}</div>
         <div class="l">${label}</div>
-        ${sub ? `<div style="font-size:0.72rem;margin-top:2px;color:#9a9689;">${sub}</div>` : ''}
+        ${sub ? `<div style="font-size:0.72rem;margin-top:2px;color:var(--text-3);">${sub}</div>` : ''}
       </div>
     </div>
   `;
@@ -8560,7 +8571,7 @@ function cobranzaContent(){
             <td class="row-actions"><button class="btn secondary small" onclick="openClientDetail('${c.id}')">Ver ficha</button></td>
           </tr>
         `;
-        }).join('') : `<tr><td colspan="8" style="padding:32px;text-align:center;color:#8a8879;">${q ? 'No hay clientes que coincidan con la búsqueda.' : 'Sin clientes.'}</td></tr>`}
+        }).join('') : `<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--text-3);">${q ? 'No hay clientes que coincidan con la búsqueda.' : 'Sin clientes.'}</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -8999,12 +9010,12 @@ function mallaListadoHtml(modelo){
     <table>
       <thead><tr><th>Cliente</th><th>RUT</th><th>Grupo</th><th style="text-align:center;">Socios</th><th style="text-align:center;" title="Sociedades de la cartera en las que participa">Participa en</th><th>Estado</th><th></th></tr></thead>
       <tbody>
-        ${pageItems.length ? filasConEncabezadoDeGrupo(pageItems, fila, false) : `<tr><td colspan="7" style="padding:32px;text-align:center;color:#8a8879;">${(q || mallaFiltroEstado !== 'todos' || mallaFiltroGrupo !== '__todos__') ? 'No hay clientes que coincidan con la búsqueda o los filtros.' : 'Sin clientes.'}</td></tr>`}
+        ${pageItems.length ? filasConEncabezadoDeGrupo(pageItems, fila, false) : `<tr><td colspan="7" style="padding:32px;text-align:center;color:var(--text-3);">${(q || mallaFiltroEstado !== 'todos' || mallaFiltroGrupo !== '__todos__') ? 'No hay clientes que coincidan con la búsqueda o los filtros.' : 'Sin clientes.'}</td></tr>`}
       </tbody>
     </table>
     </div>
     ${paginationControls(page, totalPages)}
-    <div style="margin-top:14px;font-size:12px;color:#8a8879;max-width:860px;">Las mallas se arman con los socios y representantes legales que guarda la ficha de cada cliente (por ejemplo, cargados con «Importar características (Excel)» en Cartera de Clientes). «Sin datos» significa que la ficha todavía no tiene socios ni representantes.</div>
+    <div style="margin-top:14px;font-size:12px;color:var(--text-3);max-width:860px;">Las mallas se arman con los socios y representantes legales que guarda la ficha de cada cliente (por ejemplo, cargados con «Importar características (Excel)» en Cartera de Clientes). «Sin datos» significa que la ficha todavía no tiene socios ni representantes.</div>
   `;
 }
 
@@ -9303,7 +9314,7 @@ function carteraRemuneracionesContent(){
     <table>
       <thead><tr><th>Cliente</th><th>Rut</th><th>Encargado</th><th>Valor (UF)</th><th>Teléfono</th><th>Correo</th>${verTodo?'<th></th>':''}</tr></thead>
       <tbody>
-        ${lista.length ? lista.map(verTodo ? filaEditable : filaSoloLectura).join('') : `<tr><td colspan="${verTodo?7:6}" style="padding:32px;text-align:center;color:#8a8879;">Sin clientes de Remuneraciones.</td></tr>`}
+        ${lista.length ? lista.map(verTodo ? filaEditable : filaSoloLectura).join('') : `<tr><td colspan="${verTodo?7:6}" style="padding:32px;text-align:center;color:var(--text-3);">Sin clientes de Remuneraciones.</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -9409,7 +9420,7 @@ function rrhhContent(){
               <button class="btn danger small" onclick="eliminarFichaRRHH('${f.id}')">Eliminar</button>
             </td>
           </tr>
-        `).join('') : `<tr><td colspan="6" style="padding:32px;text-align:center;color:#8a8879;">Sin integrantes registrados.</td></tr>`}
+        `).join('') : `<tr><td colspan="6" style="padding:32px;text-align:center;color:var(--text-3);">Sin integrantes registrados.</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -9517,16 +9528,16 @@ function renderFichaRRHHModal(){
             ${archivosCategoria.length ? archivosCategoria.map(({a,i}) => `
               <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);">
                 <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
-                <span style="color:#8a8879;font-size:11px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
+                <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
                 <button onclick="quitarArchivoRRHH('${f.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
               </div>
-            `).join('') : `<span style="font-size:13px;color:#8a8879;">Sin documentos en "${escapeHtml(fichaRRHHCategoria)}".</span>`}
+            `).join('') : `<span style="font-size:13px;color:var(--text-3);">Sin documentos en "${escapeHtml(fichaRRHHCategoria)}".</span>`}
           </div>
           <div class="form-inline">
             <input type="file" id="rh_archivo_input" style="flex:1;">
             <button class="btn secondary small" id="rh_archivo_btn" onclick="subirArchivoRRHH('${f.id}')">Subir a "${escapeHtml(fichaRRHHCategoria)}"</button>
           </div>
-          <div style="font-size:11px;color:#8a8879;margin-top:-8px;margin-bottom:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive.</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:-8px;margin-bottom:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive.</div>
         </div>
 
         <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
@@ -9541,9 +9552,9 @@ function renderFichaRRHHModal(){
             ${historial.length ? historial.map(h => `
               <div style="padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);">
                 <b>${escapeHtml(h.tipo)}</b> · ${escapeHtml(h.fechaInicio||'')} a ${escapeHtml(h.fechaFin||'')} · ${h.dias!=null?h.dias:'—'} día${h.dias===1?'':'s'}
-                ${h.nota ? `<div style="color:#6b6a5f;">${escapeHtml(h.nota)}</div>` : ''}
+                ${h.nota ? `<div style="color:var(--text-2);">${escapeHtml(h.nota)}</div>` : ''}
               </div>
-            `).join('') : '<div style="font-size:13px;color:#8a8879;">Sin registros de vacaciones o licencias.</div>'}
+            `).join('') : '<div style="font-size:13px;color:var(--text-3);">Sin registros de vacaciones o licencias.</div>'}
           </div>
           <div class="onboard-grid">
             <label>Tipo
@@ -9562,7 +9573,7 @@ function renderFichaRRHHModal(){
               <input type="number" id="rh_vac_dias" min="0">
             </label>
           </div>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#6b6a5f;font-weight:500;margin-bottom:14px;">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
             Nota
             <input type="text" id="rh_vac_nota" style="font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;">
           </label>
@@ -9741,7 +9752,7 @@ function facturacionRemuneracionesContent(){
             ` : `<span class="${facturaEstadoClass(f.estado)}">${escapeHtml(f.estado)}</span>`}</td>
           </tr>
         `;
-        }).join('') : `<tr><td colspan="4" style="padding:32px;text-align:center;color:#8a8879;">Sin clientes de Remuneraciones.</td></tr>`}
+        }).join('') : `<tr><td colspan="4" style="padding:32px;text-align:center;color:var(--text-3);">Sin clientes de Remuneraciones.</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -10612,7 +10623,7 @@ function documentosTrabajoContent(){
                 <button class="btn danger small" onclick="eliminarDocumento('${d.id}')">Eliminar</button>
               </td>
             </tr>
-          `).join('') : `<tr><td colspan="7" style="padding:32px;text-align:center;color:#8a8879;">${docs.length ? 'Sin resultados para el filtro.' : 'Aún no hay documentos. Elige una plantilla arriba para crear el primero.'}</td></tr>`}
+          `).join('') : `<tr><td colspan="7" style="padding:32px;text-align:center;color:var(--text-3);">${docs.length ? 'Sin resultados para el filtro.' : 'Aún no hay documentos. Elige una plantilla arriba para crear el primero.'}</td></tr>`}
         </tbody>
       </table>
       </div>
@@ -10834,8 +10845,8 @@ function documentosTrabajoEditorContent(){
       <div class="modal-doc">
         <h3 class="display">Guardar como plantilla</h3>
         <p class="hint" style="margin-top:0;">Se guarda el contenido actual (sin número ni fecha) para reutilizarlo en nuevos documentos.</p>
-        <div class="field" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:#6b6a5f;">Nombre de la plantilla</label><input type="text" id="plNombreDoc"></div>
-        <div class="field" style="margin-bottom:14px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:#6b6a5f;">Descripción</label><input type="text" id="plDescDoc"></div>
+        <div class="field" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:var(--text-2);">Nombre de la plantilla</label><input type="text" id="plNombreDoc"></div>
+        <div class="field" style="margin-bottom:14px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:var(--text-2);">Descripción</label><input type="text" id="plDescDoc"></div>
         <div class="row">
           <button class="btn" onclick="guardarPlantillaUsuario()">Guardar</button>
           <button class="btn secondary" onclick="cerrarModalGuardarPlantilla()">Cancelar</button>
@@ -11172,14 +11183,14 @@ function documentosTrabajoClientesContent(){
       <tbody>
         ${pageItems.length ? pageItems.map(c => `
           <tr>
-            <td class="client-name">${escapeHtml(c.name)}${c.correoContacto?`<div style="font-size:11px;color:#8a8879;">${escapeHtml(c.correoContacto)}</div>`:''}</td>
+            <td class="client-name">${escapeHtml(c.name)}${c.correoContacto?`<div style="font-size:12px;color:var(--text-3);">${escapeHtml(c.correoContacto)}</div>`:''}</td>
             <td>${escapeHtml(c.grupo||'—')}</td>
             <td>${(c.sociedades||[]).length}</td>
             <td>${(c.socios||[]).length}</td>
             <td class="mono">${docs.filter(d=>d.clienteId===c.id).length}</td>
             <td class="row-actions"><button class="btn secondary small" onclick="openClientDetail('${c.id}')">Ver ficha</button></td>
           </tr>
-        `).join('') : `<tr><td colspan="6" style="padding:32px;text-align:center;color:#8a8879;">${q ? 'No hay clientes que coincidan con la búsqueda.' : 'Sin clientes.'}</td></tr>`}
+        `).join('') : `<tr><td colspan="6" style="padding:32px;text-align:center;color:var(--text-3);">${q ? 'No hay clientes que coincidan con la búsqueda.' : 'Sin clientes.'}</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -11255,7 +11266,7 @@ function documentosTrabajoConfigContent(){
       <button class="btn ghost small" onclick="agregarFirmanteDoc()">+ Agregar firmante</button>
     </div>
 
-    <div class="hint" style="font-size:12px;color:#8a8879;">Los N° de Memo y N° de Propuesta se asignan automáticamente y de forma segura al crear cada documento (bajo el mismo mecanismo que evita choques cuando dos personas guardan al mismo tiempo) — no se editan manualmente acá.</div>
+    <div class="hint" style="font-size:12px;color:var(--text-3);">Los N° de Memo y N° de Propuesta se asignan automáticamente y de forma segura al crear cada documento (bajo el mismo mecanismo que evita choques cuando dos personas guardan al mismo tiempo) — no se editan manualmente acá.</div>
   `;
 }
 
@@ -11383,7 +11394,7 @@ function facturacionContent(){
           <div>
             <div class="v" id="facFacturadoCLP" style="font-size:1.25rem;">${resumenGlobal.ufMes ? '$'+formatoCLP(resumenGlobal.facturadoCLP) : (resumenGlobal.ufCargando ? 'Cargando UF…' : '—')}</div>
             <div class="l">Facturado (CLP)</div>
-            <div id="facFacturadoCLPNota" style="font-size:0.72rem;margin-top:2px;color:#9a9689;">${resumenGlobal.ufMes ? `UF del ${mesLabel(mes)}: $${formatoCLP(resumenGlobal.ufMes)}` : (resumenGlobal.ufCargando ? 'Obteniendo UF del mes…' : 'UF no disponible para este mes')}</div>
+            <div id="facFacturadoCLPNota" style="font-size:0.72rem;margin-top:2px;color:var(--text-3);">${resumenGlobal.ufMes ? `UF del ${mesLabel(mes)}: $${formatoCLP(resumenGlobal.ufMes)}` : (resumenGlobal.ufCargando ? 'Obteniendo UF del mes…' : 'UF no disponible para este mes')}</div>
           </div>
         </div>
       </div>
@@ -11442,7 +11453,7 @@ function facturacionContent(){
                   </td>
                 </tr>
               `;
-            }).join('') || `<tr><td colspan="${isAdmin?5:2}" style="text-align:center;color:#8a8879;padding:40px 20px;">Sin clientes en esta vista.</td></tr>`}
+            }).join('') || `<tr><td colspan="${isAdmin?5:2}" style="text-align:center;color:var(--text-3);padding:40px 20px;">Sin clientes en esta vista.</td></tr>`}
           </tbody>
         </table>
         </div>
@@ -12003,19 +12014,19 @@ function resumenEjecutivoF29Html(cliente, periodo, calc, est){
       <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:20px;">
         <div>
           <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--ink);">Resumen Ejecutivo F-29</div>
-          <div style="font-size:12px;color:#6b6a5f;margin-top:2px;">Estimación de impuestos mensuales</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:2px;">Estimación de impuestos mensuales</div>
         </div>
-        <div style="text-align:right;font-size:12px;color:#6b6a5f;">
+        <div style="text-align:right;font-size:12px;color:var(--text-2);">
           <div>Emitido: ${todayISO()}</div>
           <div>Preparado por: ${escapeHtml(currentUser.name)}</div>
         </div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px;margin-bottom:24px;">
-        <div><span style="color:#6b6a5f;">Cliente:</span> <b>${escapeHtml(cliente.name)}</b></div>
-        <div><span style="color:#6b6a5f;">RUT:</span> <b>${escapeHtml(cliente.rut||'—')}</b></div>
-        <div><span style="color:#6b6a5f;">Período tributario:</span> <b>${periodoLabel(periodo)}</b></div>
-        <div><span style="color:#6b6a5f;">Fecha límite de pago:</span> <b>${escapeHtml(est.fechaLimitePago||'—')}</b></div>
+        <div><span style="color:var(--text-2);">Cliente:</span> <b>${escapeHtml(cliente.name)}</b></div>
+        <div><span style="color:var(--text-2);">RUT:</span> <b>${escapeHtml(cliente.rut||'—')}</b></div>
+        <div><span style="color:var(--text-2);">Período tributario:</span> <b>${periodoLabel(periodo)}</b></div>
+        <div><span style="color:var(--text-2);">Fecha límite de pago:</span> <b>${escapeHtml(est.fechaLimitePago||'—')}</b></div>
       </div>
 
       <div style="font-size:13px;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:10px;">Conceptos por los que pagará</div>
@@ -12025,7 +12036,7 @@ function resumenEjecutivoF29Html(cliente, periodo, calc, est){
             <td style="padding:9px 0;color:var(--ink);">${escapeHtml(c.label)}</td>
             <td style="padding:9px 0;text-align:right;font-family:'IBM Plex Mono',monospace;color:${c.monto<0?'var(--danger)':'var(--ink)'};">${c.monto<0?'-':''}$${formatoCLP(Math.abs(c.monto))}</td>
           </tr>
-        `).join('') : `<tr><td style="padding:9px 0;color:#6b6a5f;" colspan="2">Sin conceptos con monto a pagar en este período.</td></tr>`}
+        `).join('') : `<tr><td style="padding:9px 0;color:var(--text-2);" colspan="2">Sin conceptos con monto a pagar en este período.</td></tr>`}
       </table>
 
       ${hayRemanente ? `<div style="font-size:12px;color:var(--teal-dark);background:#E7ECFA;border-radius:6px;padding:8px 12px;margin-bottom:12px;">Remanente de crédito fiscal para el período siguiente: $${formatoCLP(calc.remanenteCreditoFiscalSiguiente)}</div>` : ''}
@@ -12035,15 +12046,15 @@ function resumenEjecutivoF29Html(cliente, periodo, calc, est){
         <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--teal-dark);">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
       </div>
 
-      ${est.notas ? `<div style="margin-top:16px;font-size:12px;color:#6b6a5f;"><b>Notas:</b> ${escapeHtml(est.notas)}</div>` : ''}
+      ${est.notas ? `<div style="margin-top:16px;font-size:12px;color:var(--text-2);"><b>Notas:</b> ${escapeHtml(est.notas)}</div>` : ''}
 
-      <div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:#9a9788;">
+      <div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3);">
         Este documento es una estimación preparada internamente y puede variar respecto del Formulario 29 finalmente presentado ante el Servicio de Impuestos Internos (SII).
       </div>
     </div>
 
     <div class="no-print" style="max-width:720px;margin:16px auto 0;display:flex;justify-content:flex-end;">
-      <button id="f29BotonPdf" onclick="descargarResumenF29Pdf()" class="bg-[var(--teal-dark)] hover:bg-[var(--ink)] text-white font-semibold px-6 py-3 rounded-xl transition-colors">Descargar PDF</button>
+      <button id="f29BotonPdf" onclick="descargarResumenF29Pdf()" class="btn lg">Descargar PDF</button>
     </div>
   `;
 }
@@ -12167,19 +12178,19 @@ function estimacionF29Content(verTodo){
       <div class="no-print" style="background:var(--ink);color:var(--white);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
         <div style="grid-column:span 2;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;">Estado del cálculo — se actualiza al instante mientras escribes</div>
         <div>
-          <div style="font-size:11px;opacity:0.6;">Débito Fiscal (IVA ventas)</div>
+          <div style="font-size:12px;opacity:0.6;">Débito Fiscal (IVA ventas)</div>
           <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarDebito">$${formatoCLP(calc.totalDebitos)}</div>
         </div>
         <div>
-          <div style="font-size:11px;opacity:0.6;">Crédito Fiscal (+ remanente)</div>
+          <div style="font-size:12px;opacity:0.6;">Crédito Fiscal (+ remanente)</div>
           <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarCredito">$${formatoCLP(calc.totalCreditosConRemanente)}</div>
         </div>
         <div>
-          <div style="font-size:11px;opacity:0.6;">IVA Determinado</div>
+          <div style="font-size:12px;opacity:0.6;">IVA Determinado</div>
           <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarIva">${calc.ivaDeterminado<0?'−':''}$${formatoCLP(Math.abs(calc.ivaDeterminado))}</div>
         </div>
         <div>
-          <div style="font-size:11px;opacity:0.6;">Total estimado a pagar</div>
+          <div style="font-size:12px;opacity:0.6;">Total estimado a pagar</div>
           <div class="mono" style="font-size:20px;font-weight:700;color:var(--gold);" id="f29BarTotal">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
         </div>
       </div>
@@ -12320,16 +12331,16 @@ function declaracionesJuradasContent(verTodo){
           return `
             <tr>
               <td style="white-space:nowrap;">${escapeHtml(c.name)}</td>
-              <td style="font-size:12px;color:#6b6a5f;">${escapeHtml(c.regimenTributario)}</td>
+              <td style="font-size:12px;color:var(--text-2);">${escapeHtml(c.regimenTributario)}</td>
               ${plantilla.map((t, idx) => `
                 <td style="text-align:center;max-width:110px;">
                   <input type="checkbox" ${registro[t]?'checked':''} onchange="toggleDeclaracionJurada('${c.id}','${anio}', ${idx}, this.checked)">
                 </td>
               `).join('')}
-              <td style="text-align:center;font-weight:600;color:${pct===100?'#2F6B4F':'#6b6a5f'};" id="djPct_${c.id}_${anio}">${pct}%</td>
+              <td style="text-align:center;font-weight:600;color:${pct===100?'#2F6B4F':'var(--text-2)'};" id="djPct_${c.id}_${anio}">${pct}%</td>
             </tr>
           `;
-        }).join('') : `<tr><td colspan="${plantilla.length+3}" style="text-align:center;color:#8a8879;padding:40px 20px;">${q ? 'Sin resultados.' : 'No hay empresas con régimen tributario definido en esta vista.'}</td></tr>`}
+        }).join('') : `<tr><td colspan="${plantilla.length+3}" style="text-align:center;color:var(--text-3);padding:40px 20px;">${q ? 'Sin resultados.' : 'No hay empresas con régimen tributario definido en esta vista.'}</td></tr>`}
       </tbody>
     </table>
     </div>
@@ -12354,7 +12365,7 @@ async function toggleDeclaracionJurada(clienteId, anio, idx, checked){
   const pctCell = document.getElementById(`djPct_${clienteId}_${anio}`);
   if(pctCell){
     pctCell.textContent = pct + '%';
-    pctCell.style.color = pct===100 ? '#2F6B4F' : '#6b6a5f';
+    pctCell.style.color = pct===100 ? '#2F6B4F' : 'var(--text-2)';
   }
 }
 
@@ -12437,7 +12448,7 @@ function obligacionesGeneralContent(verTodo){
                 </td>
               </tr>
             `;
-          }).join('') : `<tr><td colspan="6" style="text-align:center;color:#8a8879;padding:40px 20px;">Sin obligaciones registradas.</td></tr>`}
+          }).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:40px 20px;">Sin obligaciones registradas.</td></tr>`}
         </tbody>
       </table>
       </div>
@@ -12546,10 +12557,10 @@ function tareasContent(verTodo, puedeEditarPlantilla){
                         <input type="checkbox" ${((c.tareas||{})[m]||{})[tarea]?'checked':''} onchange="toggleTarea('${c.id}','${m}', ${tareaIdx}, this.checked)">
                       </td>
                     `).join('')}
-                    <td style="text-align:center;font-weight:600;color:${pct===100?'#2F6B4F':'#6b6a5f'};" id="tareaPct_${c.id}_${tareaIdx}">${pct}%</td>
+                    <td style="text-align:center;font-weight:600;color:${pct===100?'#2F6B4F':'var(--text-2)'};" id="tareaPct_${c.id}_${tareaIdx}">${pct}%</td>
                   </tr>
                 `;
-              }).join('') : `<tr><td colspan="14" style="text-align:center;color:#8a8879;padding:40px 20px;">Sin clientes en esta vista.</td></tr>`}
+              }).join('') : `<tr><td colspan="14" style="text-align:center;color:var(--text-3);padding:40px 20px;">Sin clientes en esta vista.</td></tr>`}
             </tbody>
           </table>
           </div>
@@ -12579,7 +12590,7 @@ async function toggleTarea(clienteId, mes, idx, checked){
   const pctCell = document.getElementById(`tareaPct_${clienteId}_${idx}`);
   if(pctCell){
     pctCell.textContent = pct + '%';
-    pctCell.style.color = pct===100 ? '#2F6B4F' : '#6b6a5f';
+    pctCell.style.color = pct===100 ? '#2F6B4F' : 'var(--text-2)';
   }
 }
 
@@ -12643,7 +12654,7 @@ function derivarCarteraForm(){
   return `
     <div class="manage-section">
       <h3 class="display">Derivar cartera completa</h3>
-      <p style="font-size:13px;color:#6b6a5f;margin-bottom:14px;">Traspasa de una sola vez todos los clientes de un encargado a otra persona. Si el destino es un Asistente, se le da acceso de visualización a esa cartera (el encargado original la conserva); si es cualquier otro rol, los clientes cambian de encargado.</p>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Traspasa de una sola vez todos los clientes de un encargado a otra persona. Si el destino es un Asistente, se le da acceso de visualización a esa cartera (el encargado original la conserva); si es cualquier otro rol, los clientes cambian de encargado.</p>
       <div class="form-inline">
         <select id="derivarCarteraOrigen">
           <option value="">De (encargado actual)</option>
@@ -12750,7 +12761,7 @@ function actividadContent(){
             <td>${escapeHtml(a.usuario||'—')}</td>
             <td>${escapeHtml(ETIQUETA_COLECCION[a.coleccion] || a.coleccion)}</td>
           </tr>
-        `).join('') : '<tr><td colspan="3" style="color:#8a8879;">Todavía no hay actividad registrada.</td></tr>'}
+        `).join('') : '<tr><td colspan="3" style="color:var(--text-3);">Todavía no hay actividad registrada.</td></tr>'}
       </tbody>
     </table>
     </div>
@@ -12788,9 +12799,9 @@ function configuracionContent(){
               </select>
             </td>
             <td>
-              ${sucursalAlcance(u) ? '<span class="mono" style="color:#8a8879;">' + (u.sucursal === 'Temuco' ? 'Temuco' : 'Concepción') + '</span>'
+              ${sucursalAlcance(u) ? '<span class="mono" style="color:var(--text-3);">' + (u.sucursal === 'Temuco' ? 'Temuco' : 'Concepción') + '</span>'
                 : (esRolAdmin(u.rol) || esRolContabilidad(u.rol))
-                ? '<span class="mono" style="color:#8a8879;">Ambas</span>'
+                ? '<span class="mono" style="color:var(--text-3);">Ambas</span>'
                 : `<select onchange="actualizarPerfilSucursal('${u.id}', this.value)">
                      <option value="Concepcion" ${u.sucursal==='Concepcion'?'selected':''}>Concepción</option>
                      <option value="Temuco" ${u.sucursal==='Temuco'?'selected':''}>Temuco</option>
@@ -12809,23 +12820,23 @@ function configuracionContent(){
 
     <div class="manage-section">
       <h3 class="display">Asistentes de Ejecutivos</h3>
-      <p style="font-size:13px;color:#6b6a5f;margin-bottom:14px;">Cada asistente ve únicamente las carteras de los ejecutivos que le asignes aquí. Desde esta sección puedes asignar un ejecutivo nuevo, cambiar o quitar una asignación existente, y eliminar el acceso del asistente cuando corresponda.</p>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Cada asistente ve únicamente las carteras de los ejecutivos que le asignes aquí. Desde esta sección puedes asignar un ejecutivo nuevo, cambiar o quitar una asignación existente, y eliminar el acceso del asistente cuando corresponda.</p>
       ${state.usuarios.filter(u=>esRolAsistente(u.rol)).map(u => {
         const disponibles = carterasDisponibles(u.sucursal).filter(c => !(u.carterasVisibles||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
-            <div style="font-weight:600;">${escapeHtml(u.name)} <span style="font-weight:400;color:#6b6a5f;font-size:13px;">(${escapeHtml(u.rol)} · ${escapeHtml(u.sucursal||'—')})</span></div>
+            <div style="font-weight:600;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)} · ${escapeHtml(u.sucursal||'—')})</span></div>
             <button class="btn danger small" onclick="removeUsuario('${u.id}')">Eliminar asistente</button>
           </div>
           <div style="margin-bottom:10px;">
-            <span style="font-size:12px;color:#8a8879;text-transform:uppercase;letter-spacing:0.4px;margin-right:8px;">Ejecutivo(s) asignado(s)</span>
+            <span style="font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.4px;margin-right:8px;">Ejecutivo(s) asignado(s)</span>
             ${(u.carterasVisibles||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
                 <button onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar asignación">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:#8a8879;">Sin ejecutivo asignado.</span>'}
+            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin ejecutivo asignado.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCartera_${u.id}">
@@ -12835,7 +12846,7 @@ function configuracionContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:#8a8879;">No hay usuarios con rol Asistente aún.</div>'}
+      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
     </div>
 
     <div class="manage-section">
@@ -12885,7 +12896,7 @@ function usuariosContent(){
             <td class="mono">${escapeHtml(u.usuario||'—')}</td>
             <td><span class="role-badge ${esRolAdmin(u.rol)?'admin':'encargado'}">${escapeHtml(etiquetaRolUsuario(u))}</span></td>
             <td>${escapeHtml(u.sucursal||'—')}</td>
-            <td style="font-size:12px;color:${u.email?'inherit':'#8a8879'};">${escapeHtml(u.email||'Sin correo')}</td>
+            <td style="font-size:12px;color:${u.email?'inherit':'var(--text-3)'};">${escapeHtml(u.email||'Sin correo')}</td>
             <td class="row-actions">
               <button class="btn secondary small" onclick="editarEmail('${u.id}','${escapeHtml(u.name)}')">${u.email?'Editar correo':'Agregar correo'}</button>
               <button class="btn secondary small" onclick="changePassword('${u.id}','${escapeHtml(u.name)}')">Cambiar clave</button>
@@ -12901,19 +12912,19 @@ function usuariosContent(){
 
     <div class="manage-section">
       <h3 class="display">Accesos a cartera (roles Asistente)</h3>
-      <p style="font-size:13px;color:#6b6a5f;margin-bottom:14px;">Cada asistente solo ve las carteras que le otorgues aquí. Un asistente nuevo empieza sin acceso hasta que le asignes al menos una.</p>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Cada asistente solo ve las carteras que le otorgues aquí. Un asistente nuevo empieza sin acceso hasta que le asignes al menos una.</p>
       ${state.usuarios.filter(u=>esRolAsistente(u.rol)).map(u => {
         const disponibles = carterasDisponibles(u.sucursal).filter(c => !(u.carterasVisibles||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
-          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:#6b6a5f;font-size:13px;">(${escapeHtml(u.rol)})</span></div>
+          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)})</span></div>
           <div style="margin-bottom:10px;">
             ${(u.carterasVisibles||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
                 <button onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar acceso">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:#8a8879;">Sin carteras asignadas.</span>'}
+            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin carteras asignadas.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCartera_${u.id}">
@@ -12923,24 +12934,24 @@ function usuariosContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:#8a8879;">No hay usuarios con rol Asistente aún.</div>'}
+      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
     </div>
 
     <div class="manage-section">
       <h3 class="display">Accesos a cartera de Remuneraciones (rol Asistente Remuneraciones)</h3>
-      <p style="font-size:13px;color:#6b6a5f;margin-bottom:14px;">Mismo mecanismo que el de arriba, pero para la cartera separada de Remuneraciones — un Asistente Remuneraciones solo ve las carteras que le otorgues aquí.</p>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Mismo mecanismo que el de arriba, pero para la cartera separada de Remuneraciones — un Asistente Remuneraciones solo ve las carteras que le otorgues aquí.</p>
       ${state.usuarios.filter(u=>esRolAsistenteRemuneraciones(u.rol)).map(u => {
         const disponibles = carterasDisponiblesRemuneraciones().filter(c => !(u.carterasVisiblesRemuneraciones||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
-          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:#6b6a5f;font-size:13px;">(${escapeHtml(u.rol)})</span></div>
+          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)})</span></div>
           <div style="margin-bottom:10px;">
             ${(u.carterasVisiblesRemuneraciones||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
                 <button onclick="quitarCarteraVisibleRemuneraciones('${u.id}','${id}')" title="Quitar acceso">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:#8a8879;">Sin carteras asignadas.</span>'}
+            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin carteras asignadas.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCarteraRemu_${u.id}">
@@ -12950,7 +12961,7 @@ function usuariosContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:#8a8879;">No hay usuarios con rol Asistente Remuneraciones aún.</div>'}
+      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente Remuneraciones aún.</div>'}
     </div>
 
     <div class="manage-section">
@@ -13207,7 +13218,7 @@ function renderEstUsr(){
         <td class="mono">${escapeHtml(f.usuarioActual || '—')}</td>
         <td><input type="text" value="${escapeAttr(f.usuarioNuevo)}" onchange="estUsrEditar(${i}, this.value)" style="width:140px;"></td>
         <td style="font-size:12px;">${escapeHtml(estUsrCorreo_(f) || '—')}${f.email ? '' : (estUsrCorreo_(f) ? '<div class="pt-sub">(se completa)</div>' : '')}</td>
-        <td style="font-size:12px;color:${prob ? 'var(--danger)' : '#6b6a5f'};">${escapeHtml(prob || f.nota || (estUsrCambia_(f) ? 'Se actualiza' : 'Sin cambios'))}</td>
+        <td style="font-size:12px;color:${prob ? 'var(--danger)' : 'var(--text-2)'};">${escapeHtml(prob || f.nota || (estUsrCambia_(f) ? 'Se actualiza' : 'Sin cambios'))}</td>
       </tr>`;
   };
   root.innerHTML = `
@@ -13217,7 +13228,7 @@ function renderEstUsr(){
           <h3 class="display">Estandarizar usuarios</h3>
           <button class="switch-btn" onclick="cerrarEstUsr()">Cerrar</button>
         </div>
-        <p style="font-size:13px;color:#6b6a5f;margin:0 0 12px;">Usuario = primera letra del nombre + apellido (Pablo Prieto → pprieto). Revisa la lista, corrige lo que haga falta y aplica: se cambian los usuarios, se crean los que faltan y cada persona recibe un aviso por correo (nunca con la clave).</p>
+        <p style="font-size:13px;color:var(--text-2);margin:0 0 12px;">Usuario = primera letra del nombre + apellido (Pablo Prieto → pprieto). Revisa la lista, corrige lo que haga falta y aplica: se cambian los usuarios, se crean los que faltan y cada persona recibe un aviso por correo (nunca con la clave).</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px;">
           <div style="flex:1;min-width:320px;">
             <label class="pt-fl">Equipo por crear (una persona por línea: Nombre Apellido, Encargado o Asistente)</label>
@@ -13238,7 +13249,7 @@ function renderEstUsr(){
           </table>
         </div>
         <div style="display:flex;gap:10px;align-items:center;margin-top:14px;">
-          <span style="flex:1;font-size:13px;color:#6b6a5f;">${cambios.length} cambio${cambios.length === 1 ? '' : 's'} (${nuevos} usuario${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'})${problemas.size ? ` · <b style="color:var(--danger);">${problemas.size} por corregir</b>` : ''}</span>
+          <span style="flex:1;font-size:13px;color:var(--text-2);">${cambios.length} cambio${cambios.length === 1 ? '' : 's'} (${nuevos} usuario${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'})${problemas.size ? ` · <b style="color:var(--danger);">${problemas.size} por corregir</b>` : ''}</span>
           <button class="btn secondary" onclick="cerrarEstUsr()">Cancelar</button>
           <button class="btn" id="euAplicarBtn" ${(problemas.size || !cambios.length) ? 'disabled' : ''} onclick="estUsrAplicar()">Aplicar y avisar por correo</button>
         </div>
@@ -13659,7 +13670,7 @@ window.addEventListener('beforeunload', flushPendingSaves);
   tw.onload = () => { tailwind.config = { corePlugins: { preflight: false } }; };
   document.head.appendChild(tw);
 
-  document.getElementById('app').innerHTML = `<div class="gate"><div style="color:#8a8879;">Cargando…</div></div>`;
+  document.getElementById('app').innerHTML = `<div class="gate"><div style="color:var(--text-3);">Cargando…</div></div>`;
   await loadState();
   await limpiarArchivosVencidos();
   loadUF(); // no bloquea el render inicial; se muestra apenas esté lista
