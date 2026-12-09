@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>try{var t=localStorage.getItem('bpo_tema');document.documentElement.dataset.tema=(t==='oscuro'||t==='claro')?t:((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'oscuro':'claro');}catch(e){document.documentElement.dataset.tema='claro';}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -38,6 +39,12 @@
     --radius-control:8px;  /* botones, campos, avisos */
     --radius-card:16px;    /* tarjetas, tablas, modales */
     --radius-pill:999px;   /* chips */
+    /* Punto 5 (modo oscuro): cada color con un solo uso */
+    --surface:#FFFFFF;     /* fondo de tarjetas, tablas, campos y ventanas */
+    --on-accent:#FFFFFF;   /* texto sobre fondos de color (botones, barra) */
+    --accent-bg:#0A1A73;   /* fondo de botones y elementos activos */
+    --inverse-bg:#12172A;  /* avisos oscuros */
+    --danger-bg:#A3402F;   /* fondo de botones de peligro */
   }
   *{box-sizing:border-box;}
   body{
@@ -62,7 +69,7 @@
     gap:10px 16px;
     padding:18px 32px;
     border-bottom:2px solid var(--navy-deep);
-    background:var(--teal-dark);
+    background:var(--accent-bg);
   }
   .brand{display:flex;align-items:center;gap:14px;}
   .brand-logo{
@@ -72,26 +79,26 @@
     padding:3px;flex-shrink:0;
   }
   .brand h1{
-    font-size:22px;margin:0;font-weight:600;letter-spacing:0.2px;color:#fff;
+    font-size:1.375rem;margin:0;font-weight:600;letter-spacing:0.2px;color:#fff;
   }
-  .brand .sub{font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase;}
-  .whoami{display:flex;align-items:center;gap:12px;font-size:14px;flex-wrap:wrap;}
+  .brand .sub{font-size:0.75rem;color:rgba(255,255,255,0.6);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase;}
+  .whoami{display:flex;align-items:center;gap:12px;font-size:0.875rem;flex-wrap:wrap;}
   .role-badge{
     font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
+    font-size:0.6875rem;
     padding:4px 10px;
     border-radius:3px;
     letter-spacing:0.5px;
     text-transform:uppercase;
   }
   .role-badge.admin{background:var(--gold);color:var(--ink);}
-  .role-badge.encargado{background:var(--teal);color:var(--white);}
+  .role-badge.encargado{background:var(--teal);color:var(--on-accent);}
   /* En la barra superior (ahora azul marino) el mismo azul se perdía contra
      el fondo; ahí se muestra en blanco sólido. En tablas sobre fondo claro
      (F-29 "Caso especial", rol en Configuración) sigue en azul de marca. */
   #topbar .role-badge.encargado{background:#fff;color:var(--teal-dark);}
   .uf-badge{
-    font-family:'IBM Plex Mono',monospace;font-size:12px;color:#fff;
+    font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:#fff;
     background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);
     padding:5px 10px;border-radius:3px;
   }
@@ -99,7 +106,7 @@
   .uf-badge.uf-error{color:rgba(255,255,255,0.55);font-style:italic;}
   .switch-btn{
     background:none;border:1px solid rgba(255,255,255,0.5);color:#fff;
-    padding:6px 12px;border-radius:3px;font-size:13px;cursor:pointer;
+    padding:6px 12px;border-radius:3px;font-size:0.8125rem;cursor:pointer;
     font-family:'IBM Plex Sans',sans-serif;
   }
   .switch-btn:hover{background:#fff;color:var(--teal-dark);}
@@ -115,8 +122,8 @@
   .notif-bell:hover{background:rgba(255,255,255,0.12);}
   .notif-badge{
     position:absolute;top:0;right:0;
-    background:var(--danger);color:var(--white);
-    font-family:'IBM Plex Sans',sans-serif;font-size:10px;font-weight:700;
+    background:var(--danger-bg);color:var(--on-accent);
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.625rem;font-weight:700;
     min-width:16px;height:16px;line-height:16px;
     border-radius:9999px;text-align:center;padding:0 3px;
     border:2px solid var(--teal-dark);
@@ -124,18 +131,18 @@
   .notif-panel{
     position:absolute;top:calc(100% + 10px);right:0;
     width:340px;max-height:420px;overflow-y:auto;
-    background:var(--white);border:1px solid var(--line);
+    background:var(--surface);border:1px solid var(--line);
     border-radius:12px;box-shadow:0 12px 32px rgba(22,27,34,0.22);
     z-index:80;text-align:left;
   }
   .notif-panel-head{
     padding:14px 16px;border-bottom:1px solid var(--line);
-    font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:15px;
+    font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:0.9375rem;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   .notif-marcar-todas{
     background:none;border:none;cursor:pointer;
-    font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:12px;
+    font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:0.75rem;
     color:var(--teal-dark);white-space:nowrap;
   }
   .notif-marcar-todas:hover{text-decoration:underline;}
@@ -148,14 +155,14 @@
   .notif-item:hover{background:#DCE3F5;}
   .notif-avatar{
     width:36px;height:36px;border-radius:50%;flex-shrink:0;
-    background:var(--teal);color:var(--white);
+    background:var(--teal);color:var(--on-accent);
     display:flex;align-items:center;justify-content:center;
-    font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:13px;
+    font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:0.8125rem;
   }
-  .notif-text{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);line-height:1.4;}
-  .notif-time{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);margin-top:4px;}
-  .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--teal-dark);flex-shrink:0;margin-top:5px;}
-  .notif-empty{padding:30px 16px;text-align:center;color:var(--text-3);font-family:'IBM Plex Sans',sans-serif;font-size:13px;}
+  .notif-text{font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;color:var(--ink);line-height:1.4;}
+  .notif-time{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--text-3);margin-top:4px;}
+  .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent-bg);flex-shrink:0;margin-top:5px;}
+  .notif-empty{padding:30px 16px;text-align:center;color:var(--text-3);font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;}
 
   /* ---------- Color personal por cliente (solo Pablo Prieto y Sara Barriga) ---------- */
   .color-swatch-wrap{position:relative;}
@@ -163,17 +170,17 @@
     width:26px;height:26px;border-radius:6px;
     border:1px solid var(--line);cursor:pointer;
     display:flex;align-items:center;justify-content:center;
-    padding:0;font-size:13px;background:var(--white);
+    padding:0;font-size:0.8125rem;background:var(--surface);
   }
   .color-swatch-btn:hover{border-color:var(--teal-dark);}
   .color-popover{
     position:fixed;z-index:90;
-    background:var(--white);border:1px solid var(--line);
+    background:var(--surface);border:1px solid var(--line);
     border-radius:8px;box-shadow:0 12px 32px rgba(22,27,34,0.22);
     padding:12px;width:190px;text-align:left;
   }
   .color-popover .swatch-label{
-    font-family:'IBM Plex Sans',sans-serif;font-size:11px;text-transform:uppercase;
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.6875rem;text-transform:uppercase;
     letter-spacing:0.4px;color:var(--text-3);margin:8px 0 6px;
   }
   .color-popover .swatch-label:first-child{margin-top:0;}
@@ -191,7 +198,7 @@
     padding:40px 20px;
   }
   .gate-card{
-    background:var(--white);
+    background:var(--surface);
     border:1px solid var(--line);
     border-radius:6px;
     padding:44px 40px;
@@ -199,23 +206,23 @@
     box-shadow:0 2px 0 var(--line);
   }
   .gate-card h2{
-    font-size:28px;margin:0 0 6px;font-weight:600;
+    font-size:1.75rem;margin:0 0 6px;font-weight:600;
   }
-  .gate-card p.lead{color:var(--text-2);font-size:14px;margin:0 0 28px;}
+  .gate-card p.lead{color:var(--text-2);font-size:0.875rem;margin:0 0 28px;}
   .gate-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
   .gate-option{
     display:flex;align-items:center;justify-content:space-between;
     padding:12px 14px;border:1px solid var(--line);border-radius:4px;
     background:var(--paper);cursor:pointer;text-align:left;
-    font-family:'IBM Plex Sans',sans-serif;font-size:15px;color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.9375rem;color:var(--ink);
   }
   .gate-option:hover{border-color:var(--teal);background:#E4EFEC;}
-  .gate-option .tag{font-size:12px;color:var(--text-2);font-family:'IBM Plex Mono',monospace;}
+  .gate-option .tag{font-size:0.75rem;color:var(--text-2);font-family:'IBM Plex Mono',monospace;}
   .gate-admin{border-left:4px solid var(--gold);}
   .gate-enc{border-left:4px solid var(--teal);}
   .gate-divider{
     display:flex;align-items:center;gap:10px;margin:18px 0;
-    color:var(--text-3);font-size:12px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--text-3);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;
   }
   .gate-divider::before,.gate-divider::after{content:'';flex:1;height:1px;background:var(--line);}
   .add-enc-row{display:flex;gap:8px;}
@@ -230,7 +237,7 @@
   .layout{display:flex;flex-direction:column;min-height:calc(100vh - 80px);}
   .folders{
     border-bottom:2px solid var(--ink);
-    background:var(--white);
+    background:var(--surface);
     padding:22px 40px 28px;
   }
   .nav-pills{
@@ -241,22 +248,22 @@
   .nav-pill{
     display:flex;align-items:center;gap:8px;
     padding:9px 16px;border-radius:8px;cursor:pointer;
-    font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;font-weight:500;
     color:var(--text-2);border:none;background:none;white-space:nowrap;
   }
   .nav-pill svg{flex-shrink:0;opacity:0.7;}
   .nav-pill:hover{color:var(--ink);}
   .nav-pill.active{
-    background:var(--white);color:var(--teal-dark);font-weight:600;
+    background:var(--surface);color:var(--teal-dark);font-weight:600;
     box-shadow:0 1px 3px rgba(22,27,34,0.15);
   }
   .nav-pill.active svg{opacity:1;}
   .nav-panel-title{
-    font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin-bottom:16px;
+    font-family:'Fraunces',serif;font-size:1.0625rem;font-weight:600;margin-bottom:16px;
   }
   .nav-columns{display:flex;flex-wrap:wrap;gap:10px 40px;}
   .nav-link{
-    display:block;padding:6px 0;cursor:pointer;font-size:14px;color:var(--ink);
+    display:block;padding:6px 0;cursor:pointer;font-size:0.875rem;color:var(--ink);
     line-height:1.4;white-space:nowrap;
   }
   .nav-link:hover{color:var(--teal-dark);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
@@ -268,13 +275,13 @@
   }
   .filter-chip{
     padding:7px 14px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);
-    background:var(--white);font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:center;
+    background:var(--surface);font-size:0.8125rem;cursor:pointer;display:flex;gap:6px;align-items:center;
     font-family:inherit;color:inherit;line-height:inherit;
   }
   .filter-chip:hover{border-color:var(--teal);}
-  .filter-chip.active{background:var(--teal-dark);color:var(--white);border-color:var(--teal-dark);}
+  .filter-chip.active{background:var(--accent-bg);color:var(--on-accent);border-color:var(--teal-dark);}
   .filter-chip.active .count{color:var(--paper);}
-  .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);}
+  .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--text-3);}
 
   /* Punto 1 (criterio Apple): respuesta inmediata al presionar, foco visible con teclado y aviso con «Deshacer» */
   :where(button, .btn, .filter-chip){ transition:transform 100ms ease-out, background-color .15s ease, border-color .15s ease, color .15s ease; }
@@ -285,57 +292,126 @@
   .toast-accion{
     position:fixed;bottom:24px;left:50%;transform:translate(-50%, 8px);z-index:300;
     display:flex;align-items:center;gap:14px;max-width:min(560px, calc(100vw - 32px));
-    background:var(--ink);color:var(--white);padding:10px 10px 10px 18px;border-radius:8px;font-size:13px;
+    background:var(--inverse-bg);color:var(--on-accent);padding:10px 10px 10px 18px;border-radius:8px;font-size:0.8125rem;
     box-shadow:0 8px 24px rgba(16,24,40,0.18);opacity:0;pointer-events:none;
     transition:opacity .2s ease, transform .2s ease;
   }
   .toast-accion.show{ opacity:1;transform:translate(-50%, 0);pointer-events:auto; }
   .toast-accion .ta-msg{ overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-  .toast-accion .ta-btn{ flex:none;background:none;border:1px solid rgba(255,255,255,0.35);color:var(--white);font:inherit;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer; }
+  .toast-accion .ta-btn{ flex:none;background:none;border:1px solid rgba(255,255,255,0.35);color:var(--on-accent);font:inherit;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer; }
   .toast-accion .ta-btn:hover{ background:rgba(255,255,255,0.12); }
 
   /* Punto 3: indicador de guardado (barra azul) y diálogos propios */
-  .estado-guardado{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;}
+  .estado-guardado{display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;}
   .estado-guardado.guardando{color:rgba(255,255,255,0.85);}
   .estado-guardado.ok{color:#A7E3C0;}
   .estado-guardado.error{background:#FBE9E7;color:var(--danger);font-weight:600;}
-  .estado-guardado.error button{font:inherit;font-weight:600;color:var(--white);background:var(--danger);border:none;border-radius:var(--radius-pill);padding:2px 10px;cursor:pointer;}
+  .estado-guardado.error button{font:inherit;font-weight:600;color:var(--on-accent);background:var(--danger-bg);border:none;border-radius:var(--radius-pill);padding:2px 10px;cursor:pointer;}
   .eg-punto{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:egPulso 1s ease-in-out infinite alternate;}
   @keyframes egPulso{from{opacity:.35}to{opacity:1}}
   .dlg-fondo{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:dlgFondo .15s ease-out;}
-  .dlg{background:var(--white);border-radius:var(--radius-card);padding:22px 22px 18px;width:100%;max-width:440px;box-shadow:0 24px 48px rgba(16,24,40,0.22), 0 2px 6px rgba(16,24,40,0.08);animation:dlgEntra .18s ease-out;}
-  .dlg-msg{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;user-select:text;}
-  .dlg-input{display:block;width:100%;margin-top:14px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:var(--radius-control);}
+  .dlg{background:var(--surface);border-radius:var(--radius-card);padding:22px 22px 18px;width:100%;max-width:440px;box-shadow:0 24px 48px rgba(16,24,40,0.22), 0 2px 6px rgba(16,24,40,0.08);animation:dlgEntra .18s ease-out;}
+  .dlg-msg{font-size:0.9375rem;line-height:1.5;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;user-select:text;}
+  .dlg-input{display:block;width:100%;margin-top:14px;font-family:'IBM Plex Sans',sans-serif;font-size:0.875rem;padding:9px 11px;border:1px solid var(--line-strong);border-radius:var(--radius-control);}
   .dlg-acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
-  .dlg .btn.peligro{background:var(--danger);border-color:var(--danger);}
+  .dlg .btn.peligro{background:var(--danger-bg);border-color:var(--danger);}
   .dlg .btn.peligro:hover{background:#8A3426;border-color:#8A3426;}
   @keyframes dlgFondo{from{opacity:0}to{opacity:1}}
   @keyframes dlgEntra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 
+  /* ===== Punto 5: accesibilidad, movimiento reducido y modo oscuro ===== */
+  /* Movimiento reducido en toda la app (quien lo tiene activado en su computador) */
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+  [data-clic]{cursor:pointer;}
+  .modal-card:focus{outline:none;}
+  .tema-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:var(--on-accent);cursor:pointer;padding:0;}
+  .tema-btn:hover{background:rgba(255,255,255,0.18);}
+  .tema-btn svg{width:17px;height:17px;}
+
+  /* Modo oscuro: solo en pantalla (al imprimir y en los PDF la app sale siempre clara) */
+  @media screen{
+    :root[data-tema="oscuro"]{
+      color-scheme:dark;
+      --ink:#E6E9F0; --paper:#0E1320; --paper-2:#182032; --surface:#141B2B;
+      --teal:#8AA4F2; --teal-dark:#A3B6F6; --navy-deep:#0A1330; --gold:#D9A94A;
+      --line:#283249; --line-strong:#3A4660; --danger:#F29A88;
+      --text-2:#B8C0CF; --text-3:#9099AC;
+      --accent-bg:#3557C8; --inverse-bg:#2B3550; --danger-bg:#B54834;
+    }
+    :root[data-tema="oscuro"] body{background:var(--paper);color:var(--ink);}
+    :root[data-tema="oscuro"] .topbar{background:#0B1430;border-bottom-color:#1C2A55;}
+    :root[data-tema="oscuro"] .btn:hover{background:#2846A8;border-color:#2846A8;}
+    :root[data-tema="oscuro"] .btn.secondary:hover, :root[data-tema="oscuro"] .btn.ghost:hover{background:var(--paper-2);}
+    :root[data-tema="oscuro"] .btn.danger:hover, :root[data-tema="oscuro"] .row-actions .btn.danger:hover{background:rgba(242,154,136,0.14);}
+    :root[data-tema="oscuro"] .btn.danger{border-color:#7A3A30;}
+    :root[data-tema="oscuro"] .dlg .btn.peligro:hover{background:#9C3B29;border-color:#9C3B29;}
+    :root[data-tema="oscuro"] input, :root[data-tema="oscuro"] select, :root[data-tema="oscuro"] textarea{background-color:var(--surface);color:var(--ink);border-color:var(--line-strong);}
+    :root[data-tema="oscuro"] .tg-input:focus{background:var(--surface);}
+    :root[data-tema="oscuro"] .gate-option:hover{background:var(--paper-2);}
+    :root[data-tema="oscuro"] .encargado-chip button:hover{background:rgba(242,154,136,0.14);}
+    :root[data-tema="oscuro"] .hon-group{background:var(--paper-2);}
+    :root[data-tema="oscuro"] .modal-backdrop, :root[data-tema="oscuro"] .dlg-fondo{background:rgba(0,0,0,0.6);}
+    /* Clases de Tailwind usadas en la app */
+    :root[data-tema="oscuro"] .bg-white{background-color:var(--surface) !important;}
+    :root[data-tema="oscuro"] .text-gray-800, :root[data-tema="oscuro"] .text-gray-700{color:var(--ink) !important;}
+    :root[data-tema="oscuro"] .text-gray-600, :root[data-tema="oscuro"] .text-gray-500{color:var(--text-2) !important;}
+    :root[data-tema="oscuro"] .text-gray-400{color:var(--text-3) !important;}
+    :root[data-tema="oscuro"] .border-gray-100, :root[data-tema="oscuro"] .border-gray-200{border-color:var(--line) !important;}
+    :root[data-tema="oscuro"] .border-gray-300{border-color:var(--line-strong) !important;}
+    :root[data-tema="oscuro"] .bg-gray-50, :root[data-tema="oscuro"] .bg-gray-100{background-color:var(--paper-2) !important;}
+    :root[data-tema="oscuro"] .bg-gray-300{background-color:var(--line-strong) !important;}
+    :root[data-tema="oscuro"] .bg-green-50{background-color:rgba(80,180,120,0.14) !important;}
+    :root[data-tema="oscuro"] .text-green-700, :root[data-tema="oscuro"] .text-green-800{color:#86D3A8 !important;}
+    :root[data-tema="oscuro"] .text-red-500{color:var(--danger) !important;}
+    /* Insignias de color: fondo teñido y texto claro */
+    :root[data-tema="oscuro"] :is(.chip-blue,.chip-navy,.md-req,.pill.memo){background:rgba(138,164,242,0.16);color:#B4C4F8;}
+    :root[data-tema="oscuro"] :is(.chip-green,.msg-doc.ok,.warns .okline,.ms-estado.ok){background:rgba(80,180,120,0.16);color:#8FD8AF;border-color:rgba(80,180,120,0.35);}
+    :root[data-tema="oscuro"] :is(.chip-purple,.pill.propuesta,.md-trabajo){background:rgba(170,130,230,0.18);color:#CDB6F2;}
+    :root[data-tema="oscuro"] :is(.chip-orange,.chip-amber,.md-tax,.warns .w,.ms-estado.revisar,.ms-aviso){background:rgba(217,169,74,0.16);color:#E8C88A;border-color:rgba(217,169,74,0.35);}
+    :root[data-tema="oscuro"] .chip-teal{background:rgba(80,180,170,0.16);color:#8CD5CB;}
+    :root[data-tema="oscuro"] .chip-indigo{background:rgba(130,140,220,0.18);color:#B6BCF0;}
+    :root[data-tema="oscuro"] .chip-pink{background:rgba(220,120,170,0.16);color:#ECB0CD;}
+    :root[data-tema="oscuro"] :is(.chip-slate,.ms-estado.sin-datos){background:rgba(150,160,180,0.16);color:#C6CDD9;border-color:rgba(150,160,180,0.35);}
+    :root[data-tema="oscuro"] .chip-cyan{background:rgba(80,170,200,0.16);color:#97D4E8;}
+    :root[data-tema="oscuro"] :is(.chip-red,.estado-guardado.error,.msg-doc.error,.ms-aviso.rojo){background:rgba(242,154,136,0.16);color:#F5B2A5;border-color:rgba(242,154,136,0.35);}
+    :root[data-tema="oscuro"] .ms-estado.pn{background:rgba(138,164,242,0.16);color:#B4C4F8;border-color:rgba(138,164,242,0.35);}
+    :root[data-tema="oscuro"] .ms-chip{background:rgba(138,164,242,0.12);border-color:var(--line-strong);color:#C3CEF5;}
+    :root[data-tema="oscuro"] :is(.ms-kicker,.ms-doc h4){color:var(--teal-dark);}
+    :root[data-tema="oscuro"] .ms-doc h4{border-bottom-color:var(--line-strong);}
+    :root[data-tema="oscuro"] .ms-leyenda{color:var(--text-2);}
+    :root[data-tema="oscuro"] .ms-doc tr.ms-tot td{background:var(--paper-2);}
+    :root[data-tema="oscuro"] .ms-tag.pn{color:#B4C4F8;border-color:rgba(138,164,242,0.45);}
+    :root[data-tema="oscuro"] .ms-tag.cl{color:#8FD8AF;border-color:rgba(80,180,120,0.45);}
+    /* El documento en edición (Memos y Propuestas) es una hoja impresa: sigue blanca */
+    :root[data-tema="oscuro"] .paper{color-scheme:light;--ink:#12172A;--surface:#FFFFFF;--line:#DDE1E6;--line-strong:#C9CFD8;--text-2:#4B5563;--text-3:#6B7280;--paper:#FFFFFF;--paper-2:#F1F2F5;--teal-dark:#0A1A73;--danger:#A3402F;background:#FFFFFF;color:#111;}
+  }
+
   /* Punto 4: Inicio «Mi día» y botón fijo de Inicio en el menú */
   .nav-pill.nav-inicio{font-weight:600;}
   .md-panel{padding:18px 20px;}
-  .md-h{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 6px;letter-spacing:-0.01em;}
-  .md-vacio{padding:24px 4px;color:var(--text-3);font-size:14px;}
+  .md-h{font-family:'Fraunces',serif;font-size:1.125rem;font-weight:600;margin:0 0 6px;letter-spacing:-0.01em;}
+  .md-vacio{padding:24px 4px;color:var(--text-3);font-size:0.875rem;}
   .md-bloque{margin-top:14px;}
-  .md-bloque-t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);padding:6px 0;border-bottom:1px solid var(--line);}
+  .md-bloque-t{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);padding:6px 0;border-bottom:1px solid var(--line);}
   .md-b-vencido .md-bloque-t{color:var(--danger);}
   .md-n{font-family:'IBM Plex Mono',monospace;font-weight:400;color:var(--text-3);margin-left:4px;}
   .md-fila{display:grid;grid-template-columns:120px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
   .md-fila:last-child{border-bottom:none;}
-  .md-tipo{font-size:11px;font-weight:600;border-radius:var(--radius-pill);padding:3px 9px;justify-self:start;white-space:nowrap;}
+  .md-tipo{font-size:0.6875rem;font-weight:600;border-radius:var(--radius-pill);padding:3px 9px;justify-self:start;white-space:nowrap;}
   .md-req{background:#E7ECFA;color:var(--teal-dark);}
   .md-trabajo{background:#EDE7F5;color:#6B4FA0;}
   .md-tax{background:#FBF1DC;color:#8a5a00;}
   .md-cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;background:none;border:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;}
   .md-cuerpo:disabled{cursor:default;}
   .md-cuerpo:not(:disabled):hover .md-titulo{color:var(--teal-dark);text-decoration:underline;text-underline-offset:3px;}
-  .md-titulo{font-size:14px;font-weight:500;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .md-sub{font-size:12px;color:var(--text-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .md-nuevo{background:var(--teal-dark);color:var(--white);font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border-radius:var(--radius-pill);padding:2px 7px;margin-right:6px;}
-  .md-vence{font-size:12px;color:var(--text-2);white-space:nowrap;}
+  .md-titulo{font-size:0.875rem;font-weight:500;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .md-sub{font-size:0.75rem;color:var(--text-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .md-nuevo{background:var(--accent-bg);color:var(--on-accent);font-size:0.625rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border-radius:var(--radius-pill);padding:2px 7px;margin-right:6px;}
+  .md-vence{font-size:0.75rem;color:var(--text-2);white-space:nowrap;}
   .md-vence.md-vencido{color:var(--danger);font-weight:600;}
-  .md-pie{margin-top:12px;font-size:12px;color:var(--text-3);}
+  .md-pie{margin-top:12px;font-size:0.75rem;color:var(--text-3);}
   .md-pie a{color:var(--teal-dark);}
   @media (max-width:640px){
     .md-fila{grid-template-columns:minmax(0,1fr) auto;}
@@ -351,16 +427,16 @@
   }
 
   /* Pestaña Archivos: Grupo > Empresa */
-  .arch-grupo{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--white);}
-  .arch-grupo > summary{padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;font-weight:600;background:var(--paper-2);border-radius:12px;}
+  .arch-grupo{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface);}
+  .arch-grupo > summary{padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:0.9375rem;font-weight:600;background:var(--paper-2);border-radius:12px;}
   .arch-grupo[open] > summary{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;}
   .arch-cuerpo{padding:8px 12px 12px 28px;}
   .arch-empresa{border-left:2px solid var(--line);margin:6px 0;}
-  .arch-empresa > summary{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;}
+  .arch-empresa > summary{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:0.875rem;}
   .arch-empresa > summary:hover{background:var(--paper-2);}
   .arch-empresa[open]{border-left-color:var(--teal);}
   .arch-empresa table{margin:4px 0 8px 12px;width:calc(100% - 12px);}
-  .arch-cuenta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-3);font-weight:400;white-space:nowrap;}
+  .arch-cuenta{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--text-3);font-weight:400;white-space:nowrap;}
   /* Ancho máximo centrado para el contenido de todas las secciones (mismo
      criterio ya usado en F-29/Configuración): en monitores grandes evita que
      las tablas se estiren de borde a borde; en pantallas angostas no hace
@@ -369,73 +445,73 @@
   .main-head{
     display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;
   }
-  .main-head h2{font-size:26px;margin:0;font-weight:600;letter-spacing:-0.01em;line-height:1.15;}
-  .main-head .meta{font-size:13px;color:var(--text-2);margin-top:4px;}
+  .main-head h2{font-size:1.625rem;margin:0;font-weight:600;letter-spacing:-0.01em;line-height:1.15;}
+  .main-head .meta{font-size:0.8125rem;color:var(--text-2);margin-top:4px;}
 
   .btn{
-    background:var(--teal-dark);color:var(--white);border:1px solid var(--teal-dark);
-    padding:8px 16px;border-radius:var(--radius-control);font-size:14px;line-height:1.3;cursor:pointer;
+    background:var(--accent-bg);color:var(--on-accent);border:1px solid var(--teal-dark);
+    padding:8px 16px;border-radius:var(--radius-control);font-size:0.875rem;line-height:1.3;cursor:pointer;
     font-family:'IBM Plex Sans',sans-serif;font-weight:500;
   }
   .btn:hover{background:var(--navy-deep);border-color:var(--navy-deep);}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   .btn.lg{padding:11px 22px;font-weight:600;}
-  .btn.secondary{background:var(--white);border:1px solid var(--line-strong);color:var(--ink);}
+  .btn.secondary{background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);}
   .btn.secondary:hover{background:var(--paper-2);border-color:var(--text-3);}
-  .btn.danger{background:var(--white);color:var(--danger);border:1px solid #E2B8AF;}
+  .btn.danger{background:var(--surface);color:var(--danger);border:1px solid #E2B8AF;}
   .btn.danger:hover{background:#FBE9E7;border-color:var(--danger);}
   .row-actions .btn.danger{border-color:transparent;background:none;color:var(--text-3);}
   .row-actions .btn.danger:hover{color:var(--danger);background:#FBE9E7;}
-  .btn.small{padding:5px 11px;font-size:13px;}
+  .btn.small{padding:5px 11px;font-size:0.8125rem;}
   .btn.ghost{background:none;border:1px solid var(--line);color:var(--teal-dark);}
   .btn.ghost:hover{background:var(--paper-2);border-color:var(--teal-dark);}
 
-  table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
   thead th{
-    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;
+    text-align:left;font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.5px;
     color:var(--text-2);padding:12px 16px;border-bottom:1px solid var(--line-strong);background:var(--paper-2);
   }
-  tbody td{padding:13px 16px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle;}
+  tbody td{padding:13px 16px;border-bottom:1px solid var(--line);font-size:0.875rem;vertical-align:middle;}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:hover{background:var(--paper-2);}
   select, input[type=text]{
-    font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:8px 10px;
-    border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--white);color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;font-size:0.875rem;padding:8px 10px;
+    border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);
   }
   .empty-state{
-    padding:60px 20px;text-align:center;color:var(--text-3);background:var(--white);
+    padding:60px 20px;text-align:center;color:var(--text-3);background:var(--surface);
     border:1px dashed var(--line-strong);border-radius:var(--radius-card);
   }
-  .empty-state .display{font-size:20px;color:var(--ink);margin-bottom:6px;}
+  .empty-state .display{font-size:1.25rem;color:var(--ink);margin-bottom:6px;}
   .row-actions{display:flex;gap:6px;}
   .client-name{font-weight:500;}
-  .client-notes{font-size:12px;color:var(--text-3);margin-top:2px;}
+  .client-notes{font-size:0.75rem;color:var(--text-3);margin-top:2px;}
   .form-inline{
-    display:flex;gap:8px;padding:16px;background:var(--white);
+    display:flex;gap:8px;padding:16px;background:var(--surface);
     border:1px solid var(--line);border-radius:6px;margin-bottom:16px;flex-wrap:wrap;
   }
   .form-inline input{flex:1;min-width:140px;}
   .toast{
-    position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--white);
-    padding:12px 18px;border-radius:var(--radius-control);font-size:13px;opacity:0;transform:translateY(8px);
+    position:fixed;bottom:24px;right:24px;background:var(--inverse-bg);color:var(--on-accent);
+    padding:12px 18px;border-radius:var(--radius-control);font-size:0.8125rem;opacity:0;transform:translateY(8px);
     transition:all .25s ease;pointer-events:none;
   }
   .toast.show{opacity:1;transform:translateY(0);}
   .push-banner{
-    position:fixed;bottom:24px;left:24px;max-width:340px;background:var(--white);color:var(--ink);
+    position:fixed;bottom:24px;left:24px;max-width:340px;background:var(--surface);color:var(--ink);
     border:1px solid var(--line);border-radius:10px;padding:14px 16px;
-    box-shadow:0 4px 18px rgba(16,24,40,0.12);font-size:13px;z-index:500;
+    box-shadow:0 4px 18px rgba(16,24,40,0.12);font-size:0.8125rem;z-index:500;
   }
   .push-banner span{display:block;margin-bottom:10px;}
   .manage-section{margin-top:34px;}
-  .manage-section h3{font-size:15px;margin-bottom:10px;}
+  .manage-section h3{font-size:0.9375rem;margin-bottom:10px;}
 
   /* Tabs */
   .tabbar{
     display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--ink);
   }
   .tab-item{
-    padding:10px 18px;font-size:14px;cursor:pointer;color:var(--text-2);
+    padding:10px 18px;font-size:0.875rem;cursor:pointer;color:var(--text-2);
     border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500;
   }
   .tab-item:hover{color:var(--ink);}
@@ -443,18 +519,18 @@
 
   /* Onboarding form */
   .onboard-card{
-    background:var(--white);border:1px solid var(--line);border-radius:6px;
+    background:var(--surface);border:1px solid var(--line);border-radius:6px;
     padding:28px;max-width:640px;
   }
   .onboard-grid{
     display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin-bottom:22px;
   }
   .onboard-grid label{
-    display:flex;flex-direction:column;gap:6px;font-size:12px;
+    display:flex;flex-direction:column;gap:6px;font-size:0.75rem;
     text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;
   }
   .onboard-grid input, .onboard-grid select{
-    font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;
+    font-size:0.875rem;text-transform:none;letter-spacing:normal;font-weight:400;
     color:var(--ink);padding:10px 12px;
   }
   @media (max-width:600px){
@@ -469,17 +545,17 @@
     display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;
   }
   .modal-card{
-    background:var(--white);border-radius:16px;padding:28px;max-width:640px;width:100%;
+    background:var(--surface);border-radius:16px;padding:28px;max-width:640px;width:100%;
     max-height:88vh;overflow-y:auto;box-shadow:0 24px 48px rgba(16,24,40,0.18), 0 2px 6px rgba(16,24,40,0.08);
   }
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-  .modal-head h3{margin:0;font-size:22px;}
+  .modal-head h3{margin:0;font-size:1.375rem;}
 
   /* Ficha del cliente con pestañas (Administrativa / Contable / Tributaria) */
   .modal-card.ficha{max-width:780px;}
   .ficha-tabs{display:flex;gap:4px;margin:6px 0 18px;border-bottom:2px solid var(--ink);flex-wrap:wrap;}
   .ficha-tab{
-    padding:9px 18px;font-size:14px;cursor:pointer;color:var(--text-2);font-weight:500;
+    padding:9px 18px;font-size:0.875rem;cursor:pointer;color:var(--text-2);font-weight:500;
     background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;
     font-family:'IBM Plex Sans',sans-serif;
   }
@@ -487,13 +563,13 @@
   .ficha-tab.active{color:var(--ink);border-bottom-color:var(--teal);}
   .ficha-sec{margin-top:10px;margin-bottom:20px;border-top:1px solid var(--line);padding-top:16px;}
   .ficha-pane > .ficha-sec:first-child{margin-top:0;border-top:none;padding-top:0;}
-  .ficha-sec h4{margin:0 0 10px;font-size:14px;}
-  .ficha-sub{font-size:12px;font-weight:600;color:var(--text-2);margin:0 0 6px;}
-  .ficha-nota{font-size:12px;color:var(--text-3);margin-top:6px;}
+  .ficha-sec h4{margin:0 0 10px;font-size:0.875rem;}
+  .ficha-sub{font-size:0.75rem;font-weight:600;color:var(--text-2);margin:0 0 6px;}
+  .ficha-nota{font-size:0.75rem;color:var(--text-3);margin-top:6px;}
   .ficha-fila{display:flex;gap:8px;margin-bottom:6px;align-items:center;}
   .ficha-fila input{flex:1;min-width:0;}
   .ficha-check{flex-direction:row !important;align-items:center;gap:8px !important;}
-  .ficha-check span{text-transform:none;font-size:14px;color:var(--ink);letter-spacing:normal;font-weight:400;}
+  .ficha-check span{text-transform:none;font-size:0.875rem;color:var(--ink);letter-spacing:normal;font-weight:400;}
   @media (max-width:600px){
     .ficha-fila{flex-wrap:wrap;}
     .ficha-tab{padding:8px 12px;}
@@ -501,23 +577,23 @@
 
   /* Pendientes TAX (solo rol TAX) */
   .pt-filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px;}
-  .pt-fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);margin-bottom:4px;}
-  .pt-sub{font-size:12px;color:var(--text-2);margin-top:3px;}
-  .pt-ultima{font-size:12px;color:var(--text-2);margin-top:4px;white-space:normal;}
+  .pt-fl{display:block;font-size:0.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);margin-bottom:4px;}
+  .pt-sub{font-size:0.75rem;color:var(--text-2);margin-top:3px;}
+  .pt-ultima{font-size:0.75rem;color:var(--text-2);margin-top:4px;white-space:normal;}
   .pt-sin-enc{color:var(--text-3);font-style:italic;}
-  .pt-meta{font-size:12px;color:var(--text-3);margin:-8px 0 14px;}
+  .pt-meta{font-size:0.75rem;color:var(--text-3);margin:-8px 0 14px;}
   .pt-area{
-    width:100%;box-sizing:border-box;font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.4;
+    width:100%;box-sizing:border-box;font-family:'IBM Plex Sans',sans-serif;font-size:0.875rem;line-height:1.4;
     color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;resize:vertical;
     text-transform:none;letter-spacing:normal;font-weight:400;
   }
   .pt-obs{max-height:240px;overflow-y:auto;margin-top:12px;}
   .pt-coment{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--paper-2);}
-  .pt-coment-meta{font-size:12px;color:var(--text-2);margin-bottom:3px;}
-  .pt-coment-txt{font-size:13px;white-space:pre-wrap;word-break:break-word;}
+  .pt-coment-meta{font-size:0.75rem;color:var(--text-2);margin-bottom:3px;}
+  .pt-coment-txt{font-size:0.8125rem;white-space:pre-wrap;word-break:break-word;}
   /* Botones del formulario siempre a la vista, aunque el historial de observaciones lo alargue (el modal-card tiene padding 28px). */
   .pt-pie{
-    display:flex;gap:10px;align-items:center;position:sticky;bottom:-28px;background:var(--white);
+    display:flex;gap:10px;align-items:center;position:sticky;bottom:-28px;background:var(--surface);
     margin:8px -28px -28px;padding:14px 28px;border-top:1px solid var(--line);
   }
 
@@ -533,23 +609,23 @@
     font-family:'IBM Plex Sans',sans-serif;
   }
   .tg-card{
-    background:var(--white);border-radius:16px;padding:48px 40px;
+    background:var(--surface);border-radius:16px;padding:48px 40px;
     max-width:420px;width:100%;box-shadow:0 24px 60px rgba(6,11,34,0.45);
     border:1px solid rgba(255,255,255,0.06);
   }
   .tg-brand{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center;margin-bottom:24px;}
   .tg-logo{width:60px;height:60px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);padding:4px;flex-shrink:0;}
-  .tg-title{font-size:20px;font-weight:700;color:var(--teal-dark);letter-spacing:0.3px;line-height:1.1;font-family:'Fraunces',serif;}
-  .tg-subtitle{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:3px;margin-top:2px;text-transform:uppercase;}
+  .tg-title{font-size:1.25rem;font-weight:700;color:var(--teal-dark);letter-spacing:0.3px;line-height:1.1;font-family:'Fraunces',serif;}
+  .tg-subtitle{font-size:0.6875rem;font-weight:600;color:var(--gold);letter-spacing:3px;margin-top:2px;text-transform:uppercase;}
   .tg-heading{
-    text-align:center;font-size:13px;font-weight:700;letter-spacing:2px;
+    text-align:center;font-size:0.8125rem;font-weight:700;letter-spacing:2px;
     color:#6b7280;margin-bottom:24px;text-transform:uppercase;
   }
-  .tg-error{color:var(--danger);font-size:13px;min-height:18px;text-align:center;margin-bottom:6px;}
+  .tg-error{color:var(--danger);font-size:0.8125rem;min-height:18px;text-align:center;margin-bottom:6px;}
   .tg-input{
     display:block;box-sizing:border-box;
     width:100%;height:50px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);
-    font-size:15px;color:var(--ink);margin-bottom:16px;font-family:'IBM Plex Sans',sans-serif;
+    font-size:0.9375rem;color:var(--ink);margin-bottom:16px;font-family:'IBM Plex Sans',sans-serif;
     background:var(--paper);-webkit-appearance:none;appearance:none;
     transition:border-color .15s ease,background .15s ease;
   }
@@ -567,18 +643,18 @@
   .tg-input::-ms-clear{ display:none; }
   .tg-button{
     width:100%;padding:15px;border:none;border-radius:10px;
-    background:var(--teal-dark);color:#fff;font-size:15px;font-weight:700;
+    background:var(--accent-bg);color:#fff;font-size:0.9375rem;font-weight:700;
     cursor:pointer;font-family:'IBM Plex Sans',sans-serif;
     letter-spacing:0.3px;transition:background .15s ease;
   }
-  .tg-button:hover{background:var(--ink);}
+  .tg-button:hover{background:var(--inverse-bg);}
   .encargado-chip{
-    display:inline-flex;align-items:center;gap:8px;background:var(--white);
+    display:inline-flex;align-items:center;gap:8px;background:var(--surface);
     border:1px solid var(--line);padding:6px 6px 6px 12px;border-radius:20px;
-    font-size:13px;margin:0 8px 8px 0;
+    font-size:0.8125rem;margin:0 8px 8px 0;
   }
   .encargado-chip button{
-    background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;
+    background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.875rem;
     width:20px;height:20px;border-radius:50%;
   }
   .encargado-chip button:hover{background:#F3E4E0;}
@@ -588,7 +664,7 @@
     .nav-columns{gap:16px 28px;}
     .main{padding:24px 18px;}
     .topbar{padding:14px 16px;}
-    .whoami{gap:8px;font-size:13px;}
+    .whoami{gap:8px;font-size:0.8125rem;}
   }
 
   /* ---------- Mallas Societarias (pestaña de Clientes) ---------- */
@@ -596,50 +672,50 @@
      natural, ámbar sociedad que no es cliente). El diagrama (SVG) lleva sus propios estilos adentro para que se vea
      igual al exportarlo a PDF. */
   .ms-mut{color:var(--text-2);}
-  .ms-estado{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap;}
+  .ms-estado{display:inline-block;padding:2px 10px;border-radius:10px;font-size:0.75rem;font-weight:600;border:1px solid;white-space:nowrap;}
   .ms-estado.ok{color:#14452B;background:#E4F3EA;border-color:#86C3A0;}
   .ms-estado.revisar{color:#6A4A00;background:#FFF3D6;border-color:#E0BF6A;}
   .ms-estado.sin-datos{color:#555F7A;background:#F3F4F8;border-color:#C9CEDC;}
   .ms-estado.pn{color:#26457A;background:#EAF1FC;border-color:#9FB6DE;}
   .ms-lista thead th, .ms-lista .row-actions .btn{white-space:nowrap;}
-  .ms-doc{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px 28px;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
+  .ms-doc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 28px;box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05);}
   .ms-doc.ms-exportando{border:none;border-radius:0;box-shadow:none;padding:0;}
   .ms-doc.ms-exportando .ms-svg{max-height:105mm;}  /* en el PDF, un diagrama alto no debe dejar media hoja en blanco */
   .ms-doc.ms-exportando .ms-sec{break-inside:avoid;}  /* en el PDF, un título no se separa de su tabla (html2pdf respeta break-inside) */
   .ms-cab{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0C1A8A;padding-bottom:10px;margin-bottom:12px;}
   .ms-cab img{width:44px;height:44px;object-fit:contain;flex-shrink:0;border-radius:8px;}
   .ms-tit{flex:1;min-width:0;}
-  .ms-kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#0C1A8A;font-weight:600;}
-  .ms-cab h3{margin:2px 0 0;font-size:23px;line-height:1.2;font-weight:600;color:var(--ink);}
-  .ms-fecha{font-size:12px;color:var(--text-2);text-align:right;white-space:nowrap;}
+  .ms-kicker{font-size:0.6875rem;letter-spacing:1px;text-transform:uppercase;color:#0C1A8A;font-weight:600;}
+  .ms-cab h3{margin:2px 0 0;font-size:1.4375rem;line-height:1.2;font-weight:600;color:var(--ink);}
+  .ms-fecha{font-size:0.75rem;color:var(--text-2);text-align:right;white-space:nowrap;}
   .ms-chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;}
-  .ms-chip{background:#EEF1FA;border:1px solid #D3D9EF;color:#26325E;border-radius:12px;padding:3px 11px;font-size:12px;}
+  .ms-chip{background:#EEF1FA;border:1px solid #D3D9EF;color:#26325E;border-radius:12px;padding:3px 11px;font-size:0.75rem;}
   .ms-chip b{font-weight:600;}
   .ms-chip.link{cursor:pointer;}
   .ms-chip.link:hover{border-color:#0C1A8A;text-decoration:underline;}
-  .ms-aviso{background:#FFF6DB;border:1px solid #E6C770;color:#6A4A00;border-radius:6px;padding:7px 12px;margin:0 0 8px;font-size:13px;}
+  .ms-aviso{background:#FFF6DB;border:1px solid #E6C770;color:#6A4A00;border-radius:6px;padding:7px 12px;margin:0 0 8px;font-size:0.8125rem;}
   .ms-aviso.rojo{background:#FDECEC;border-color:#E5A3A3;color:#7B1D1D;}
   .ms-svg{width:100%;height:auto;display:block;margin:6px 0 4px;}
   .ms-lnk{cursor:pointer;}
   .ms-lnk:hover rect:first-of-type{stroke-width:2;}
-  .ms-leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#4B5563;margin:2px 0 6px;}
+  .ms-leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:0.75rem;color:#4B5563;margin:2px 0 6px;}
   .ms-leyenda i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px;border:1px solid;}
-  .ms-doc h4{margin:18px 0 8px;padding-bottom:3px;font-size:14px;font-weight:600;color:#0C1A8A;border-bottom:1px solid #D3D9EF;}
-  .ms-doc table{border-radius:8px;box-shadow:none;font-size:13px;}
+  .ms-doc h4{margin:18px 0 8px;padding-bottom:3px;font-size:0.875rem;font-weight:600;color:#0C1A8A;border-bottom:1px solid #D3D9EF;}
+  .ms-doc table{border-radius:8px;box-shadow:none;font-size:0.8125rem;}
   .ms-doc thead th{padding:8px 12px;}
-  .ms-doc tbody td{padding:7px 12px;font-size:13px;}
+  .ms-doc tbody td{padding:7px 12px;font-size:0.8125rem;}
   .ms-doc tr.ms-tot td{font-weight:600;background:#F8F9FD;}
-  .ms-tag{font-size:10.5px;border:1px solid;border-radius:9px;padding:0 6px;margin-left:5px;white-space:nowrap;}
+  .ms-tag{font-size:0.6562rem;border:1px solid;border-radius:9px;padding:0 6px;margin-left:5px;white-space:nowrap;}
   .ms-tag.pn{color:#26457A;border-color:#9FB6DE;}
   .ms-tag.so{color:#6A4A00;border-color:#E0BF6A;}
   .ms-tag.cl{color:#14452B;border-color:#86C3A0;}
   .ms-link{color:var(--teal-dark);cursor:pointer;text-decoration:underline;text-decoration-color:#B8C0DC;text-underline-offset:3px;}
   .ms-link:hover{text-decoration-color:var(--teal-dark);}
   .ms-hermanas .ms-link{white-space:nowrap;}
-  .ms-pie{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--text-2);}
+  .ms-pie{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:0.75rem;color:var(--text-2);}
   @media (max-width:600px){
     .ms-doc{padding:16px 14px;}
-    .ms-cab h3{font-size:18px;}
+    .ms-cab h3{font-size:1.125rem;}
     .ms-fecha{display:none;}
   }
   @media print{
@@ -681,12 +757,12 @@
   .chip-red{ background:#FBE9E7; color:var(--danger); }
 
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:22px; }
-  .stat{ display:flex; align-items:center; gap:14px; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05); }
+  .stat{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05); }
   .stat .chip{ width:48px; height:48px; }
   .stat .v{ font-family:'IBM Plex Mono',monospace; font-size:1.5rem; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.15; }
   .stat .l{ font-size:0.78rem; color:var(--text-2); }
   .tpl-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
-  .tpl{ display:flex; flex-direction:column; align-items:flex-start; gap:9px; border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; background:var(--white); text-align:left; font-family:inherit; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,0.03); transition:transform .15s, box-shadow .15s, border-color .15s; }
+  .tpl{ display:flex; flex-direction:column; align-items:flex-start; gap:9px; border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; background:var(--surface); text-align:left; font-family:inherit; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,0.03); transition:transform .15s, box-shadow .15s, border-color .15s; }
   .tpl:hover{ transform:translateY(-2px); border-color:transparent; box-shadow:0 8px 18px rgba(16,24,40,0.1); }
   .tpl strong{ display:block; color:var(--teal-dark); font-size:0.9rem; margin-bottom:3px; }
   .tpl span{ font-size:0.78rem; color:var(--text-2); line-height:1.35; }
@@ -704,9 +780,9 @@
      chip pero como pastilla con texto (no ícono), para <select>/<span> de
      estado en el resto de la app. Sin selector "select." para que también
      sirva en los <span> de solo lectura (ej. Facturación en modo Encargado). */
-  .estado-pill{ display:inline-block; font-family:'IBM Plex Sans',sans-serif; font-weight:600; font-size:12px; border-radius:20px; border:1px solid var(--line); padding:5px 12px; background:var(--white); }
+  .estado-pill{ display:inline-block; font-family:'IBM Plex Sans',sans-serif; font-weight:600; font-size:0.75rem; border-radius:20px; border:1px solid var(--line); padding:5px 12px; background:var(--surface); }
   select.estado-pill{ cursor:pointer; }
-  .panel, .card{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05); margin-bottom:18px; }
+  .panel, .card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,0.03), 0 1px 6px rgba(16,24,40,0.05); margin-bottom:18px; }
 
   /* ---- Editor por bloques ---- */
   .editor-layout{ display:grid; grid-template-columns:minmax(380px, 520px) 1fr; gap:20px; align-items:start; }
@@ -716,7 +792,7 @@
   .meta-grid label, .cierre-grid label{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--text-2); text-transform:none; letter-spacing:normal; font-weight:400; margin-bottom:0; }
   .cierre-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; }
   .cierre-grid .full{ grid-column:1 / -1; }
-  .block{ border:1px solid var(--line); border-left:4px solid #9fb3cc; border-radius:4px; padding:8px 10px; margin-bottom:8px; background:var(--white); }
+  .block{ border:1px solid var(--line); border-left:4px solid #9fb3cc; border-radius:4px; padding:8px 10px; margin-bottom:8px; background:var(--surface); }
   .block.focus{ border-left-color:var(--gold); box-shadow:0 0 0 2px #F1E6CE; }
   .block-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; }
   .block-head .tipo{ font-size:0.72rem; font-weight:600; text-transform:uppercase; color:var(--text-2); letter-spacing:0.04em; }
@@ -726,7 +802,7 @@
   .block .inl{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.82rem; margin-top:6px; }
   .block input[type=text], .block input[type=number], .block textarea{ width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:4px; font-family:inherit; font-size:0.85rem; }
   .add-bar{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .add-bar button{ background:var(--white); border:1px dashed #9fb3cc; color:var(--teal-dark); border-radius:4px; padding:5px 9px; cursor:pointer; font-size:0.8rem; font-family:inherit; }
+  .add-bar button{ background:var(--surface); border:1px dashed #9fb3cc; color:var(--teal-dark); border-radius:4px; padding:5px 9px; cursor:pointer; font-size:0.8rem; font-family:inherit; }
   .add-bar button:hover{ border-style:solid; background:var(--paper-2); }
   .hon-group{ border:1px solid var(--line); border-radius:4px; padding:8px; margin-bottom:8px; background:#fafbfc; }
   .hon-group table{ width:100%; border-collapse:collapse; margin-top:6px; }
@@ -745,11 +821,11 @@
   .row{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:10px; }
   .row .grow, .field.grow{ flex:1; }
   .field{ display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--text-2); }
-  .field input, .field select{ font-size:14px; color:var(--ink); }
+  .field input, .field select{ font-size:0.875rem; color:var(--ink); }
 
   /* ---- Documento (hoja impresa/exportada) ---- */
   .paper{
-    background:var(--white); width:100%; max-width:794px; margin:0 auto;
+    background:var(--surface); width:100%; max-width:794px; margin:0 auto;
     padding:48px 60px 28px; box-shadow:0 1px 4px rgba(0,0,0,0.15), 0 8px 24px rgba(0,0,0,0.06);
     font-family:Calibri, "Segoe UI", Arial, sans-serif; font-size:11pt; line-height:1.45; color:#111;
   }
@@ -793,7 +869,7 @@
   .paper .nota p{ margin:0; }
   .paper .nota strong{ color:var(--doc, #0A1A73); }
   .paper .salto{ border-top:1px dashed #b7c3d0; margin:16px 0; text-align:center; font-size:8pt; color:#8a97a6; height:0; }
-  .paper .salto span{ position:relative; top:-0.8em; background:var(--white); padding:0 6px; }
+  .paper .salto span{ position:relative; top:-0.8em; background:var(--surface); padding:0 6px; }
   .paper .firma{ margin-top:22px; page-break-inside:avoid; }
   .paper .firma .esp{ height:42px; }
   .paper .firma .lin{ width:230px; border-top:1px solid #333; margin-bottom:4px; }
@@ -825,7 +901,7 @@
     body.imprimiendo-doc .preview-scroll{ max-height:none !important; overflow:visible !important; padding:0 !important; }
     body.imprimiendo-doc .paper{ box-shadow:none !important; max-width:none !important; padding:0 !important; }
     body.imprimiendo-doc .paper .footer-spacer{ height:16mm; }
-    body.imprimiendo-doc .doc-footer{ position:fixed; left:0; right:0; bottom:0; margin:0; background:var(--white); }
+    body.imprimiendo-doc .doc-footer{ position:fixed; left:0; right:0; bottom:0; margin:0; background:var(--surface); }
     body.imprimiendo-doc .paper .salto{ border:none; margin:0; break-before:page; page-break-before:always; }
     body.imprimiendo-doc .paper .salto span{ display:none; }
     body.imprimiendo-doc .paper h4.h1, body.imprimiendo-doc .paper h5.h2{ break-after:avoid; page-break-after:avoid; }
@@ -837,7 +913,7 @@
   /* ---- Modal "Guardar como plantilla" ---- */
   .modal-bg-doc{ position:fixed; inset:0; background:rgba(15,23,42,0.45); display:none; align-items:flex-start; justify-content:center; z-index:150; padding:40px 16px; overflow:auto; }
   .modal-bg-doc.open{ display:flex; }
-  .modal-doc{ background:var(--white); border-radius:16px; max-width:560px; width:100%; padding:18px 20px; }
+  .modal-doc{ background:var(--surface); border-radius:16px; max-width:560px; width:100%; padding:18px 20px; }
 </style>
 </head>
 <body>
@@ -854,6 +930,7 @@
     <span id="ufBox"></span>
     <span id="dolarBox"></span>
     <span id="estadoGuardadoBox" aria-live="polite"></span>
+    <button type="button" class="tema-btn" id="temaBtn" onclick="alternarTema()" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"></button>
     <span id="notifBox"></span>
     <span id="roleBadge"></span>
     <button class="switch-btn" onclick="goToGate()">Cambiar usuario</button>
@@ -1191,7 +1268,7 @@ function ordenarRequerimientosPorUrgencia(list){
 function paginationControls(page, totalPages){
   if(totalPages <= 1) return '';
   return `
-    <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:14px;padding:0 4px;font-size:13px;color:var(--text-2);">
+    <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:14px;padding:0 4px;font-size:0.8125rem;color:var(--text-2);">
       <button class="btn secondary small" ${page<=1?'disabled':''} onclick="setTablePage(${page-1})">← Anterior</button>
       <span class="mono">Página ${page} de ${totalPages}</span>
       <button class="btn secondary small" ${page>=totalPages?'disabled':''} onclick="setTablePage(${page+1})">Siguiente →</button>
@@ -2013,7 +2090,7 @@ function renderUFBadge(){
   }
   ufSpan.innerHTML = ufInfo
     ? `<span class="uf-badge">UF hoy $${ufInfo.valor} <span class="uf-date">(${ufInfo.fecha})</span></span>`
-    : `<span class="uf-badge uf-error">UF no disponible <button class="switch-btn" style="padding:2px 8px;font-size:11px;margin-left:4px;" onclick="loadUF()">Reintentar</button></span>`;
+    : `<span class="uf-badge uf-error">UF no disponible <button class="switch-btn" style="padding:2px 8px;font-size:0.6875rem;margin-left:4px;" onclick="loadUF()">Reintentar</button></span>`;
 }
 
 let dolarInfo = null; // { valor, fecha }
@@ -2048,7 +2125,7 @@ function renderDolarBadge(){
   }
   dolarSpan.innerHTML = dolarInfo
     ? `<span class="uf-badge">Dólar hoy $${dolarInfo.valor} <span class="uf-date">(${dolarInfo.fecha})</span></span>`
-    : `<span class="uf-badge uf-error">Dólar no disponible <button class="switch-btn" style="padding:2px 8px;font-size:11px;margin-left:4px;" onclick="loadDolar()">Reintentar</button></span>`;
+    : `<span class="uf-badge uf-error">Dólar no disponible <button class="switch-btn" style="padding:2px 8px;font-size:0.6875rem;margin-left:4px;" onclick="loadDolar()">Reintentar</button></span>`;
 }
 
 function showToast(msg){
@@ -2126,6 +2203,97 @@ function avisar(mensaje, opciones){
 function pedirTexto(mensaje, valor, opciones){
   return dialogo_(Object.assign({ tipo: 'texto', mensaje: String(mensaje), valor, aceptar: 'Aceptar' }, opciones || {}));
 }
+
+// ===== Punto 5: tema claro/oscuro, teclado, ventanas (Esc y foco) =====
+// Tema: sigue la preferencia del computador salvo que la persona haya elegido uno con el botón de la barra
+// (se recuerda en este navegador). Solo afecta la pantalla: al imprimir y en los PDF la app sale clara.
+const TEMA_LLAVE = 'bpo_tema';
+function temaGuardado_(){ try{ const v = localStorage.getItem(TEMA_LLAVE); return v === 'oscuro' || v === 'claro' ? v : null; }catch(e){ return null; } }
+function temaSistema_(){ try{ return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'; }catch(e){ return 'claro'; } }
+function aplicarTema_(){
+  document.documentElement.dataset.tema = temaGuardado_() || temaSistema_();
+  pintarBotonTema_();
+}
+function pintarBotonTema_(){
+  const b = document.getElementById('temaBtn');
+  if(!b) return;
+  const oscuro = document.documentElement.dataset.tema === 'oscuro';
+  const txt = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  b.setAttribute('aria-label', txt); b.title = txt;
+  b.innerHTML = oscuro
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
+}
+function alternarTema(){
+  const nuevo = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+  try{ localStorage.setItem(TEMA_LLAVE, nuevo); }catch(e){}
+  aplicarTema_();
+}
+// Mientras se genera un PDF la pantalla pasa un momento a claro (html2pdf fotografía lo que se ve).
+function temaClaroTemporal_(){
+  const previo = document.documentElement.dataset.tema;
+  document.documentElement.dataset.tema = 'claro';
+  return () => { document.documentElement.dataset.tema = previo; };
+}
+try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(!temaGuardado_()) aplicarTema_(); }); }catch(e){}
+
+// Teclado: los elementos clicables que no son botones (nombres de cliente, pestañas, días del calendario…)
+// llevan data-clic y tabindex; Enter o Espacio hacen lo mismo que un clic.
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Enter' && ev.key !== ' ') return;
+  const el = ev.target;
+  if(!el || !el.matches || !el.matches('[data-clic]')) return;
+  ev.preventDefault();
+  el.click();
+});
+
+// Ventanas: Esc cierra la de más arriba (si el foco está en un campo, el primer Esc solo sale del campo, para no
+// perder lo escrito por accidente). Al abrirse, el foco entra en la ventana y se anuncia como diálogo; al
+// cerrarse, vuelve a donde estaba.
+function ventanaAbierta_(){
+  const fondos = Array.from(document.querySelectorAll('.modal-backdrop'));
+  if(fondos.length) return fondos[fondos.length - 1];
+  return document.querySelector('.modal-bg-doc.open');
+}
+function cerrarVentana_(fondo){
+  if(fondo.classList.contains('modal-bg-doc')){ if(typeof cerrarModalGuardarPlantilla === 'function') cerrarModalGuardarPlantilla(); return; }
+  const oc = fondo.getAttribute('onclick') || '';
+  if(/event\.target\s*===\s*this/.test(oc)){ fondo.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+  const b = Array.from(fondo.querySelectorAll('.modal-head button, button')).find(x => /\b(cerrar|close)\w*\(/i.test(x.getAttribute('onclick') || '') || /^(Cerrar|Cancelar)$/.test((x.textContent || '').trim()));
+  if(b) b.click();
+}
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Escape' || ev.defaultPrevented) return;
+  if(document.querySelector('.dlg-fondo')) return; // los diálogos propios manejan su Esc
+  const fondo = ventanaAbierta_();
+  if(!fondo) return;
+  const a = document.activeElement;
+  if(a && fondo.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ a.blur(); const c = fondo.querySelector('.modal-card, .modal-doc'); if(c) c.focus(); ev.preventDefault(); return; }
+  ev.preventDefault();
+  cerrarVentana_(fondo);
+});
+let ventanaPrevia_ = null, focoAntesDeVentana_ = null;
+function revisarVentanas_(){
+  const fondo = ventanaAbierta_();
+  if(fondo){
+    const card = fondo.querySelector('.modal-card, .modal-doc');
+    if(card && !card.hasAttribute('role')){
+      card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('tabindex', '-1');
+      const h = card.querySelector('h3, h2, h4');
+      if(h){ if(!h.id) h.id = 'tituloVentana_' + Math.random().toString(36).slice(2, 8); card.setAttribute('aria-labelledby', h.id); }
+    }
+    if(!ventanaPrevia_){
+      focoAntesDeVentana_ = document.activeElement;
+      if(card && !card.contains(document.activeElement)) card.focus({ preventScroll: true });
+    }
+    ventanaPrevia_ = fondo;
+  }else if(ventanaPrevia_){
+    ventanaPrevia_ = null;
+    const f = focoAntesDeVentana_; focoAntesDeVentana_ = null;
+    try{ if(f && f.focus && document.contains(f)) f.focus({ preventScroll: true }); }catch(e){}
+  }
+}
+new MutationObserver(revisarVentanas_).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
 function goToGate(){
   flushPendingSaves();
@@ -2208,7 +2376,7 @@ function renderGate(){
         <div id="loginError" class="tg-error"></div>
         <input type="text" id="loginUsuario" class="tg-input" placeholder="Usuario" autocomplete="username" value="${escapeAttr(recordado?recordado.usuario:'')}">
         <input type="password" id="loginClave" class="tg-input" placeholder="Clave" autocomplete="current-password">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;margin:-6px 0 18px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8125rem;color:var(--text-3);margin:-6px 0 18px;">
           <input type="checkbox" id="loginRecordar" ${recordado?'checked':''} style="width:auto;">
           Mantener la sesión iniciada en este dispositivo
         </label>
@@ -2595,7 +2763,7 @@ function construirGruposNav(){
 }
 
 function sectionNav(){
-  const link = (tab, label) => `<div class="nav-link ${activeTab===tab?'active':''}" onclick="setTab('${tab}')">${label}</div>`;
+  const link = (tab, label) => `<div class="nav-link ${activeTab===tab?'active':''}" role="button" tabindex="0" data-clic onclick="setTab('${tab}')">${label}</div>`;
   const grupos = construirGruposNav();
 
   // La pestaña activa sigue a la sección donde se está parado, salvo que se
@@ -3105,7 +3273,7 @@ function confeccionIvaContent(verTodo){
 
 function f29BulkBar(){
   return `
-    <div id="f29BulkBar" style="display:${f29Selected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;">
+    <div id="f29BulkBar" style="display:${f29Selected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:0.8125rem;">
       <span><span id="f29SelCount">${f29Selected.size}</span> seleccionado${f29Selected.size===1?'':'s'}</span>
       <button class="btn small" onclick="aplicarAccionMasivaF29('enviado')">Marcar como Enviado</button>
       <button class="btn secondary small" onclick="aplicarAccionMasivaF29('guardado')">Marcar como Guardado</button>
@@ -3216,7 +3384,7 @@ async function setF29Status(clientId, value){
 
 function rentaBulkBar(){
   return `
-    <div id="rentaBulkBar" style="display:${rentaSelected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;">
+    <div id="rentaBulkBar" style="display:${rentaSelected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:0.8125rem;">
       <span><span id="rentaSelCount">${rentaSelected.size}</span> seleccionado${rentaSelected.size===1?'':'s'}</span>
       <button class="btn small" onclick="aplicarAccionMasivaRenta('enviado')">Marcar como Enviado</button>
       <button class="btn secondary small" onclick="aplicarAccionMasivaRenta('no_enviado')">Marcar como No enviado</button>
@@ -3287,7 +3455,7 @@ function rentaTable(list, showEncargado){
       </tbody>
     </table>
     </div>
-    <div style="margin-top:10px;font-size:13px;color:var(--text-2);text-align:right;">Total: <span class="mono" id="rentaTotalUF">${sumaUF.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>
+    <div style="margin-top:10px;font-size:0.8125rem;color:var(--text-2);text-align:right;">Total: <span class="mono" id="rentaTotalUF">${sumaUF.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>
   `;
 }
 
@@ -3518,7 +3686,7 @@ function filaAccesoContableHtml(a){
   return `<div class="ficha-fila fila-acceso" data-id="${escapeAttr(id)}">
     <input type="text" class="f-usuario" placeholder="Usuario" value="${escapeAttr(a.usuario||'')}">
     <input type="text" class="f-clave" placeholder="${guardada ? 'Oculta — clic en \'Mostrar claves\'' : (bloqueada ? 'Requiere actualizar el servidor' : 'Clave')}" value="" data-original="${escapeAttr(a.clave||'')}" ${guardada ? 'readonly' : ''} ${bloqueada ? 'disabled' : ''}>
-    <button type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
+    <button aria-label="Quitar" type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
   </div>`;
 }
 function agregarAccesoContable(){
@@ -3597,7 +3765,7 @@ function filaPersonaRemHtml(p){
     <input type="text" class="f-nombre" placeholder="Nombre" value="${escapeAttr(p.nombre||'')}">
     <input type="text" class="f-correo" placeholder="correo@cliente.cl" value="${escapeAttr(p.correo||'')}">
     <input type="text" class="f-telefono" placeholder="Teléfono" value="${escapeAttr(p.telefono||'')}" style="max-width:150px;">
-    <button type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
+    <button aria-label="Quitar" type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
   </div>`;
 }
 function agregarPersonaRem(){
@@ -3682,13 +3850,13 @@ function fichaAdministrativaHtml(c){
       <div style="margin-bottom:8px;">
         <div class="ficha-sub">Historial de cobranza</div>
         ${(c.historialCobranza||[]).slice().reverse().map(h => `
-          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);">
-            <span class="mono" style="color:var(--text-3);font-size:12px;min-width:76px;">${escapeHtml(h.fecha||'')}</span>
+          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:0.8125rem;border-bottom:1px solid var(--line);">
+            <span class="mono" style="color:var(--text-3);font-size:0.75rem;min-width:76px;">${escapeHtml(h.fecha||'')}</span>
             <span style="min-width:90px;">${h.monto != null ? formatoCLP(h.monto) : '—'}</span>
             <span style="min-width:100px;">${escapeHtml(h.estado||'')}</span>
             <span style="flex:1;color:var(--text-2);">${escapeHtml(h.nota||'')}</span>
           </div>
-        `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin registros de cobranza.</span>'}
+        `).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin registros de cobranza.</span>'}
       </div>
       <div class="form-inline">
         <input type="date" id="cobFecha" value="${todayISO()}" style="max-width:150px;">
@@ -3709,9 +3877,9 @@ function fichaAdministrativaHtml(c){
       <div style="margin-bottom:10px;">
         ${(c.serviciosExtraordinarios||[]).map(s => `
           <span class="encargado-chip">${escapeHtml(s.fecha||'—')} · ${escapeHtml(s.descripcion)} · ${s.montoUF} UF
-            <button type="button" onclick="quitarServicioExtra('${c.id}','${s.id}')" title="Eliminar">×</button>
+            <button aria-label="Eliminar" type="button" onclick="quitarServicioExtra('${c.id}','${s.id}')" title="Eliminar">×</button>
           </span>
-        `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin servicios extraordinarios registrados.</span>'}
+        `).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin servicios extraordinarios registrados.</span>'}
       </div>
       <div class="form-inline">
         <input type="date" id="extraFecha" value="${todayISO()}" style="max-width:150px;">
@@ -3846,15 +4014,15 @@ function fichaTributariaHtml(c, isAdmin){
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn secondary small" onclick="agregarFilaSocio()">+ Agregar socio</button>
         <button type="button" class="btn secondary small" onclick="copiarSociosAMemos()">Copiar personas naturales a Memos y Propuestas</button>
-        <span id="dt_socios_total" style="font-size:12px;color:var(--text-3);"></span>
+        <span id="dt_socios_total" style="font-size:0.75rem;color:var(--text-3);"></span>
       </div>
     </div>
 
     <div id="dt_actividades_wrap" class="ficha-sec" style="display:${esPN?'none':'block'};">
       <h4>Actividades económicas (SII)</h4>
-      <textarea id="dt_actividades" rows="4" placeholder="Una por línea: Descripción (código)" style="width:100%;font-size:13px;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;">${escapeHtml((c.actividadesEconomicas||[]).map(a => a.codigo ? `${a.glosa} (${a.codigo})` : a.glosa).join('\n'))}</textarea>
+      <textarea id="dt_actividades" rows="4" placeholder="Una por línea: Descripción (código)" style="width:100%;font-size:0.8125rem;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;">${escapeHtml((c.actividadesEconomicas||[]).map(a => a.codigo ? `${a.glosa} (${a.codigo})` : a.glosa).join('\n'))}</textarea>
       <div class="ficha-nota">La actividad y el código de arriba son los principales; aquí van todas las que figuran en el SII.</div>
-      ${c.siiObservacion ? `<div style="margin-top:10px;font-size:12px;color:${String(c.siiObservacion).trim().toUpperCase()==='OK' ? 'var(--text-3)' : 'var(--danger)'};">Revisión SII${c.siiRevisado ? ` (${escapeHtml(c.siiRevisado)})` : ''}: ${escapeHtml(c.siiObservacion)}</div>` : ''}
+      ${c.siiObservacion ? `<div style="margin-top:10px;font-size:0.75rem;color:${String(c.siiObservacion).trim().toUpperCase()==='OK' ? 'var(--text-3)' : 'var(--danger)'};">Revisión SII${c.siiRevisado ? ` (${escapeHtml(c.siiRevisado)})` : ''}: ${escapeHtml(c.siiObservacion)}</div>` : ''}
     </div>
 
     <div class="ficha-sec">
@@ -3917,24 +4085,24 @@ function fichaArchivosHtml(c, isAdmin){
             </div>
             <div style="margin-bottom:10px;">
               ${archivosCategoria.map(({a,i}) => `
-                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);">
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:0.8125rem;border-bottom:1px solid var(--line);">
                   <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
                   ${badgeTipoArchivo(a)}
-                  <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
-                  <button onclick="quitarArchivoCliente('${c.id}', ${i})" title="Quitar de la lista" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
+                  <span style="color:var(--text-3);font-size:0.75rem;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
+                  <button aria-label="Quitar de la lista" onclick="quitarArchivoCliente('${c.id}', ${i})" title="Quitar de la lista" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.9375rem;">×</button>
                 </div>
-              `).join('') || `<span style="font-size:13px;color:var(--text-3);">Sin archivos en "${escapeHtml(detailArchivoCategoria)}".</span>`}
+              `).join('') || `<span style="font-size:0.8125rem;color:var(--text-3);">Sin archivos en "${escapeHtml(detailArchivoCategoria)}".</span>`}
             </div>
             ${detailArchivoCategoria === 'Propuesta' ? (() => {
               const archivosPropuestas = [];
               (state.propuestas||[]).filter(p => p.clienteId === c.id).forEach(p => (p.archivos||[]).forEach(a => archivosPropuestas.push({a,p})));
               if(!archivosPropuestas.length) return '';
               return `<div style="margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--line);">
-                <div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">También adjuntos desde el módulo de Propuestas:</div>
+                <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:6px;">También adjuntos desde el módulo de Propuestas:</div>
                 ${archivosPropuestas.map(({a,p}) => `
-                  <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;">
+                  <div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:0.8125rem;">
                     <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;">${escapeHtml(a.nombre)}</a>
-                    <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">N° ${p.numeroPropuesta}</span>
+                    <span style="color:var(--text-3);font-size:0.75rem;white-space:nowrap;">N° ${p.numeroPropuesta}</span>
                   </div>
                 `).join('')}
               </div>`;
@@ -3948,8 +4116,8 @@ function fichaArchivosHtml(c, isAdmin){
               </select>
               <button type="button" class="btn secondary small" id="dt_archivo_btn" onclick="subirArchivoCliente('${c.id}')">Subir a "${escapeHtml(detailArchivoCategoria)}"</button>
             </div>
-            <div style="font-size:12px;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive y queda visible para todos los roles. Los temporales se eliminan solos al mes de subidos.</div>
-            ` : `<div style="font-size:12px;color:var(--text-3);">Solo Administrador o Contabilidad pueden subir a esta carpeta.</div>`}
+            <div style="font-size:0.75rem;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive y queda visible para todos los roles. Los temporales se eliminan solos al mes de subidos.</div>
+            ` : `<div style="font-size:0.75rem;color:var(--text-3);">Solo Administrador o Contabilidad pueden subir a esta carpeta.</div>`}
             `;
           })()}
         </div>`;
@@ -3959,7 +4127,7 @@ function fichaMemosHtml(c){
   return `
         <div class="ficha-sec">
           <h4>Memos y Propuestas</h4>
-          <div class="hint" style="margin:-6px 0 10px;font-size:12px;color:var(--text-3);">Se usan al redactar memos y propuestas para este cliente (ver Memos y Propuestas en el nav) — no afectan el resto de la ficha.</div>
+          <div class="hint" style="margin:-6px 0 10px;font-size:0.75rem;color:var(--text-3);">Se usan al redactar memos y propuestas para este cliente (ver Memos y Propuestas en el nav) — no afectan el resto de la ficha.</div>
           <div class="onboard-grid" style="margin-bottom:12px;">
             <label style="grid-column:1 / -1;">Saludo (vacío = se genera uno automático)
               <input type="text" id="dt_saludo_doc" placeholder="Ej: Estimado Joaquín:" value="${escapeAttr(c.saludo||'')}">
@@ -4185,7 +4353,7 @@ function filaRepresentanteHtml(r){
   return `<div class="fila-rep" style="display:flex;gap:8px;margin-bottom:6px;align-items:center;">
     <input type="text" class="f-nombre" placeholder="Nombre" value="${escapeAttr(r.nombre||'')}" style="flex:1;min-width:0;">
     <input type="text" class="f-rut" placeholder="RUT" value="${escapeAttr(r.rut||'')}" style="width:130px;">
-    <button type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
+    <button aria-label="Quitar" type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();">×</button>
   </div>`;
 }
 function filaSocioHtml(s){
@@ -4194,7 +4362,7 @@ function filaSocioHtml(s){
     <input type="text" class="f-nombre" placeholder="Nombre o razón social" value="${escapeAttr(s.nombre||'')}" style="flex:1;min-width:0;">
     <input type="text" class="f-rut" placeholder="RUT" value="${escapeAttr(s.rut||'')}" style="width:130px;">
     <input type="text" class="f-pct" inputmode="decimal" placeholder="%" value="${s.porcentaje != null ? escapeAttr(String(s.porcentaje)) : ''}" style="width:70px;" oninput="recalcularTotalSocios()">
-    <button type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();recalcularTotalSocios();">×</button>
+    <button aria-label="Quitar" type="button" class="btn secondary small" title="Quitar" onclick="this.parentNode.remove();recalcularTotalSocios();">×</button>
   </div>`;
 }
 function agregarFilaRepresentante(){
@@ -4648,15 +4816,15 @@ function renderImportarCaracteristicas(){
   let cuerpo = '';
   if(s.fase === 'inicio'){
     cuerpo = `
-      <p style="font-size:13px;color:var(--text-2);margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
       <input type="file" accept=".xlsx" onchange="procesarArchivoCaracteristicas(this.files[0])">
-      ${s.error ? `<div style="margin-top:12px;font-size:13px;color:var(--danger);">${escapeHtml(s.error)}</div>` : ''}`;
+      ${s.error ? `<div style="margin-top:12px;font-size:0.8125rem;color:var(--danger);">${escapeHtml(s.error)}</div>` : ''}`;
   }else if(s.fase === 'leyendo'){
-    cuerpo = '<div style="font-size:14px;">Leyendo el Excel…</div>';
+    cuerpo = '<div style="font-size:0.875rem;">Leyendo el Excel…</div>';
   }else if(s.fase === 'listo'){
     cuerpo = vistaPlanImportacion(s);
   }else if(s.fase === 'aplicando'){
-    cuerpo = `<div style="font-size:14px;">Guardando cambios… ${escapeHtml(s.avance || '')}</div><div style="font-size:12px;color:var(--text-3);margin-top:6px;">No cierres esta ventana hasta que termine.</div>`;
+    cuerpo = `<div style="font-size:0.875rem;">Guardando cambios… ${escapeHtml(s.avance || '')}</div><div style="font-size:0.75rem;color:var(--text-3);margin-top:6px;">No cierres esta ventana hasta que termine.</div>`;
   }else if(s.fase === 'fin'){
     cuerpo = s.resumenFinal;
   }
@@ -4688,20 +4856,20 @@ function vistaPlanImportacion(s){
   const nClaveD = cuenta('claveDistinta', 'actualizar');
   const nNuevos = p.noEncontrados.length;
   const opcion = (id, marcada, texto, n) => `
-    <label style="flex-direction:row;align-items:flex-start;gap:8px;display:flex;margin-bottom:8px;font-size:13px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);">
+    <label style="flex-direction:row;align-items:flex-start;gap:8px;display:flex;margin-bottom:8px;font-size:0.8125rem;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);">
       <input type="checkbox" id="${id}" ${marcada ? 'checked' : ''} ${n ? '' : 'disabled'} style="width:auto;margin-top:2px;">
       <span>${texto}</span>
     </label>`;
   return `
-    <div style="font-size:13px;margin-bottom:12px;line-height:1.6;">
+    <div style="font-size:0.8125rem;margin-bottom:12px;line-height:1.6;">
       <div><b>Excel:</b> ${L.filasLeidas} filas · ${L.registros.length} clientes distintos${L.sinRut ? ` · ${L.sinRut} fila${L.sinRut === 1 ? '' : 's'} sin RUT (se ignoran)` : ''}${L.repetidos ? ` · ${L.repetidos} RUT repetido${L.repetidos === 1 ? '' : 's'} (unificado${L.repetidos === 1 ? '' : 's'})` : ''}</div>
       <div><b>En la página:</b> ${p.coincidencias} encontrados · ${nNuevos} no encontrados${p.ambiguos ? ` · ${p.ambiguos} con RUT repetido en la página (no se tocan)` : ''}</div>
     </div>
-    <table style="width:100%;font-size:13px;margin-bottom:14px;">
+    <table style="width:100%;font-size:0.8125rem;margin-bottom:14px;">
       <thead><tr><th style="text-align:left;">Dato</th><th style="text-align:right;">Completar (estaba vacío)</th><th style="text-align:right;">Actualizar (cambia)</th></tr></thead>
       <tbody>${tabla}</tbody>
     </table>
-    <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Se aplica siempre lo de la tabla. Marca además, si quieres:</div>
+    <div style="font-size:0.75rem;color:var(--text-2);margin-bottom:8px;">Se aplica siempre lo de la tabla. Marca además, si quieres:</div>
     ${opcion('imp_op_claves', true, `Completar claves que estén vacías (clave SII: ${nClaveV} · Clave Única: ${nClaveU})`, nClaveV + nClaveU)}
     ${opcion('imp_op_clavesdif', false, `Reemplazar la clave SII cuando el Excel trae una distinta (${nClaveD})`, nClaveD)}
     ${opcion('imp_op_razon', false, `Actualizar la razón social cuando difiere (${nRazon})`, nRazon)}
@@ -4802,9 +4970,9 @@ async function aplicarImportacionCaracteristicas(){
   }).join('');
   s.fase = 'fin';
   s.resumenFinal = `
-    <div style="font-size:14px;margin-bottom:10px;"><b>Listo.</b> ${lotes.length} cliente${lotes.length === 1 ? '' : 's'} actualizado${lotes.length === 1 ? '' : 's'}${nuevos.length ? ` y ${nuevos.length} creado${nuevos.length === 1 ? '' : 's'}` : ''}. Comprobado en el servidor: quedó guardado completo.</div>
-    <ul style="font-size:13px;margin:0 0 14px 18px;padding:0;line-height:1.6;">${lineas}</ul>
-    <div style="font-size:12px;color:var(--text-3);margin-bottom:14px;">Abre la ficha de un par de clientes para revisar los datos nuevos.</div>
+    <div style="font-size:0.875rem;margin-bottom:10px;"><b>Listo.</b> ${lotes.length} cliente${lotes.length === 1 ? '' : 's'} actualizado${lotes.length === 1 ? '' : 's'}${nuevos.length ? ` y ${nuevos.length} creado${nuevos.length === 1 ? '' : 's'}` : ''}. Comprobado en el servidor: quedó guardado completo.</div>
+    <ul style="font-size:0.8125rem;margin:0 0 14px 18px;padding:0;line-height:1.6;">${lineas}</ul>
+    <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:14px;">Abre la ficha de un par de clientes para revisar los datos nuevos.</div>
     <button class="btn" onclick="cerrarImportarCaracteristicas();renderApp();">Cerrar</button>`;
   renderImportarCaracteristicas();
   showToast('Importación terminada.');
@@ -5065,10 +5233,10 @@ function archivosContent(){
 
   const filaHtml = ({origenTipo, clienteId, trabajoId, reunionId, detalle, archivo, index}) => `
           <tr>
-            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a>${detalle ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(detalle)}</div>` : ''}</td>
-            <td style="font-size:12px;color:var(--text-2);white-space:nowrap;">${escapeHtml(categoriaArchivo(archivo))}</td>
+            <td><a href="${escapeAttr(archivo.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;">${escapeHtml(archivo.nombre)}</a>${detalle ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;">${escapeHtml(detalle)}</div>` : ''}</td>
+            <td style="font-size:0.75rem;color:var(--text-2);white-space:nowrap;">${escapeHtml(categoriaArchivo(archivo))}</td>
             <td>${badgeTipoArchivo(archivo)}</td>
-            <td style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
+            <td style="color:var(--text-3);font-size:0.75rem;white-space:nowrap;">${escapeHtml(archivo.fecha||'')}${archivo.subidoPor?` · ${escapeHtml(archivo.subidoPor)}`:''}</td>
             <td class="row-actions"><button class="btn danger small" onclick="${origenTipo==='cliente' ? `quitarArchivoCliente('${clienteId}', ${index})` : origenTipo==='trabajo' ? `quitarArchivoTrabajoEspecial('${trabajoId}', ${index})` : `quitarArchivoReunion('${reunionId}', ${index})`}">Quitar</button></td>
           </tr>`;
 
@@ -5111,7 +5279,7 @@ function archivosContent(){
     </div>
     ${trabajosVisibles.length ? `
     <div class="panel">
-      <h4 style="margin:0 0 10px;font-size:14px;">Adjuntar archivo a un trabajo especial</h4>
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Adjuntar archivo a un trabajo especial</h4>
       <div class="form-inline">
         <select id="archivosTeSelect" style="min-width:220px;">
           <option value="">Selecciona un trabajo especial…</option>
@@ -5120,7 +5288,7 @@ function archivosContent(){
         <input type="file" id="archivosTeInput" style="flex:1;">
         <button class="btn secondary small" id="archivosTeBtn" onclick="subirArchivoTrabajoDesdeArchivos()">Subir archivo</button>
       </div>
-      <div style="font-size:12px;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Los archivos de clientes se agregan desde la ficha de cada cliente.</div>
+      <div style="font-size:0.75rem;color:var(--text-3);margin-top:6px;">Máximo 5 MB por archivo. Los archivos de clientes se agregan desde la ficha de cada cliente.</div>
     </div>
     ` : ''}
     <div class="filter-bar" style="margin-bottom:10px;">
@@ -5133,7 +5301,7 @@ function archivosContent(){
       ${chipCategoria('todas', 'Todas las carpetas')}
       ${CATEGORIAS_ARCHIVO.map(cat => chipCategoria(cat, cat)).join('')}
     </div>
-    ${nombresGrupos.length && !forzar ? `<div style="margin-bottom:10px;font-size:12px;"><a href="#" onclick="archivosExpandir(true);return false;" style="color:var(--teal-dark);">Expandir todo</a> · <a href="#" onclick="archivosExpandir(false);return false;" style="color:var(--teal-dark);">Contraer todo</a></div>` : ''}
+    ${nombresGrupos.length && !forzar ? `<div style="margin-bottom:10px;font-size:0.75rem;"><a href="#" onclick="archivosExpandir(true);return false;" style="color:var(--teal-dark);">Expandir todo</a> · <a href="#" onclick="archivosExpandir(false);return false;" style="color:var(--teal-dark);">Contraer todo</a></div>` : ''}
     ${nombresGrupos.length ? arbolHtml : `<div style="padding:32px;text-align:center;color:var(--text-3);">${forzar ? 'No hay archivos que coincidan con el filtro.' : 'Todavía no se ha subido ningún archivo.'}</div>`}
   `;
 }
@@ -5394,8 +5562,8 @@ function filasConEncabezadoDeGrupo(list, renderFila, puedeEditarGrupo){
     if(grupo !== grupoAnterior){
       grupoAnterior = grupo;
       const etiqueta = grupo ? escapeHtml(grupo) : 'Sin grupo';
-      const renombrar = (puedeEditarGrupo && grupo) ? `<button onclick="renombrarGrupo('${escapeAttr(grupo)}')" style="margin-left:10px;font-size:11px;font-weight:600;text-transform:none;letter-spacing:normal;color:var(--teal-dark);background:none;border:none;cursor:pointer;text-decoration:underline;">Renombrar grupo</button>` : '';
-      filas += `<tr><td colspan="99" style="background:var(--paper-2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;padding:8px 16px;color:var(--text-2);border-top:2px solid var(--line);">${etiqueta}${renombrar}</td></tr>`;
+      const renombrar = (puedeEditarGrupo && grupo) ? `<button onclick="renombrarGrupo('${escapeAttr(grupo)}')" style="margin-left:10px;font-size:0.6875rem;font-weight:600;text-transform:none;letter-spacing:normal;color:var(--teal-dark);background:none;border:none;cursor:pointer;text-decoration:underline;">Renombrar grupo</button>` : '';
+      filas += `<tr><td colspan="99" style="background:var(--paper-2);font-weight:600;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;padding:8px 16px;color:var(--text-2);border-top:2px solid var(--line);">${etiqueta}${renombrar}</td></tr>`;
     }
     filas += renderFila(c);
   });
@@ -5580,7 +5748,7 @@ function colorBulkBarHtml(){
   if(!clienteColorSelected.size) return '';
   const celda = (hex) => `<button class="color-swatch-cell" style="background:${hex};width:20px;height:20px;" title="${hex}" onclick="aplicarColorClientesSeleccionados('${hex}')"></button>`;
   return `
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:0.8125rem;">
       <span>${clienteColorSelected.size} seleccionado${clienteColorSelected.size===1?'':'s'}</span>
       <div style="display:flex;gap:4px;flex-wrap:wrap;">${[...PALETA_COLORES_CLIENTE.tema, ...PALETA_COLORES_CLIENTE.estandar].map(celda).join('')}</div>
       <button class="btn secondary small" onclick="aplicarColorClientesSeleccionados(null)">Quitar color</button>
@@ -5600,7 +5768,7 @@ function clientTable(list, permitirEliminar){
       <tbody>
         ${filasConEncabezadoDeGrupo(list, c => `
           <tr>
-            <td><div class="client-name client-clickable" onclick="openClientDetail('${c.id}')">${escapeHtml(c.name)}</div>${clientMeta(c)}</td>
+            <td><div class="client-name client-clickable" role="button" tabindex="0" data-clic onclick="openClientDetail('${c.id}')">${escapeHtml(c.name)}</div>${clientMeta(c)}</td>
             <td class="mono">${escapeHtml(c.rut||'—')}</td>
             <td class="mono">${escapeHtml(c.clave||'—')}</td>
             <td>
@@ -5664,7 +5832,7 @@ function reporteSemanalContent(){
 
   const filaReq = r => `
     <tr>
-      <td>${escapeHtml(r.tipo)}${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);">${escapeHtml(r.descripcion)}</div>` : ''}</td>
+      <td>${escapeHtml(r.tipo)}${r.descripcion ? `<div style="font-size:0.75rem;color:var(--text-3);">${escapeHtml(r.descripcion)}</div>` : ''}</td>
       <td>${escapeHtml(nombresDirigidoA(r))}</td>
       <td>${escapeHtml(nombreCreador(r) || '—')}</td>
       <td>${escapeHtml(r.fechaCreacion || '—')}</td>
@@ -5742,13 +5910,13 @@ function renderDirigidoAField(tipo, seleccionPrevia){
   const opciones = [...state.usuarios].filter(u => usuarioEnAlcance_(u, suc) || seleccionados.has(u.id)).sort((a,b) => a.name.localeCompare(b.name, 'es'));
   return `
     <input type="hidden" id="reqDirigidoA" value="${opciones.filter(o=>seleccionados.has(o.id)).map(o=>o.id).join(',')}">
-    <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;border:1px solid #d1d5db;border-radius:12px;padding:10px 14px;background:#fff;">
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;border:1px solid #d1d5db;border-radius:12px;padding:10px 14px;background:var(--surface);">
       ${opciones.length ? opciones.map(o => `
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:#374151;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8125rem;font-weight:400;text-transform:none;letter-spacing:normal;color:var(--text-2);">
           <input type="checkbox" class="reqDirigidoACheck" value="${o.id}" ${seleccionados.has(o.id)?'checked':''} onchange="actualizarReqDirigidoA()">
           ${escapeHtml(o.name)}${o.rol ? ` <span style="color:var(--text-3);">· ${escapeHtml(etiquetaRolUsuario(o))}</span>` : ''}
         </label>
-      `).join('') : `<span style="font-size:13px;color:var(--text-3);">No hay usuarios registrados.</span>`}
+      `).join('') : `<span style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios registrados.</span>`}
     </div>
   `;
 }
@@ -5785,11 +5953,11 @@ function badgeDiasFaltantes(r){
   const dias = diasFaltantes(r.fechaRespuesta);
   if(dias === null) return '';
   if(dias < 0){
-    return `<span style="display:inline-block;font-size:11px;font-weight:600;border-radius:9999px;padding:2px 8px;white-space:nowrap;background:#FEE2E2;color:#B91C1C;">Vencido hace ${-dias} día${-dias===1?'':'s'}</span>`;
+    return `<span style="display:inline-block;font-size:0.6875rem;font-weight:600;border-radius:9999px;padding:2px 8px;white-space:nowrap;background:#FEE2E2;color:#B91C1C;">Vencido hace ${-dias} día${-dias===1?'':'s'}</span>`;
   }
   const estilo = dias <= 2 ? 'background:#FEE2E2;color:#B91C1C;' : dias <= 7 ? 'background:#FEF3C7;color:#92400E;' : 'background:#E0E7FF;color:#3730A3;';
   const texto = dias === 0 ? 'Vence hoy' : `${dias} día${dias===1?'':'s'} restante${dias===1?'':'s'}`;
-  return `<span style="display:inline-block;font-size:11px;font-weight:600;border-radius:9999px;padding:2px 8px;white-space:nowrap;${estilo}">${texto}</span>`;
+  return `<span style="display:inline-block;font-size:0.6875rem;font-weight:600;border-radius:9999px;padding:2px 8px;white-space:nowrap;${estilo}">${texto}</span>`;
 }
 
 // Dado el id de un destinatario de un requerimiento, devuelve los ids de
@@ -6010,7 +6178,7 @@ function renderNotifBell(){
             ${count > 0 ? `<button class="notif-marcar-todas" onclick="marcarTodasNotificacionesLeidas(event)">Marcar todas como leídas</button>` : ''}
           </div>
           ${notifs.length ? notifs.map(n => `
-            <div class="notif-item" onclick="irANotificacion('${n.id}')">
+            <div class="notif-item" role="button" tabindex="0" data-clic onclick="irANotificacion('${n.id}')">
               <div class="notif-avatar">${escapeHtml(inicialesUsuario(nombreDeUsuario(n.actorId)))}</div>
               <div style="flex:1;">
                 <div class="notif-text">${escapeHtml(n.mensaje)}</div>
@@ -6063,7 +6231,7 @@ function renderAlertaSistemaModal(){
           <h3 class="display">Enviar aviso a todos</h3>
           <button class="switch-btn" onclick="cerrarModalAlertaSistema()">Cerrar</button>
         </div>
-        <p style="margin:0 0 8px;font-size:13px;color:var(--text-3);">Se enviará como notificación, dentro de la app, a todos los usuarios del sistema (excepto tú).</p>
+        <p style="margin:0 0 8px;font-size:0.8125rem;color:var(--text-3);">Se enviará como notificación, dentro de la app, a todos los usuarios del sistema (excepto tú).</p>
         <textarea id="alertaSistemaTexto" rows="4" style="width:100%;box-sizing:border-box;" placeholder="Escribe el aviso..."></textarea>
         <div style="display:flex;gap:10px;margin-top:12px;">
           <button class="btn secondary" onclick="cerrarModalAlertaSistema()">Cancelar</button>
@@ -6379,11 +6547,11 @@ const CALENDARIO_COLOR_TIPO = {
   f29: 'background:var(--gold);color:var(--ink);',
   // Verde fijo (no var(--teal)): --teal ahora es azul marino de marca, y
   // "cotizaciones" ya usa azul — con var(--teal) quedaban casi iguales.
-  acuse: 'background:#1F6F5C;color:var(--white);',
+  acuse: 'background:#1F6F5C;color:var(--on-accent);',
   cotizaciones: 'background:#3E6FF0;color:#fff;',
   renta: 'background:#8B5CF6;color:#fff;',
-  reunion: 'background:var(--ink);color:var(--white);',
-  requerimiento: 'background:var(--danger);color:#fff;',
+  reunion: 'background:var(--inverse-bg);color:var(--on-accent);',
+  requerimiento: 'background:var(--danger-bg);color:#fff;',
 };
 const CALENDARIO_LEYENDA = [
   ['f29', 'Pago F-29'],
@@ -6467,12 +6635,12 @@ function calendarioMiniGrid(){
 
   return `
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
-      <button onclick="cambiarMesCalendario(-1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:15px;padding:2px 6px;">←</button>
-      <span style="font-size:12px;font-weight:600;min-width:92px;text-align:center;">${mesLabel(calendarioMes)}</span>
-      <button onclick="cambiarMesCalendario(1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:15px;padding:2px 6px;">→</button>
+      <button onclick="cambiarMesCalendario(-1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:0.9375rem;padding:2px 6px;">←</button>
+      <span style="font-size:0.75rem;font-weight:600;min-width:92px;text-align:center;">${mesLabel(calendarioMes)}</span>
+      <button onclick="cambiarMesCalendario(1)" style="border:none;background:none;cursor:pointer;color:var(--text-2);font-size:0.9375rem;padding:2px 6px;">→</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:9px;color:var(--text-3);margin-bottom:3px;">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:0.5625rem;color:var(--text-3);margin-bottom:3px;">
       ${DIAS_SEMANA_CORTO.map(d=>`<div>${d[0]}</div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;">
@@ -6482,17 +6650,17 @@ function calendarioMiniGrid(){
         const esHoy = fechaISO === todayISO();
         const eventosDia = porDia[d] || [];
         return `
-          <div style="min-height:30px;border-radius:5px;padding:2px 0 3px;cursor:pointer;${esHoy?'box-shadow:inset 0 0 0 1.5px var(--teal-dark);':''}" onclick="abrirReunionModal('${fechaISO}')" title="Agregar reunión el ${fechaISO}">
-            <div style="font-size:10px;color:var(--text-3);text-align:center;">${d}</div>
+          <div style="min-height:30px;border-radius:5px;padding:2px 0 3px;cursor:pointer;${esHoy?'box-shadow:inset 0 0 0 1.5px var(--teal-dark);':''}" role="button" tabindex="0" data-clic onclick="abrirReunionModal('${fechaISO}')" title="Agregar reunión el ${fechaISO}">
+            <div style="font-size:0.625rem;color:var(--text-3);text-align:center;">${d}</div>
             <div style="display:flex;justify-content:center;gap:2px;margin-top:2px;">
-              ${eventosDia.slice(0,3).map(e => `<span onclick="event.stopPropagation(); ${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:inline-block;width:5px;height:5px;border-radius:50%;${CALENDARIO_COLOR_TIPO[e.tipo]||''}" title="${escapeAttr(e.esReunion ? `${e.hora} · ${e.label}` : e.label)}"></span>`).join('')}
+              ${eventosDia.slice(0,3).map(e => `<span role="button" tabindex="0" data-clic onclick="event.stopPropagation(); ${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:inline-block;width:5px;height:5px;border-radius:50%;${CALENDARIO_COLOR_TIPO[e.tipo]||''}" title="${escapeAttr(e.esReunion ? `${e.hora} · ${e.label}` : e.label)}"></span>`).join('')}
             </div>
           </div>
         `;
       }).join('')}
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:7px;font-size:9px;color:var(--text-3);">
+    <div style="display:flex;flex-wrap:wrap;gap:7px;font-size:0.5625rem;color:var(--text-3);">
       ${CALENDARIO_LEYENDA.map(([tipo,label]) => `<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;${CALENDARIO_COLOR_TIPO[tipo]}"></span>${label}</span>`).join('')}
     </div>
   `;
@@ -6505,12 +6673,12 @@ function tareasSemanaLista(){
   return `
     <div style="display:flex;flex-direction:column;gap:2px;">
       ${eventosSemana.length ? eventosSemana.map(e => `
-        <div onclick="${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:12px;border-radius:6px;${(e.esReunion||e.esRequerimiento)?'cursor:pointer;':''}" ${(e.esReunion||e.esRequerimiento)?'onmouseover="this.style.background=\'var(--paper-2)\'" onmouseout="this.style.background=\'transparent\'"':''}>
+        <div role="button" tabindex="0" data-clic onclick="${e.esReunion ? `verReunion('${e.id}')` : e.esRequerimiento ? `setTab('requerimientos')` : ''}" style="display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:0.75rem;border-radius:6px;${(e.esReunion||e.esRequerimiento)?'cursor:pointer;':''}" ${(e.esReunion||e.esRequerimiento)?'onmouseover="this.style.background=\'var(--paper-2)\'" onmouseout="this.style.background=\'transparent\'"':''}>
           <span style="display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0;${CALENDARIO_COLOR_TIPO[e.tipo]||''}"></span>
-          <span class="mono" style="color:var(--text-3);font-size:12px;min-width:36px;">${e.fecha.slice(8,10)}/${e.fecha.slice(5,7)}</span>
+          <span class="mono" style="color:var(--text-3);font-size:0.75rem;min-width:36px;">${e.fecha.slice(8,10)}/${e.fecha.slice(5,7)}</span>
           <span style="color:var(--ink);">${escapeHtml(e.esReunion ? `${e.hora} · ${e.label}` : e.label)}</span>
         </div>
-      `).join('') : `<div style="font-size:12px;color:var(--text-3);">Sin eventos esta semana.</div>`}
+      `).join('') : `<div style="font-size:0.75rem;color:var(--text-3);">Sin eventos esta semana.</div>`}
     </div>
   `;
 }
@@ -6578,13 +6746,13 @@ function renderReunionModal(){
           <p style="margin:0 0 8px;"><b>Participantes:</b> ${nombres.length ? escapeHtml(nombres.join(', ')) : 'Sin participantes'}</p>
           ${r.temas ? `<p style="margin:0 0 8px;"><b>Temas a tratar:</b> ${escapeHtml(r.temas)}</p>` : ''}
           <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
-            <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Minutas</div>
+            <div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px;">Minutas</div>
             ${(r.archivos||[]).map((a,i) => `
-              <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);">
+              <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:0.8125rem;border-bottom:1px solid var(--line);">
                 <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
-                <button onclick="quitarArchivoReunion('${r.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
+                <button aria-label="Quitar" onclick="quitarArchivoReunion('${r.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.9375rem;">×</button>
               </div>
-            `).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin minutas adjuntas.</span>'}
+            `).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin minutas adjuntas.</span>'}
             <div class="form-inline" style="margin-top:8px;">
               <input type="file" id="reunArchivoInput" style="flex:1;">
               <button class="btn secondary small" id="reunArchivoBtn" onclick="subirArchivoReunion('${r.id}')">Adjuntar minuta</button>
@@ -6633,24 +6801,24 @@ function renderReunionModal(){
             <input type="text" id="reunConQuien" placeholder="Ej: Cliente XYZ, SII, banco…">
           </label>
         </div>
-        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
           Temas a tratar
-          <textarea id="reunTemas" rows="2" placeholder="Breve resumen de los temas a tratar" style="font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;"></textarea>
+          <textarea id="reunTemas" rows="2" placeholder="Breve resumen de los temas a tratar" style="font-size:0.875rem;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Sans',sans-serif;resize:vertical;"></textarea>
         </label>
         <div style="margin:14px 0;">
-          <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:8px;">
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:8px;">
             Participantes ${puedeVerTodasLasCarteras(currentUser) ? '(ambas sucursales)' : `(sucursal ${escapeHtml(sucursalesDisponibles[0])})`}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;max-height:180px;overflow-y:auto;">
             ${participantesDisponibles.map(u => `
-              <label style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;font-size:13px;cursor:pointer;">
+              <label style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;font-size:0.8125rem;cursor:pointer;">
                 <input type="checkbox" class="reun-participante" value="${u.id}"> ${escapeHtml(u.name)}
               </label>
-            `).join('') || '<span style="font-size:13px;color:var(--text-3);">No hay usuarios disponibles.</span>'}
+            `).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios disponibles.</span>'}
           </div>
         </div>
         ${(currentUser.id === EDUARDO_ID || currentUser.isAdmin) ? `
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.8125rem;margin-bottom:14px;cursor:pointer;">
             <input type="checkbox" id="reunAgendaEduardo" ${reunionModalAgendaEduardoDefault ? 'checked' : ''}> ¿Es agenda personal de Eduardo?
           </label>
         ` : ''}
@@ -6762,9 +6930,9 @@ function agendaEduardoContent(){
   const pasadas = reunionesEduardo.filter(r => r.fecha < hoy).reverse();
 
   const fila = r => `
-    <div onclick="verReunion('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;">
+    <div role="button" tabindex="0" data-clic onclick="verReunion('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;">
       <div class="chip sm chip-blue">${ICONS_DOC.calendar}</div>
-      <span class="mono" style="min-width:76px;color:var(--text-3);font-size:12px;">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)} · ${escapeHtml(r.hora||'')}</span>
+      <span class="mono" style="min-width:76px;color:var(--text-3);font-size:0.75rem;">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)} · ${escapeHtml(r.hora||'')}</span>
       <span style="flex:1;">
         <b>${escapeHtml(r.lugar||'Sin lugar')}</b>${r.conQuien ? ` — ${escapeHtml(r.conQuien)}` : ''}
       </span>
@@ -7015,7 +7183,7 @@ function trabajosEspecialesContent(linea){
             const vencido = t.fechaLimite && t.fechaLimite < hoy && t.estado !== 'Completado';
             return `
               <tr>
-                <td>${escapeHtml(t.titulo)}${t.descripcion?`<div style="font-size:12px;color:var(--text-3);margin-top:2px;">${escapeHtml(t.descripcion)}</div>`:''}</td>
+                <td>${escapeHtml(t.titulo)}${t.descripcion?`<div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;">${escapeHtml(t.descripcion)}</div>`:''}</td>
                 <td>${cli?escapeHtml(cli.name):'—'}</td>
                 <td>${asignado?escapeHtml(asignado.name):'—'}</td>
                 <td style="${vencido?'color:var(--danger);font-weight:600;':''}">${escapeHtml(t.fechaLimite||'—')}${vencido?' (vencido)':''}</td>
@@ -7035,7 +7203,7 @@ function trabajosEspecialesContent(linea){
         </tbody>
       </table>
       </div>
-      ${lista.length ? `<div style="padding:10px 20px;font-size:13px;color:var(--text-2);text-align:right;border-top:1px solid var(--line);">Total: <span class="mono">${lista.reduce((s,t)=>s+(t.montoUF||0),0).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>` : ''}
+      ${lista.length ? `<div style="padding:10px 20px;font-size:0.8125rem;color:var(--text-2);text-align:right;border-top:1px solid var(--line);">Total: <span class="mono">${lista.reduce((s,t)=>s+(t.montoUF||0),0).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})} UF</span></div>` : ''}
     </div>
   `;
 }
@@ -7240,7 +7408,7 @@ function filasRequerimientosConEncabezado(list, renderFila){
     const cat = categoriaUrgenciaRequerimiento(r);
     if(cat !== catAnterior){
       catAnterior = cat;
-      filas += `<tr><td colspan="7" style="padding:8px 16px;background:var(--paper-2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);border-top:2px solid var(--ink);">${ETIQUETA_URGENCIA_REQUERIMIENTO[cat]}</td></tr>`;
+      filas += `<tr><td colspan="7" style="padding:8px 16px;background:var(--paper-2);font-weight:600;font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);border-top:2px solid var(--ink);">${ETIQUETA_URGENCIA_REQUERIMIENTO[cat]}</td></tr>`;
     }
     filas += renderFila(r);
   });
@@ -7365,12 +7533,12 @@ function requerimientosContent(){
           ${rows.length ? filasRequerimientosConEncabezado(rows, r => `
               <tr>
                 <td>
-                  ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--teal-dark)] text-white font-semibold" style="font-size:10px;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}${escapeHtml(r.tipo)}
-                  ${r.descripcion ? `<div style="font-size:12px;color:var(--text-3);margin-top:3px;max-width:220px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
+                  ${esNoLeidoParaMi(r) ? `<span class="bg-[var(--accent-bg)] text-white font-semibold" style="font-size:0.625rem;letter-spacing:0.5px;text-transform:uppercase;border-radius:9999px;padding:2px 7px;margin-right:6px;">Nuevo</span>` : ''}${escapeHtml(r.tipo)}
+                  ${r.descripcion ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:3px;max-width:220px;white-space:normal;">${escapeHtml(r.descripcion)}</div>` : ''}
                 </td>
                 <td>
                   ${escapeHtml(r.fechaCreacion || '—')}
-                  ${nombreCreador(r) ? `<div style="font-size:12px;color:var(--text-3);margin-top:2px;">por ${escapeHtml(nombreCreador(r))}</div>` : ''}
+                  ${nombreCreador(r) ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;">por ${escapeHtml(nombreCreador(r))}</div>` : ''}
                 </td>
                 <td>${escapeHtml(nombresDirigidoA(r))}</td>
                 <td>${escapeHtml(r.fechaRespuesta || '—')}</td>
@@ -7773,7 +7941,7 @@ function pendTaxFilaHtml(t){
   const estado = pendTaxEstadoDe(t);
   const emp = pendTaxEmpresaDe(t);
   const empresaHtml = emp.nombre
-    ? (emp.cli ? `<span class="client-clickable" onclick="openClientDetail('${pendTaxIdJs(emp.cli.id)}')">${escapeHtml(emp.nombre)}</span>` : escapeHtml(emp.nombre))
+    ? (emp.cli ? `<span class="client-clickable" role="button" tabindex="0" data-clic onclick="openClientDetail('${pendTaxIdJs(emp.cli.id)}')">${escapeHtml(emp.nombre)}</span>` : escapeHtml(emp.nombre))
     : '';
   const oficinaHtml = t.oficina ? escapeHtml('Oficina ' + pendTaxEtiquetaOficina(t.oficina)) : '';
   const lineaEmpresa = [empresaHtml, oficinaHtml].filter(Boolean).join(' – ');
@@ -7788,7 +7956,7 @@ function pendTaxFilaHtml(t){
     <tr>
       <td><span class="estado-pill ${PEND_TAX_PRIORIDAD_CLASE[pendTaxPrioridadDe(t)]}">${pendTaxPrioridadDe(t)}</span></td>
       <td style="max-width:520px;">
-        <div class="client-name client-clickable" onclick="pendTaxAbrir('${id}')">${escapeHtml(t.titulo || '(sin título)')}</div>
+        <div class="client-name client-clickable" role="button" tabindex="0" data-clic onclick="pendTaxAbrir('${id}')">${escapeHtml(t.titulo || '(sin título)')}</div>
         ${lineaEmpresa ? `<div class="pt-sub">${lineaEmpresa}</div>` : ''}
         ${ult ? `<div class="pt-ultima">Última observación (${escapeHtml(ult.autor || '—')}, ${pendTaxFechaCorta(ult.fecha)}): ${escapeHtml(ultTexto.length > 140 ? ultTexto.slice(0, 140) + '…' : ultTexto)}${coms.length > 1 ? ` · ${coms.length} observaciones` : ''}</div>` : ''}
       </td>
@@ -8262,10 +8430,10 @@ function clientesTaxContent(){
   }).join('');
   const fila = c => `
     <tr>
-      <td><div class="client-name client-clickable" onclick="openClientDetail('${pendTaxIdJs(c.id)}')">${escapeHtml(c.name || '(sin nombre)')}</div></td>
-      <td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(c.rut || '—')}</td>
+      <td><div class="client-name client-clickable" role="button" tabindex="0" data-clic onclick="openClientDetail('${pendTaxIdJs(c.id)}')">${escapeHtml(c.name || '(sin nombre)')}</div></td>
+      <td class="mono" style="font-size:0.75rem;white-space:nowrap;">${escapeHtml(c.rut || '—')}</td>
       <td>${c.grupo ? escapeHtml(c.grupo) : '<span class="pt-sub">—</span>'}</td>
-      <td style="font-size:12px;">${escapeHtml(c.regimenTributario || '—')}</td>
+      <td style="font-size:0.75rem;">${escapeHtml(c.regimenTributario || '—')}</td>
       <td>${escapeHtml(pendTaxEtiquetaOficina(c.sucursal) || '—')}</td>
       <td>${c.encargadoId ? escapeHtml(nombreDeUsuario(c.encargadoId) || '—') : '<span class="pt-sin-enc">Sin encargado</span>'}</td>
       <td>${c.carteraTaxNota ? `<span class="estado-pill chip-amber">${escapeHtml(c.carteraTaxNota)}</span>` : ''}</td>
@@ -8453,7 +8621,7 @@ function dashboardFlujoUF(sumaUFMensual){
           <div class="flex items-center gap-3">
             <div class="w-20 text-xs text-gray-500">${f.mes}</div>
             <div class="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-              <div class="${f.esProyectado?'bg-gray-300':'bg-[var(--teal-dark)]'} h-4 rounded-full" style="width:${(f.clp/maxClp)*100}%"></div>
+              <div class="${f.esProyectado?'bg-gray-300':'bg-[var(--accent-bg)]'} h-4 rounded-full" style="width:${(f.clp/maxClp)*100}%"></div>
             </div>
             <div class="w-40 text-xs text-right ${f.esProyectado?'text-gray-400 italic':'text-gray-700'}">$${formatoCLP(f.clp)}${f.esProyectado?' (proy.)':(f.esReal?' (real)':' (estimado)')}</div>
           </div>
@@ -8571,7 +8739,7 @@ function dashboardContent(){
           ${regimenOrdenado.map(([r,n]) => `
             <div class="mb-3">
               <div class="flex justify-between text-xs text-gray-600 mb-1"><span>${escapeHtml(r)}</span><span>${n}</span></div>
-              <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-[var(--teal-dark)] h-2 rounded-full" style="width:${(n/maxRegimen)*100}%"></div></div>
+              <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-[var(--accent-bg)] h-2 rounded-full" style="width:${(n/maxRegimen)*100}%"></div></div>
             </div>
           `).join('')}
         </div>
@@ -9168,8 +9336,8 @@ function mallaListadoHtml(modelo){
     const motivo = info.avisos.map(a => a.texto).join(' · ');
     return `
       <tr>
-        <td class="client-name"><span class="client-clickable" data-clave="${escapeAttr(e.clave)}" onclick="abrirMalla(this.dataset.clave)">${escapeHtml(e.razon || '(sin nombre)')}</span></td>
-        <td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(mallaFmtRut(e.rut) || '—')}</td>
+        <td class="client-name"><span class="client-clickable" data-clave="${escapeAttr(e.clave)}" role="button" tabindex="0" data-clic onclick="abrirMalla(this.dataset.clave)">${escapeHtml(e.razon || '(sin nombre)')}</span></td>
+        <td class="mono" style="font-size:0.75rem;white-space:nowrap;">${escapeHtml(mallaFmtRut(e.rut) || '—')}</td>
         <td>${e.grupo ? escapeHtml(e.grupo) : '<span class="ms-mut">—</span>'}</td>
         <td style="text-align:center;">${info.nSocios || '—'}</td>
         <td style="text-align:center;">${info.nPart || '—'}</td>
@@ -9208,7 +9376,7 @@ function mallaListadoHtml(modelo){
     </table>
     </div>
     ${paginationControls(page, totalPages)}
-    <div style="margin-top:14px;font-size:12px;color:var(--text-3);max-width:860px;">Las mallas se arman con los socios y representantes legales que guarda la ficha de cada cliente (por ejemplo, cargados con «Importar características (Excel)» en Cartera de Clientes). «Sin datos» significa que la ficha todavía no tiene socios ni representantes.</div>
+    <div style="margin-top:14px;font-size:0.75rem;color:var(--text-3);max-width:860px;">Las mallas se arman con los socios y representantes legales que guarda la ficha de cada cliente (por ejemplo, cargados con «Importar características (Excel)» en Cartera de Clientes). «Sin datos» significa que la ficha todavía no tiene socios ni representantes.</div>
   `;
 }
 
@@ -9217,7 +9385,7 @@ function mallaEntidadActual(){
 }
 
 function mallaEnlace(nodo, texto){
-  return nodo.clave ? `<span class="ms-link" data-clave="${escapeAttr(nodo.clave)}" onclick="abrirMalla(this.dataset.clave)">${escapeHtml(texto)}</span>` : escapeHtml(texto);
+  return nodo.clave ? `<span class="ms-link" data-clave="${escapeAttr(nodo.clave)}" role="button" tabindex="0" data-clic onclick="abrirMalla(this.dataset.clave)">${escapeHtml(texto)}</span>` : escapeHtml(texto);
 }
 function mallaEtiqueta(nodo){
   if(!nodo.rut) return '';
@@ -9239,7 +9407,7 @@ function mallaDetalleHtml(modelo, e){
   if(e.regimen === 'Persona Natural' || (!e.regimen && info.esPN)) chips.push('<span class="ms-chip"><b>Persona natural</b></span>');
   else if(e.regimen) chips.push(`<span class="ms-chip"><b>Régimen</b> ${escapeHtml(e.regimen.replace(/^Régimen\s+/, ''))}</span>`);
   chips.push(e.grupo
-    ? `<span class="ms-chip link" title="Ver los clientes de este grupo" data-grupo="${escapeAttr(e.grupo)}" onclick="mallaFiltrarGrupo(this.dataset.grupo)"><b>Grupo</b> ${escapeHtml(e.grupo)}</span>`
+    ? `<span class="ms-chip link" title="Ver los clientes de este grupo" data-grupo="${escapeAttr(e.grupo)}" role="button" tabindex="0" data-clic onclick="mallaFiltrarGrupo(this.dataset.grupo)"><b>Grupo</b> ${escapeHtml(e.grupo)}</span>`
     : '<span class="ms-chip"><b>Grupo</b> <span class="ms-mut">sin grupo</span></span>');
   if(enc) chips.push(`<span class="ms-chip"><b>Encargado</b> ${escapeHtml(enc.name)}</span>`);
   if(e.direccion) chips.push(`<span class="ms-chip"><b>Dirección</b> ${escapeHtml(mallaRecortar(e.direccion, 70))}</span>`);
@@ -9256,7 +9424,7 @@ function mallaDetalleHtml(modelo, e){
     const filas = duenos.map((d, i) => {
       const otras = d.rut ? modelo.participacionesDe(d.rut, e.clave).length : 0;
       return `<tr><td style="text-align:right;width:28px;">${i + 1}</td><td>${mallaEnlace(d, d.nombre)} ${mallaEtiqueta(d)}</td>` +
-        `<td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(mallaFmtRut(d.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(d.pct)}</td>` +
+        `<td class="mono" style="font-size:0.75rem;white-space:nowrap;">${escapeHtml(mallaFmtRut(d.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(d.pct)}</td>` +
         `<td style="text-align:right;">${otras || '—'}</td></tr>`;
     });
     const con = duenos.map(d => d.pct).filter(p => p != null);
@@ -9265,7 +9433,7 @@ function mallaDetalleHtml(modelo, e){
   }
 
   const repsHtml = e.reps.length
-    ? `<h4>Representantes legales</h4><div style="font-size:13px;">${e.reps.map(r => `${escapeHtml(r.nombre || '—')} <span class="ms-mut">(${escapeHtml(mallaFmtRut(r.rut) || 'sin RUT')})</span>`).join(' &nbsp;·&nbsp; ')}</div>`
+    ? `<h4>Representantes legales</h4><div style="font-size:0.8125rem;">${e.reps.map(r => `${escapeHtml(r.nombre || '—')} <span class="ms-mut">(${escapeHtml(mallaFmtRut(r.rut) || 'sin RUT')})</span>`).join(' &nbsp;·&nbsp; ')}</div>`
     : '';
 
   const filasOtras = [];
@@ -9273,7 +9441,7 @@ function mallaDetalleHtml(modelo, e){
     if(!d.rut) return;
     modelo.participacionesDe(d.rut, e.clave).forEach(o => {
       filasOtras.push(`<tr><td>${escapeHtml(mallaRecortar(d.nombre, 38))}</td><td>${mallaEnlace(o, o.nombre)}</td>` +
-        `<td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(mallaFmtRut(o.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(o.pct)}</td>` +
+        `<td class="mono" style="font-size:0.75rem;white-space:nowrap;">${escapeHtml(mallaFmtRut(o.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(o.pct)}</td>` +
         `<td>${mallaDemasSocios(modelo, o.clave, d.rut, 6)}</td></tr>`);
     });
   });
@@ -9284,7 +9452,7 @@ function mallaDetalleHtml(modelo, e){
   const part = modelo.participacionesDe(e.rut);
   const participa = part.length
     ? `<h4>Sociedades en las que participa esta entidad</h4><div style="overflow-x:auto;"><table><thead><tr><th>Sociedad</th><th>RUT</th><th style="text-align:right;">% de esta entidad</th><th>Demás socios (% de participación)</th></tr></thead><tbody>${
-        part.map(o => `<tr><td>${mallaEnlace(o, o.nombre)}</td><td class="mono" style="font-size:12px;white-space:nowrap;">${escapeHtml(mallaFmtRut(o.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(o.pct)}</td><td>${mallaDemasSocios(modelo, o.clave, e.rut, 6)}</td></tr>`).join('')
+        part.map(o => `<tr><td>${mallaEnlace(o, o.nombre)}</td><td class="mono" style="font-size:0.75rem;white-space:nowrap;">${escapeHtml(mallaFmtRut(o.rut))}</td><td style="text-align:right;white-space:nowrap;">${mallaFmtPct(o.pct)}</td><td>${mallaDemasSocios(modelo, o.clave, e.rut, 6)}</td></tr>`).join('')
       }</tbody></table></div>`
     : '';
 
@@ -9294,8 +9462,8 @@ function mallaDetalleHtml(modelo, e){
     const hermanas = modelo.orden.filter(x => x.grupo === e.grupo && x.clave !== e.clave);
     if(hermanas.length){
       const tope = 40;
-      grupoHtml = `<h4>Otras sociedades del grupo «${escapeHtml(e.grupo)}» <span class="ms-mut" style="font-weight:400;">(${hermanas.length})</span></h4><div class="ms-hermanas" style="font-size:13px;line-height:1.9;">${
-        hermanas.slice(0, tope).map(x => `<span class="ms-link" data-clave="${escapeAttr(x.clave)}" onclick="abrirMalla(this.dataset.clave)">${escapeHtml(mallaRecortar(x.razon || '(sin nombre)', 46))}</span>`).join(' &nbsp;·&nbsp; ')
+      grupoHtml = `<h4>Otras sociedades del grupo «${escapeHtml(e.grupo)}» <span class="ms-mut" style="font-weight:400;">(${hermanas.length})</span></h4><div class="ms-hermanas" style="font-size:0.8125rem;line-height:1.9;">${
+        hermanas.slice(0, tope).map(x => `<span class="ms-link" data-clave="${escapeAttr(x.clave)}" role="button" tabindex="0" data-clic onclick="abrirMalla(this.dataset.clave)">${escapeHtml(mallaRecortar(x.razon || '(sin nombre)', 46))}</span>`).join(' &nbsp;·&nbsp; ')
       }${hermanas.length > tope ? ` &nbsp;·&nbsp; <span class="ms-mut">+${hermanas.length - tope} más (ver el grupo en el listado)</span>` : ''}</div>`;
     }
   }
@@ -9377,7 +9545,9 @@ function descargarMallaPdf(){
   const boton = document.getElementById('mallaBotonPdf');
   const textoOriginal = boton ? boton.textContent : '';
   if(boton){ boton.textContent = 'Preparando PDF…'; boton.disabled = true; }
+  const volverTema = temaClaroTemporal_();
   const restaurar = () => {
+    volverTema();
     el.classList.remove('ms-exportando');
     if(boton){ boton.textContent = textoOriginal; boton.disabled = false; }
   };
@@ -9476,7 +9646,7 @@ function carteraRemuneracionesContent(){
     </div>
     ${verTodo ? `
     <div class="panel">
-      <h4 style="margin:0 0 10px;font-size:14px;">Incorporar cliente de Remuneraciones</h4>
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Incorporar cliente de Remuneraciones</h4>
       <div class="onboard-grid">
         <label>Razón social
           <input type="text" id="cr_name" placeholder="Nombre o razón social">
@@ -9568,7 +9738,7 @@ function rrhhContent(){
       </div>
     </div>
     <div class="panel">
-      <h4 style="margin:0 0 10px;font-size:14px;">Nuevo integrante</h4>
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Nuevo integrante</h4>
       <div class="onboard-grid">
         <label>Nombre completo
           <input type="text" id="rh_nombre" placeholder="Nombre y apellido">
@@ -9603,7 +9773,7 @@ function rrhhContent(){
       <tbody>
         ${lista.length ? lista.map(f => `
           <tr>
-            <td class="client-name client-clickable" onclick="abrirFichaRRHH('${f.id}')">${escapeHtml(f.nombre)}</td>
+            <td class="client-name client-clickable" tabindex="0" data-clic onclick="abrirFichaRRHH('${f.id}')">${escapeHtml(f.nombre)}</td>
             <td>${escapeHtml(f.cargo||'—')}</td>
             <td>${escapeHtml(nombreUsuarioPorId(f.jefaturaId))}</td>
             <td>${escapeHtml(f.fechaIngreso||'—')}</td>
@@ -9713,28 +9883,28 @@ function renderFichaRRHHModal(){
         <button class="btn secondary small" onclick="guardarFichaRRHH('${f.id}')">Guardar ficha</button>
 
         <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
-          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Contratos y documentos</div>
+          <div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px;">Contratos y documentos</div>
           <div class="filter-bar" style="margin-bottom:10px;flex-wrap:wrap;">
             ${CATEGORIAS_RRHH_ARCHIVO.map(cat => `<button type="button" class="filter-chip ${fichaRRHHCategoria===cat?'active':''}" onclick="setFichaRRHHCategoria('${escapeAttr(cat)}')">${escapeHtml(cat)}</button>`).join('')}
           </div>
           <div style="margin-bottom:10px;">
             ${archivosCategoria.length ? archivosCategoria.map(({a,i}) => `
-              <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);">
+              <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:0.8125rem;border-bottom:1px solid var(--line);">
                 <a href="${escapeAttr(a.url)}" target="_blank" rel="noopener" style="color:var(--teal-dark);text-decoration:underline;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.nombre)}</a>
-                <span style="color:var(--text-3);font-size:12px;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
-                <button onclick="quitarArchivoRRHH('${f.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;">×</button>
+                <span style="color:var(--text-3);font-size:0.75rem;white-space:nowrap;">${escapeHtml(a.fecha||'')}${a.subidoPor?` · ${escapeHtml(a.subidoPor)}`:''}</span>
+                <button aria-label="Quitar" onclick="quitarArchivoRRHH('${f.id}', ${i})" title="Quitar" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.9375rem;">×</button>
               </div>
-            `).join('') : `<span style="font-size:13px;color:var(--text-3);">Sin documentos en "${escapeHtml(fichaRRHHCategoria)}".</span>`}
+            `).join('') : `<span style="font-size:0.8125rem;color:var(--text-3);">Sin documentos en "${escapeHtml(fichaRRHHCategoria)}".</span>`}
           </div>
           <div class="form-inline">
             <input type="file" id="rh_archivo_input" style="flex:1;">
             <button class="btn secondary small" id="rh_archivo_btn" onclick="subirArchivoRRHH('${f.id}')">Subir a "${escapeHtml(fichaRRHHCategoria)}"</button>
           </div>
-          <div style="font-size:12px;color:var(--text-3);margin-top:-8px;margin-bottom:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive.</div>
+          <div style="font-size:0.75rem;color:var(--text-3);margin-top:-8px;margin-bottom:6px;">Máximo 5 MB por archivo. Se guarda en Google Drive.</div>
         </div>
 
         <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
-          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Vacaciones y licencias</div>
+          <div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px;">Vacaciones y licencias</div>
           <div class="form-inline">
             <label style="flex:1;min-width:200px;">Días de vacaciones disponibles
               <input type="number" id="rh_dt_dias_disponibles" min="0" value="${f.diasVacacionesDisponibles!=null?f.diasVacacionesDisponibles:0}">
@@ -9743,11 +9913,11 @@ function renderFichaRRHHModal(){
           </div>
           <div style="max-height:160px;overflow-y:auto;margin-bottom:10px;">
             ${historial.length ? historial.map(h => `
-              <div style="padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);">
+              <div style="padding:6px 0;font-size:0.8125rem;border-bottom:1px solid var(--line);">
                 <b>${escapeHtml(h.tipo)}</b> · ${escapeHtml(h.fechaInicio||'')} a ${escapeHtml(h.fechaFin||'')} · ${h.dias!=null?h.dias:'—'} día${h.dias===1?'':'s'}
                 ${h.nota ? `<div style="color:var(--text-2);">${escapeHtml(h.nota)}</div>` : ''}
               </div>
-            `).join('') : '<div style="font-size:13px;color:var(--text-3);">Sin registros de vacaciones o licencias.</div>'}
+            `).join('') : '<div style="font-size:0.8125rem;color:var(--text-3);">Sin registros de vacaciones o licencias.</div>'}
           </div>
           <div class="onboard-grid">
             <label>Tipo
@@ -9766,9 +9936,9 @@ function renderFichaRRHHModal(){
               <input type="number" id="rh_vac_dias" min="0">
             </label>
           </div>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-2);font-weight:500;margin-bottom:14px;">
             Nota
-            <input type="text" id="rh_vac_nota" style="font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;">
+            <input type="text" id="rh_vac_nota" style="font-size:0.875rem;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:4px;">
           </label>
           <button class="btn secondary small" onclick="agregarVacacionRRHH('${f.id}')">Agregar registro</button>
         </div>
@@ -10748,8 +10918,8 @@ function documentosTrabajoContent(){
       ${stats.map(([v,l,icon,color])=>`<div class="stat"><div class="chip chip-${color}">${ICONS_DOC[icon]}</div><div><div class="v">${escapeHtml(String(v))}</div><div class="l">${escapeHtml(l)}</div></div></div>`).join('')}
     </div>
 
-    <div style="background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;font-size:14px;">Nuevo documento</h4>
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Nuevo documento</h4>
       <div class="onboard-grid" style="margin-bottom:8px;">
         <label>Cliente (opcional — completa destinatario, saludo y sociedades)
           <select id="docNuevoCliente">
@@ -10776,8 +10946,8 @@ function documentosTrabajoContent(){
       ` : ''}
     </div>
 
-    <div style="background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 18px;">
-      <h4 style="margin:0 0 10px;font-size:14px;">Registro de documentos</h4>
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;">
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Registro de documentos</h4>
       <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
         <input type="search" value="${escapeAttr(docsFiltroTexto)}" oninput="docsFiltroTexto=this.value;renderApp();" placeholder="Buscar por N°, destinatario o referencia…" style="min-width:240px;flex:1;">
         <select onchange="docsFiltroTipo=this.value;docsFiltroEstado='';renderApp();">
@@ -11038,8 +11208,8 @@ function documentosTrabajoEditorContent(){
       <div class="modal-doc">
         <h3 class="display">Guardar como plantilla</h3>
         <p class="hint" style="margin-top:0;">Se guarda el contenido actual (sin número ni fecha) para reutilizarlo en nuevos documentos.</p>
-        <div class="field" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:var(--text-2);">Nombre de la plantilla</label><input type="text" id="plNombreDoc"></div>
-        <div class="field" style="margin-bottom:14px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:12px;color:var(--text-2);">Descripción</label><input type="text" id="plDescDoc"></div>
+        <div class="field" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:0.75rem;color:var(--text-2);">Nombre de la plantilla</label><input type="text" id="plNombreDoc"></div>
+        <div class="field" style="margin-bottom:14px;display:flex;flex-direction:column;gap:4px;"><label style="font-size:0.75rem;color:var(--text-2);">Descripción</label><input type="text" id="plDescDoc"></div>
         <div class="row">
           <button class="btn" onclick="guardarPlantillaUsuario()">Guardar</button>
           <button class="btn secondary" onclick="cerrarModalGuardarPlantilla()">Cancelar</button>
@@ -11089,12 +11259,12 @@ function bloqueEditorHtml(b, i){
           <div style="display:flex;gap:6px;">
             <input type="text" value="${escapeAttr(g.actividad)}" placeholder="Actividad" style="flex:1;" onchange="honActualizarCampo(${i}, ${gi}, 'actividad', this.value)">
             <select onchange="honActualizarCampo(${i}, ${gi}, 'periodicidad', this.value)">${PERIODICIDADES_DOC.map(p=>opt(p,p,g.periodicidad)).join('')}</select>
-            <button class="btn small danger" type="button" onclick="honEliminarGrupo(${i}, ${gi})" title="Eliminar grupo">✕</button>
+            <button aria-label="Eliminar grupo" class="btn small danger" type="button" onclick="honEliminarGrupo(${i}, ${gi})" title="Eliminar grupo">✕</button>
           </div>
           <table>${g.items.map((it,ii)=>`
             <tr><td><input type="text" value="${escapeAttr(it.detalle)}" onchange="honActualizarItem(${i}, ${gi}, ${ii}, 'detalle', this.value)"></td>
             <td class="uf" style="width:80px;"><input type="text" inputmode="decimal" value="${escapeAttr(String(it.uf).replace('.',','))}" onchange="honActualizarItem(${i}, ${gi}, ${ii}, 'uf', this.value)"></td>
-            <td style="width:28px;"><button class="btn ghost small" type="button" onclick="honEliminarItem(${i}, ${gi}, ${ii})" title="Quitar">✕</button></td></tr>`).join('')}
+            <td style="width:28px;"><button aria-label="Quitar" class="btn ghost small" type="button" onclick="honEliminarItem(${i}, ${gi}, ${ii})" title="Quitar">✕</button></td></tr>`).join('')}
           </table>
           <div class="inl" style="justify-content:space-between;">
             <span><button class="btn ghost small" type="button" onclick="honAgregarItem(${i}, ${gi})">+ Ítem</button>
@@ -11120,7 +11290,7 @@ function bloqueEditorHtml(b, i){
   if(b.t === 'h' && b.nivel === 2) tipo = 'Subtítulo';
   return `<div class="block ${i===bloqueEnfocadoDoc?'focus':''}" onfocusin="bloqueEnfocadoDoc=${i};" onclick="bloqueEnfocadoDoc=${i};">
     <div class="block-head"><span class="tipo">${tipo}</span>
-      <span class="ctl"><button onclick="moverBloqueDoc(${i},-1)" title="Subir" type="button">↑</button><button onclick="moverBloqueDoc(${i},1)" title="Bajar" type="button">↓</button><button onclick="duplicarBloqueDoc(${i})" title="Duplicar" type="button">⧉</button><button onclick="eliminarBloqueDoc(${i})" class="del" title="Eliminar" type="button">✕</button></span>
+      <span class="ctl"><button aria-label="Subir" onclick="moverBloqueDoc(${i},-1)" title="Subir" type="button">↑</button><button aria-label="Bajar" onclick="moverBloqueDoc(${i},1)" title="Bajar" type="button">↓</button><button aria-label="Duplicar" onclick="duplicarBloqueDoc(${i})" title="Duplicar" type="button">⧉</button><button aria-label="Eliminar" onclick="eliminarBloqueDoc(${i})" class="del" title="Eliminar" type="button">✕</button></span>
     </div>${body}</div>`;
 }
 
@@ -11376,7 +11546,7 @@ function documentosTrabajoClientesContent(){
       <tbody>
         ${pageItems.length ? pageItems.map(c => `
           <tr>
-            <td class="client-name">${escapeHtml(c.name)}${c.correoContacto?`<div style="font-size:12px;color:var(--text-3);">${escapeHtml(c.correoContacto)}</div>`:''}</td>
+            <td class="client-name">${escapeHtml(c.name)}${c.correoContacto?`<div style="font-size:0.75rem;color:var(--text-3);">${escapeHtml(c.correoContacto)}</div>`:''}</td>
             <td>${escapeHtml(c.grupo||'—')}</td>
             <td>${(c.sociedades||[]).length}</td>
             <td>${(c.socios||[]).length}</td>
@@ -11397,8 +11567,8 @@ function documentosTrabajoConfigContent(){
   return `
     <div class="main-head"><div><h2 class="display">Configuración — Memos y Propuestas</h2><div class="meta">Identidad de la firma, oficinas y firmantes usados al generar documentos.</div></div></div>
 
-    <div style="background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;font-size:14px;">Identidad</h4>
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Identidad</h4>
       <div class="onboard-grid">
         <label>Razón social (firma y carta de aceptación)<input type="text" value="${escapeAttr(c.firmaLegal)}" onchange="guardarCampoConfigDoc('firmaLegal', this.value)"></label>
         <label>Nombre corto (campo "De")<input type="text" value="${escapeAttr(c.firmaCorta)}" onchange="guardarCampoConfigDoc('firmaCorta', this.value)"></label>
@@ -11421,15 +11591,15 @@ function documentosTrabajoConfigContent(){
       </div>
     </div>
 
-    <div style="background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;font-size:14px;">Contacto y pie de página</h4>
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Contacto y pie de página</h4>
       <div id="oficinasBoxDoc">
         ${(c.oficinas||[]).map((o,i)=>`
           <div class="row">
             <div class="field" style="max-width:140px;">Ciudad<input type="text" value="${escapeAttr(o.ciudad)}" onchange="guardarOficinaDoc(${i}, 'ciudad', this.value)"></div>
             <div class="field grow">Dirección<input type="text" value="${escapeAttr(o.direccion)}" onchange="guardarOficinaDoc(${i}, 'direccion', this.value)"></div>
             <div class="field" style="max-width:150px;">Teléfono<input type="text" value="${escapeAttr(o.telefono)}" onchange="guardarOficinaDoc(${i}, 'telefono', this.value)"></div>
-            <button class="btn danger small" onclick="quitarOficinaDoc(${i})" title="Eliminar oficina">✕</button>
+            <button aria-label="Eliminar oficina" class="btn danger small" onclick="quitarOficinaDoc(${i})" title="Eliminar oficina">✕</button>
           </div>`).join('')}
       </div>
       <button class="btn ghost small" onclick="agregarOficinaDoc()">+ Agregar oficina</button>
@@ -11441,8 +11611,8 @@ function documentosTrabajoConfigContent(){
       </div>
     </div>
 
-    <div style="background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;font-size:14px;">Firmantes</h4>
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;">
+      <h4 style="margin:0 0 10px;font-size:0.875rem;">Firmantes</h4>
       <table>
         <thead><tr><th>Nombre / Área</th><th>Cargo</th><th>Correo</th><th>Iniciales</th><th></th></tr></thead>
         <tbody>
@@ -11452,14 +11622,14 @@ function documentosTrabajoConfigContent(){
               <td><input type="text" value="${escapeAttr(f.cargo)}" onchange="guardarFirmanteDoc(${i}, 'cargo', this.value)" style="width:100%;"></td>
               <td><input type="text" value="${escapeAttr(f.email)}" onchange="guardarFirmanteDoc(${i}, 'email', this.value)" style="width:100%;"></td>
               <td><input type="text" value="${escapeAttr(f.iniciales)}" onchange="guardarFirmanteDoc(${i}, 'iniciales', this.value)" style="width:80px;"></td>
-              <td><button class="btn danger small" onclick="quitarFirmanteDoc('${f.id}')">✕</button></td>
+              <td><button aria-label="Eliminar firmante" class="btn danger small" onclick="quitarFirmanteDoc('${f.id}')">✕</button></td>
             </tr>`).join('')}
         </tbody>
       </table>
       <button class="btn ghost small" onclick="agregarFirmanteDoc()">+ Agregar firmante</button>
     </div>
 
-    <div class="hint" style="font-size:12px;color:var(--text-3);">Los N° de Memo y N° de Propuesta se asignan automáticamente y de forma segura al crear cada documento (bajo el mismo mecanismo que evita choques cuando dos personas guardan al mismo tiempo) — no se editan manualmente acá.</div>
+    <div class="hint" style="font-size:0.75rem;color:var(--text-3);">Los N° de Memo y N° de Propuesta se asignan automáticamente y de forma segura al crear cada documento (bajo el mismo mecanismo que evita choques cuando dos personas guardan al mismo tiempo) — no se editan manualmente acá.</div>
   `;
 }
 
@@ -11658,7 +11828,7 @@ function facturacionContent(){
 
 function facturaBulkBar(mes){
   return `
-    <div id="facBulkBar" style="display:${facturaSelected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;color:#4a4a44;">
+    <div id="facBulkBar" style="display:${facturaSelected.size?'flex':'none'};align-items:center;gap:10px;background:var(--paper-2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:0.8125rem;color:var(--text-2);">
       <span><span id="facSelCount">${facturaSelected.size}</span> seleccionado${facturaSelected.size===1?'':'s'}</span>
       <select id="facBulkEstado">
         ${FACTURA_ESTADOS.map(e=>`<option value="${e}">${e}</option>`).join('')}
@@ -12203,27 +12373,27 @@ function resumenEjecutivoF29Html(cliente, periodo, calc, est){
   const hayRemanente = calc.ivaDeterminado < 0;
 
   return `
-    <div id="f29ResumenCardInner" style="background:var(--white);border:1px solid var(--line);border-radius:10px;padding:32px 36px;max-width:720px;margin:0 auto;">
+    <div id="f29ResumenCardInner" style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:32px 36px;max-width:720px;margin:0 auto;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:20px;">
         <div>
-          <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--ink);">Resumen Ejecutivo F-29</div>
-          <div style="font-size:12px;color:var(--text-2);margin-top:2px;">Estimación de impuestos mensuales</div>
+          <div style="font-family:'Fraunces',serif;font-size:1.25rem;font-weight:600;color:var(--ink);">Resumen Ejecutivo F-29</div>
+          <div style="font-size:0.75rem;color:var(--text-2);margin-top:2px;">Estimación de impuestos mensuales</div>
         </div>
-        <div style="text-align:right;font-size:12px;color:var(--text-2);">
+        <div style="text-align:right;font-size:0.75rem;color:var(--text-2);">
           <div>Emitido: ${todayISO()}</div>
           <div>Preparado por: ${escapeHtml(currentUser.name)}</div>
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px;margin-bottom:24px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:0.8125rem;margin-bottom:24px;">
         <div><span style="color:var(--text-2);">Cliente:</span> <b>${escapeHtml(cliente.name)}</b></div>
         <div><span style="color:var(--text-2);">RUT:</span> <b>${escapeHtml(cliente.rut||'—')}</b></div>
         <div><span style="color:var(--text-2);">Período tributario:</span> <b>${periodoLabel(periodo)}</b></div>
         <div><span style="color:var(--text-2);">Fecha límite de pago:</span> <b>${escapeHtml(est.fechaLimitePago||'—')}</b></div>
       </div>
 
-      <div style="font-size:13px;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:10px;">Conceptos por los que pagará</div>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px;">
+      <div style="font-size:0.8125rem;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:10px;">Conceptos por los que pagará</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.875rem;margin-bottom:8px;">
         ${conceptos.length ? conceptos.map(c => `
           <tr style="border-bottom:1px solid var(--line);">
             <td style="padding:9px 0;color:var(--ink);">${escapeHtml(c.label)}</td>
@@ -12232,16 +12402,16 @@ function resumenEjecutivoF29Html(cliente, periodo, calc, est){
         `).join('') : `<tr><td style="padding:9px 0;color:var(--text-2);" colspan="2">Sin conceptos con monto a pagar en este período.</td></tr>`}
       </table>
 
-      ${hayRemanente ? `<div style="font-size:12px;color:var(--teal-dark);background:#E7ECFA;border-radius:6px;padding:8px 12px;margin-bottom:12px;">Remanente de crédito fiscal para el período siguiente: $${formatoCLP(calc.remanenteCreditoFiscalSiguiente)}</div>` : ''}
+      ${hayRemanente ? `<div style="font-size:0.75rem;color:var(--teal-dark);background:#E7ECFA;border-radius:6px;padding:8px 12px;margin-bottom:12px;">Remanente de crédito fiscal para el período siguiente: $${formatoCLP(calc.remanenteCreditoFiscalSiguiente)}</div>` : ''}
 
       <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);padding-top:14px;margin-top:12px;">
-        <div style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;">TOTAL A PAGAR</div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--teal-dark);">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
+        <div style="font-family:'Fraunces',serif;font-size:1rem;font-weight:600;">TOTAL A PAGAR</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:1.375rem;font-weight:700;color:var(--teal-dark);">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
       </div>
 
-      ${est.notas ? `<div style="margin-top:16px;font-size:12px;color:var(--text-2);"><b>Notas:</b> ${escapeHtml(est.notas)}</div>` : ''}
+      ${est.notas ? `<div style="margin-top:16px;font-size:0.75rem;color:var(--text-2);"><b>Notas:</b> ${escapeHtml(est.notas)}</div>` : ''}
 
-      <div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3);">
+      <div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:0.75rem;color:var(--text-3);">
         Este documento es una estimación preparada internamente y puede variar respecto del Formulario 29 finalmente presentado ante el Servicio de Impuestos Internos (SII).
       </div>
     </div>
@@ -12289,6 +12459,7 @@ function descargarResumenF29Pdf(){
     const nombreArchivo = `F29_${slug(cliente && cliente.name)}_${estimacionF29Periodo||''}.pdf`;
 
     if(boton) boton.textContent = 'Generando PDF…';
+    const volverTema = temaClaroTemporal_();
     html2pdf().set({
       margin: 10,
       filename: nombreArchivo,
@@ -12298,6 +12469,7 @@ function descargarResumenF29Pdf(){
     }).from(el).save().catch(() => {
       showToast('No se pudo generar el PDF. Intenta de nuevo.');
     }).finally(() => {
+      volverTema();
       if(boton){ boton.textContent = textoOriginal; boton.disabled = false; }
     });
   }).catch(() => {
@@ -12368,23 +12540,23 @@ function estimacionF29Content(verTodo){
         ` : ''}
       </div>
 
-      <div class="no-print" style="background:var(--ink);color:var(--white);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
-        <div style="grid-column:span 2;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;">Estado del cálculo — se actualiza al instante mientras escribes</div>
+      <div class="no-print" style="background:var(--inverse-bg);color:var(--on-accent);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
+        <div style="grid-column:span 2;font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;">Estado del cálculo — se actualiza al instante mientras escribes</div>
         <div>
-          <div style="font-size:12px;opacity:0.6;">Débito Fiscal (IVA ventas)</div>
-          <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarDebito">$${formatoCLP(calc.totalDebitos)}</div>
+          <div style="font-size:0.75rem;opacity:0.6;">Débito Fiscal (IVA ventas)</div>
+          <div class="mono" style="font-size:1.125rem;font-weight:600;" id="f29BarDebito">$${formatoCLP(calc.totalDebitos)}</div>
         </div>
         <div>
-          <div style="font-size:12px;opacity:0.6;">Crédito Fiscal (+ remanente)</div>
-          <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarCredito">$${formatoCLP(calc.totalCreditosConRemanente)}</div>
+          <div style="font-size:0.75rem;opacity:0.6;">Crédito Fiscal (+ remanente)</div>
+          <div class="mono" style="font-size:1.125rem;font-weight:600;" id="f29BarCredito">$${formatoCLP(calc.totalCreditosConRemanente)}</div>
         </div>
         <div>
-          <div style="font-size:12px;opacity:0.6;">IVA Determinado</div>
-          <div class="mono" style="font-size:18px;font-weight:600;" id="f29BarIva">${calc.ivaDeterminado<0?'−':''}$${formatoCLP(Math.abs(calc.ivaDeterminado))}</div>
+          <div style="font-size:0.75rem;opacity:0.6;">IVA Determinado</div>
+          <div class="mono" style="font-size:1.125rem;font-weight:600;" id="f29BarIva">${calc.ivaDeterminado<0?'−':''}$${formatoCLP(Math.abs(calc.ivaDeterminado))}</div>
         </div>
         <div>
-          <div style="font-size:12px;opacity:0.6;">Total estimado a pagar</div>
-          <div class="mono" style="font-size:20px;font-weight:700;color:var(--gold);" id="f29BarTotal">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
+          <div style="font-size:0.75rem;opacity:0.6;">Total estimado a pagar</div>
+          <div class="mono" style="font-size:1.25rem;font-weight:700;color:var(--gold);" id="f29BarTotal">$${formatoCLP(Math.max(calc.totalAPagar,0))}</div>
         </div>
       </div>
 
@@ -12440,7 +12612,7 @@ function obligacionesSubTabBar(){
   ];
   return `
     <div class="tabbar" style="margin-top:16px;">
-      ${tabs.map(([key,label]) => `<div class="tab-item ${obligacionesSubTab===key?'active':''}" onclick="setObligacionesSubTab('${key}')">${label}</div>`).join('')}
+      ${tabs.map(([key,label]) => `<div class="tab-item ${obligacionesSubTab===key?'active':''}" role="button" tabindex="0" data-clic onclick="setObligacionesSubTab('${key}')">${label}</div>`).join('')}
     </div>
   `;
 }
@@ -12494,7 +12666,7 @@ function declaracionesJuradasContent(verTodo){
     <div class="panel">
       <h3 class="text-sm font-bold text-gray-700 mb-3">Declaraciones juradas a seguir (aplica a todas las empresas de esta lista)</h3>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        ${plantilla.map((t,i) => `<span class="pill" style="background:var(--paper-2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 10px;">${escapeHtml(t)} <button onclick="quitarDeclaracionJuradaPlantilla(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;padding:0;">×</button></span>`).join('')}
+        ${plantilla.map((t,i) => `<span class="pill" style="background:var(--paper-2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 10px;">${escapeHtml(t)} <button aria-label="Quitar declaración jurada" onclick="quitarDeclaracionJuradaPlantilla(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;padding:0;">×</button></span>`).join('')}
       </div>
       <div style="display:flex;gap:8px;">
         <input type="text" id="nuevaDJInput" placeholder="Ej: DJ 1835 – Arriendo de bienes raíces" style="flex:1;">
@@ -12512,7 +12684,7 @@ function declaracionesJuradasContent(verTodo){
         <tr>
           <th>Cliente</th>
           <th>Régimen</th>
-          ${plantilla.map(t=>`<th style="text-align:center;max-width:110px;font-size:11px;line-height:1.3;overflow-wrap:break-word;text-transform:none;" title="${escapeAttr(t)}">${escapeHtml(t)}</th>`).join('')}
+          ${plantilla.map(t=>`<th style="text-align:center;max-width:110px;font-size:0.6875rem;line-height:1.3;overflow-wrap:break-word;text-transform:none;" title="${escapeAttr(t)}">${escapeHtml(t)}</th>`).join('')}
           <th style="text-align:center;">%</th>
         </tr>
       </thead>
@@ -12524,7 +12696,7 @@ function declaracionesJuradasContent(verTodo){
           return `
             <tr>
               <td style="white-space:nowrap;">${escapeHtml(c.name)}</td>
-              <td style="font-size:12px;color:var(--text-2);">${escapeHtml(c.regimenTributario)}</td>
+              <td style="font-size:0.75rem;color:var(--text-2);">${escapeHtml(c.regimenTributario)}</td>
               ${plantilla.map((t, idx) => `
                 <td style="text-align:center;max-width:110px;">
                   <input type="checkbox" ${registro[t]?'checked':''} onchange="toggleDeclaracionJurada('${c.id}','${anio}', ${idx}, this.checked)">
@@ -12713,7 +12885,7 @@ function tareasContent(verTodo, puedeEditarPlantilla){
       <div class="panel">
         <h3 class="text-sm font-bold text-gray-700 mb-3">Plantilla de tareas (aplica a todos los clientes)</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          ${plantilla.map((t,i) => `<span class="pill" style="background:var(--paper-2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 10px;">${escapeHtml(t)} <button onclick="quitarTareaPlantilla(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;padding:0;">×</button></span>`).join('')}
+          ${plantilla.map((t,i) => `<span class="pill" style="background:var(--paper-2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 10px;">${escapeHtml(t)} <button aria-label="Quitar tarea" onclick="quitarTareaPlantilla(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;padding:0;">×</button></span>`).join('')}
         </div>
         <div style="display:flex;gap:8px;">
           <input type="text" id="nuevaTareaInput" placeholder="Nueva tarea recurrente" style="flex:1;">
@@ -12728,13 +12900,13 @@ function tareasContent(verTodo, puedeEditarPlantilla){
 
       ${plantilla.map((tarea, tareaIdx) => `
         <div class="panel" style="padding:0;overflow:hidden;">
-          <div style="padding:12px 18px;border-bottom:1px solid var(--line);font-weight:600;color:#3a3a35;font-size:13px;">${escapeHtml(tarea)}</div>
+          <div style="padding:12px 18px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink);font-size:0.8125rem;">${escapeHtml(tarea)}</div>
           <div style="overflow-x:auto;padding:0 18px 18px;">
           <table>
             <thead>
               <tr>
                 <th>Cliente</th>
-                ${MESES_NOMBRE.map(m=>`<th style="text-align:center;font-size:11px;">${m.slice(0,3)}</th>`).join('')}
+                ${MESES_NOMBRE.map(m=>`<th style="text-align:center;font-size:0.6875rem;">${m.slice(0,3)}</th>`).join('')}
                 <th style="text-align:center;">%</th>
               </tr>
             </thead>
@@ -12847,7 +13019,7 @@ function derivarCarteraForm(){
   return `
     <div class="manage-section">
       <h3 class="display">Derivar cartera completa</h3>
-      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Traspasa de una sola vez todos los clientes de un encargado a otra persona. Si el destino es un Asistente, se le da acceso de visualización a esa cartera (el encargado original la conserva); si es cualquier otro rol, los clientes cambian de encargado.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin-bottom:14px;">Traspasa de una sola vez todos los clientes de un encargado a otra persona. Si el destino es un Asistente, se le da acceso de visualización a esa cartera (el encargado original la conserva); si es cualquier otro rol, los clientes cambian de encargado.</p>
       <div class="form-inline">
         <select id="derivarCarteraOrigen">
           <option value="">De (encargado actual)</option>
@@ -13013,23 +13185,23 @@ function configuracionContent(){
 
     <div class="manage-section">
       <h3 class="display">Asistentes de Ejecutivos</h3>
-      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Cada asistente ve únicamente las carteras de los ejecutivos que le asignes aquí. Desde esta sección puedes asignar un ejecutivo nuevo, cambiar o quitar una asignación existente, y eliminar el acceso del asistente cuando corresponda.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin-bottom:14px;">Cada asistente ve únicamente las carteras de los ejecutivos que le asignes aquí. Desde esta sección puedes asignar un ejecutivo nuevo, cambiar o quitar una asignación existente, y eliminar el acceso del asistente cuando corresponda.</p>
       ${state.usuarios.filter(u=>esRolAsistente(u.rol)).map(u => {
         const disponibles = carterasDisponibles(u.sucursal).filter(c => !(u.carterasVisibles||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
-            <div style="font-weight:600;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)} · ${escapeHtml(u.sucursal||'—')})</span></div>
+            <div style="font-weight:600;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:0.8125rem;">(${escapeHtml(u.rol)} · ${escapeHtml(u.sucursal||'—')})</span></div>
             <button class="btn danger small" onclick="removeUsuario('${u.id}')">Eliminar asistente</button>
           </div>
           <div style="margin-bottom:10px;">
-            <span style="font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.4px;margin-right:8px;">Ejecutivo(s) asignado(s)</span>
+            <span style="font-size:0.75rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.4px;margin-right:8px;">Ejecutivo(s) asignado(s)</span>
             ${(u.carterasVisibles||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
-                <button onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar asignación">×</button>
+                <button aria-label="Quitar asignación" onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar asignación">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin ejecutivo asignado.</span>'}
+            }).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin ejecutivo asignado.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCartera_${u.id}">
@@ -13039,7 +13211,7 @@ function configuracionContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
+      }).join('') || '<div style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
     </div>
 
     <div class="manage-section">
@@ -13089,7 +13261,7 @@ function usuariosContent(){
             <td class="mono">${escapeHtml(u.usuario||'—')}</td>
             <td><span class="role-badge ${esRolAdmin(u.rol)?'admin':'encargado'}">${escapeHtml(etiquetaRolUsuario(u))}</span></td>
             <td>${escapeHtml(u.sucursal||'—')}</td>
-            <td style="font-size:12px;color:${u.email?'inherit':'var(--text-3)'};">${escapeHtml(u.email||'Sin correo')}</td>
+            <td style="font-size:0.75rem;color:${u.email?'inherit':'var(--text-3)'};">${escapeHtml(u.email||'Sin correo')}</td>
             <td class="row-actions">
               <button class="btn secondary small" onclick="editarEmail('${u.id}','${escapeHtml(u.name)}')">${u.email?'Editar correo':'Agregar correo'}</button>
               <button class="btn secondary small" onclick="changePassword('${u.id}','${escapeHtml(u.name)}')">Cambiar clave</button>
@@ -13105,19 +13277,19 @@ function usuariosContent(){
 
     <div class="manage-section">
       <h3 class="display">Accesos a cartera (roles Asistente)</h3>
-      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Cada asistente solo ve las carteras que le otorgues aquí. Un asistente nuevo empieza sin acceso hasta que le asignes al menos una.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin-bottom:14px;">Cada asistente solo ve las carteras que le otorgues aquí. Un asistente nuevo empieza sin acceso hasta que le asignes al menos una.</p>
       ${state.usuarios.filter(u=>esRolAsistente(u.rol)).map(u => {
         const disponibles = carterasDisponibles(u.sucursal).filter(c => !(u.carterasVisibles||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
-          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)})</span></div>
+          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:0.8125rem;">(${escapeHtml(u.rol)})</span></div>
           <div style="margin-bottom:10px;">
             ${(u.carterasVisibles||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
-                <button onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar acceso">×</button>
+                <button aria-label="Quitar acceso" onclick="quitarCarteraVisible('${u.id}','${id}')" title="Quitar acceso">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin carteras asignadas.</span>'}
+            }).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin carteras asignadas.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCartera_${u.id}">
@@ -13127,24 +13299,24 @@ function usuariosContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
+      }).join('') || '<div style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios con rol Asistente aún.</div>'}
     </div>
 
     <div class="manage-section">
       <h3 class="display">Accesos a cartera de Remuneraciones (rol Asistente Remuneraciones)</h3>
-      <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Mismo mecanismo que el de arriba, pero para la cartera separada de Remuneraciones — un Asistente Remuneraciones solo ve las carteras que le otorgues aquí.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin-bottom:14px;">Mismo mecanismo que el de arriba, pero para la cartera separada de Remuneraciones — un Asistente Remuneraciones solo ve las carteras que le otorgues aquí.</p>
       ${state.usuarios.filter(u=>esRolAsistenteRemuneraciones(u.rol)).map(u => {
         const disponibles = carterasDisponiblesRemuneraciones().filter(c => !(u.carterasVisiblesRemuneraciones||[]).includes(c.id));
         return `
         <div style="padding:14px 0;border-bottom:1px solid var(--line);">
-          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:13px;">(${escapeHtml(u.rol)})</span></div>
+          <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(u.name)} <span style="font-weight:400;color:var(--text-2);font-size:0.8125rem;">(${escapeHtml(u.rol)})</span></div>
           <div style="margin-bottom:10px;">
             ${(u.carterasVisiblesRemuneraciones||[]).map(id => {
               const enc = state.usuarios.find(x=>x.id===id);
               return `<span class="encargado-chip">${escapeHtml(enc?enc.name:'—')}
-                <button onclick="quitarCarteraVisibleRemuneraciones('${u.id}','${id}')" title="Quitar acceso">×</button>
+                <button aria-label="Quitar acceso" onclick="quitarCarteraVisibleRemuneraciones('${u.id}','${id}')" title="Quitar acceso">×</button>
               </span>`;
-            }).join('') || '<span style="font-size:13px;color:var(--text-3);">Sin carteras asignadas.</span>'}
+            }).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">Sin carteras asignadas.</span>'}
           </div>
           <div class="form-inline" style="max-width:420px;">
             <select id="addCarteraRemu_${u.id}">
@@ -13154,7 +13326,7 @@ function usuariosContent(){
           </div>
         </div>
       `;
-      }).join('') || '<div style="font-size:13px;color:var(--text-3);">No hay usuarios con rol Asistente Remuneraciones aún.</div>'}
+      }).join('') || '<div style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios con rol Asistente Remuneraciones aún.</div>'}
     </div>
 
     <div class="manage-section">
@@ -13410,8 +13582,8 @@ function renderEstUsr(){
         <td>${f.tipo === 'nuevo' ? '<span class="estado-pill chip-green">Nuevo</span> ' : ''}${escapeHtml(f.name)}${f.nombreNuevo ? `<div class="pt-sub">→ ${escapeHtml(f.nombreNuevo)}</div>` : ''}<div class="pt-sub">${escapeHtml(f.rol || '')} · ${escapeHtml(f.sucursal || '')}</div></td>
         <td class="mono">${escapeHtml(f.usuarioActual || '—')}</td>
         <td><input type="text" value="${escapeAttr(f.usuarioNuevo)}" onchange="estUsrEditar(${i}, this.value)" style="width:140px;"></td>
-        <td style="font-size:12px;">${escapeHtml(estUsrCorreo_(f) || '—')}${f.email ? '' : (estUsrCorreo_(f) ? '<div class="pt-sub">(se completa)</div>' : '')}</td>
-        <td style="font-size:12px;color:${prob ? 'var(--danger)' : 'var(--text-2)'};">${escapeHtml(prob || f.nota || (estUsrCambia_(f) ? 'Se actualiza' : 'Sin cambios'))}</td>
+        <td style="font-size:0.75rem;">${escapeHtml(estUsrCorreo_(f) || '—')}${f.email ? '' : (estUsrCorreo_(f) ? '<div class="pt-sub">(se completa)</div>' : '')}</td>
+        <td style="font-size:0.75rem;color:${prob ? 'var(--danger)' : 'var(--text-2)'};">${escapeHtml(prob || f.nota || (estUsrCambia_(f) ? 'Se actualiza' : 'Sin cambios'))}</td>
       </tr>`;
   };
   root.innerHTML = `
@@ -13421,7 +13593,7 @@ function renderEstUsr(){
           <h3 class="display">Estandarizar usuarios</h3>
           <button class="switch-btn" onclick="cerrarEstUsr()">Cerrar</button>
         </div>
-        <p style="font-size:13px;color:var(--text-2);margin:0 0 12px;">Usuario = primera letra del nombre + apellido (Pablo Prieto → pprieto). Revisa la lista, corrige lo que haga falta y aplica: se cambian los usuarios, se crean los que faltan y cada persona recibe un aviso por correo (nunca con la clave).</p>
+        <p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Usuario = primera letra del nombre + apellido (Pablo Prieto → pprieto). Revisa la lista, corrige lo que haga falta y aplica: se cambian los usuarios, se crean los que faltan y cada persona recibe un aviso por correo (nunca con la clave).</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px;">
           <div style="flex:1;min-width:320px;">
             <label class="pt-fl">Equipo por crear (una persona por línea: Nombre Apellido, Encargado o Asistente)</label>
@@ -13434,7 +13606,7 @@ function renderEstUsr(){
           </div>
         </div>
         ${estUsr.avisos.map(a => `<div class="msg-doc error">${escapeHtml(a)}</div>`).join('')}
-        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 10px;"><input type="checkbox" ${estUsr.completarCorreos ? 'checked' : ''} onchange="estUsr.completarCorreos = this.checked; renderEstUsr();"> Completar con usuario@${DOMINIO_CORREO_EQUIPO} los correos que estén vacíos</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:0.8125rem;margin:6px 0 10px;"><input type="checkbox" ${estUsr.completarCorreos ? 'checked' : ''} onchange="estUsr.completarCorreos = this.checked; renderEstUsr();"> Completar con usuario@${DOMINIO_CORREO_EQUIPO} los correos que estén vacíos</label>
         <div style="overflow:auto;max-height:46vh;">
           <table>
             <thead><tr><th></th><th>Persona</th><th>Usuario actual</th><th>Usuario nuevo</th><th>Correo</th><th>Estado</th></tr></thead>
@@ -13442,7 +13614,7 @@ function renderEstUsr(){
           </table>
         </div>
         <div style="display:flex;gap:10px;align-items:center;margin-top:14px;">
-          <span style="flex:1;font-size:13px;color:var(--text-2);">${cambios.length} cambio${cambios.length === 1 ? '' : 's'} (${nuevos} usuario${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'})${problemas.size ? ` · <b style="color:var(--danger);">${problemas.size} por corregir</b>` : ''}</span>
+          <span style="flex:1;font-size:0.8125rem;color:var(--text-2);">${cambios.length} cambio${cambios.length === 1 ? '' : 's'} (${nuevos} usuario${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'})${problemas.size ? ` · <b style="color:var(--danger);">${problemas.size} por corregir</b>` : ''}</span>
           <button class="btn secondary" onclick="cerrarEstUsr()">Cancelar</button>
           <button class="btn" id="euAplicarBtn" ${(problemas.size || !cambios.length) ? 'disabled' : ''} onclick="estUsrAplicar()">Aplicar y avisar por correo</button>
         </div>
@@ -13458,7 +13630,7 @@ function estUsrResultadoHtml_(){
       <div class="modal-card" style="max-width:760px;">
         <div class="modal-head"><h3 class="display">Listo</h3><button class="switch-btn" onclick="cerrarEstUsr()">Cerrar</button></div>
         <p style="margin:0 0 8px;"><b>${r.renombrados}</b> usuario${r.renombrados === 1 ? '' : 's'} actualizado${r.renombrados === 1 ? '' : 's'} y <b>${r.nuevos.length}</b> creado${r.nuevos.length === 1 ? '' : 's'}.</p>
-        <p style="margin:0 0 12px;font-size:13px;">${escapeHtml(r.correo)}</p>
+        <p style="margin:0 0 12px;font-size:0.8125rem;">${escapeHtml(r.correo)}</p>
         ${r.nuevos.length ? `
           <div class="msg-doc error"><b>Claves de los usuarios nuevos: se muestran una sola vez.</b> Entrégalas por un canal seguro y aparte del correo (el correo solo informa el usuario).</div>
           <textarea class="pt-area" rows="${Math.min(14, r.nuevos.length + 1)}" readonly onclick="this.select()">${escapeHtml(claves)}</textarea>` : ''}
@@ -13809,7 +13981,7 @@ function clientTableReadonly(list, puedeEditarGrupo){
           return `
           <tr${estiloFila}>
             ${puedeColor ? `<td><input type="checkbox" class="cliente-color-check" data-id="${c.id}" ${clienteColorSelected.has(c.id)?'checked':''} onchange="onClienteColorCheckChange('${c.id}', this.checked)"></td>` : ''}
-            <td><div class="client-name client-clickable" onclick="openClientDetail('${c.id}')"${color?` style="color:${colorTexto};text-decoration-color:${colorTexto};"`:''}>${escapeHtml(c.name)}</div>${clientMeta(c, colorTexto)}</td>
+            <td><div class="client-name client-clickable" role="button" tabindex="0" data-clic onclick="openClientDetail('${c.id}')"${color?` style="color:${colorTexto};text-decoration-color:${colorTexto};"`:''}>${escapeHtml(c.name)}</div>${clientMeta(c, colorTexto)}</td>
             <td class="mono">${escapeHtml(c.rut||'—')}</td>
             <td class="mono">${escapeHtml(c.clave||'—')}</td>
             ${puedeEditarGrupo ? `<td>${grupoSelectHtml(c)}</td>` : ''}
@@ -13851,6 +14023,7 @@ window.addEventListener('beforeunload', flushPendingSaves);
 // verificarLoginBackend()/Code.gs) y creds solo se carga bajo demanda, cuando
 // un administrador entra a gestionar usuarios/claves (ensureCredsLoaded()).
 (async function init(){
+  aplicarTema_();
   // Tailwind Play CDN se inyecta acá, en paralelo con loadState() de abajo,
   // en vez de como <script> bloqueante en el <head> (como estaba antes):
   // esa versión detenía el parseo del HTML —y por lo tanto retrasaba el
