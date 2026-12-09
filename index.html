@@ -262,11 +262,34 @@
   .filter-chip{
     padding:7px 14px;border-radius:20px;border:1px solid var(--line);
     background:var(--white);font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:center;
+    font-family:inherit;color:inherit;line-height:inherit;
   }
   .filter-chip:hover{border-color:var(--teal);}
   .filter-chip.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
   .filter-chip.active .count{color:var(--paper);}
   .filter-chip .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8879;}
+
+  /* Punto 1 (criterio Apple): respuesta inmediata al presionar, foco visible con teclado y aviso con «Deshacer» */
+  :where(button, .btn, .filter-chip){ transition:transform 100ms ease-out, background-color .15s ease, border-color .15s ease, color .15s ease; }
+  :where(button, .btn, .filter-chip):not(:disabled):active{ transform:scale(0.97); }
+  :focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  :where(input, select, textarea):focus-visible{ outline-offset:0; }
+  .topbar :focus-visible{ outline-color:var(--gold); }
+  .toast-accion{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%, 8px);z-index:300;
+    display:flex;align-items:center;gap:14px;max-width:min(560px, calc(100vw - 32px));
+    background:var(--ink);color:var(--white);padding:10px 10px 10px 18px;border-radius:8px;font-size:13px;
+    box-shadow:0 8px 24px rgba(16,24,40,0.18);opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast-accion.show{ opacity:1;transform:translate(-50%, 0);pointer-events:auto; }
+  .toast-accion .ta-msg{ overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .toast-accion .ta-btn{ flex:none;background:none;border:1px solid rgba(255,255,255,0.35);color:var(--white);font:inherit;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer; }
+  .toast-accion .ta-btn:hover{ background:rgba(255,255,255,0.12); }
+  @media (prefers-reduced-motion: reduce){
+    :where(button, .btn, .filter-chip):not(:disabled):active{ transform:none; }
+    .toast-accion, .toast-accion.show{ transform:translate(-50%, 0); }
+  }
 
   /* Pestaña Archivos: Grupo > Empresa */
   .arch-grupo{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--white);}
@@ -2447,13 +2470,13 @@ function encargadoFilterBar(unassigned){
   const chips = state.usuarios
     .map(u => ({ u, n: base.filter(c => c.encargadoId === u.id).length }))
     .filter(({n}) => n > 0)
-    .map(({u, n}) => `<div class="filter-chip ${activeFolder===u.id?'active':''}" onclick="setFolder('${u.id}')">${escapeHtml(u.name)} <span class="count">${n}</span></div>`)
+    .map(({u, n}) => `<button type="button" class="filter-chip ${activeFolder===u.id?'active':''}" onclick="setFolder('${u.id}')">${escapeHtml(u.name)} <span class="count">${n}</span></button>`)
     .join('');
   return `
     <div class="filter-bar">
-      <div class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${base.length}</span></div>
+      <button type="button" class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${base.length}</span></button>
       ${chips}
-      ${unassigned.length ? `<div class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassigned.length}</span></div>` : ''}
+      ${unassigned.length ? `<button type="button" class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassigned.length}</span></button>` : ''}
     </div>
   `;
 }
@@ -2485,8 +2508,8 @@ function sucursalFilterBar(){
   const sucursales = ['Concepcion', 'Temuco'];
   return `
     <div class="filter-bar" style="margin-bottom:10px;">
-      <div class="filter-chip ${activeSucursal==='todos'?'active':''}" onclick="setSucursal('todos')">Ambas sucursales</div>
-      ${sucursales.map(s => `<div class="filter-chip ${activeSucursal===s?'active':''}" onclick="setSucursal('${s}')">${s}</div>`).join('')}
+      <button type="button" class="filter-chip ${activeSucursal==='todos'?'active':''}" onclick="setSucursal('todos')">Ambas sucursales</button>
+      ${sucursales.map(s => `<button type="button" class="filter-chip ${activeSucursal===s?'active':''}" onclick="setSucursal('${s}')">${s}</button>`).join('')}
     </div>
   `;
 }
@@ -2841,15 +2864,15 @@ function confeccionIvaContent(verTodo){
     const chips = state.usuarios
       .map(e => ({ e, n: nomina.filter(c => c.encargadoId === e.id).length }))
       .filter(({n}) => n > 0)
-      .map(({e, n}) => `<div class="filter-chip ${activeFolder===e.id?'active':''}" onclick="setFolder('${e.id}')">${escapeHtml(e.name)} <span class="count">${n}</span></div>`)
+      .map(({e, n}) => `<button type="button" class="filter-chip ${activeFolder===e.id?'active':''}" onclick="setFolder('${e.id}')">${escapeHtml(e.name)} <span class="count">${n}</span></button>`)
       .join('');
 
     return `
       ${sucursalFilterBar()}
       <div class="filter-bar">
-        <div class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${nomina.length}</span></div>
+        <button type="button" class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${nomina.length}</span></button>
         ${chips}
-        ${unassignedNomina.length ? `<div class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassignedNomina.length}</span></div>` : ''}
+        ${unassignedNomina.length ? `<button type="button" class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassignedNomina.length}</span></button>` : ''}
       </div>
       <div class="main-head">
         <div>
@@ -3135,15 +3158,15 @@ function declaracionRentaContent(verTodo){
     const chips = state.usuarios
       .map(e => ({ e, n: nomina.filter(c => c.encargadoId === e.id).length }))
       .filter(({n}) => n > 0)
-      .map(({e, n}) => `<div class="filter-chip ${activeFolder===e.id?'active':''}" onclick="setFolder('${e.id}')">${escapeHtml(e.name)} <span class="count">${n}</span></div>`)
+      .map(({e, n}) => `<button type="button" class="filter-chip ${activeFolder===e.id?'active':''}" onclick="setFolder('${e.id}')">${escapeHtml(e.name)} <span class="count">${n}</span></button>`)
       .join('');
 
     return `
       ${sucursalFilterBar()}
       <div class="filter-bar">
-        <div class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${nomina.length}</span></div>
+        <button type="button" class="filter-chip ${activeFolder==='todos'?'active':''}" onclick="setFolder('todos')">Todos <span class="count">${nomina.length}</span></button>
         ${chips}
-        ${unassignedNomina.length ? `<div class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassignedNomina.length}</span></div>` : ''}
+        ${unassignedNomina.length ? `<button type="button" class="filter-chip ${activeFolder==='sin_asignar'?'active':''}" onclick="setFolder('sin_asignar')">Sin asignar <span class="count">${unassignedNomina.length}</span></button>` : ''}
       </div>
       <div class="main-head">
         <div>
@@ -3698,7 +3721,7 @@ function fichaArchivosHtml(c, isAdmin){
             const puedeSubirAquí = detailArchivoCategoria !== 'Informes Premium' || isAdmin;
             return `
             <div class="filter-bar" style="margin-bottom:10px;flex-wrap:wrap;">
-              ${categoriasVisibles.map(cat => `<div class="filter-chip ${detailArchivoCategoria===cat?'active':''}" onclick="setDetailArchivoCategoria('${escapeAttr(cat)}')">${escapeHtml(cat)}</div>`).join('')}
+              ${categoriasVisibles.map(cat => `<button type="button" class="filter-chip ${detailArchivoCategoria===cat?'active':''}" onclick="setDetailArchivoCategoria('${escapeAttr(cat)}')">${escapeHtml(cat)}</button>`).join('')}
             </div>
             <div style="margin-bottom:10px;">
               ${archivosCategoria.map(({a,i}) => `
@@ -4883,8 +4906,8 @@ function archivosContent(){
     </details>`;
   }).join('');
 
-  const chip = (tipo, label) => `<div class="filter-chip ${archivosFiltroTipo===tipo?'active':''}" onclick="setArchivosFiltroTipo('${tipo}')">${label}</div>`;
-  const chipCategoria = (cat, label) => `<div class="filter-chip ${archivosFiltroCategoria===cat?'active':''}" onclick="setArchivosFiltroCategoria('${escapeAttr(cat)}')">${escapeHtml(label)}</div>`;
+  const chip = (tipo, label) => `<button type="button" class="filter-chip ${archivosFiltroTipo===tipo?'active':''}" onclick="setArchivosFiltroTipo('${tipo}')">${label}</button>`;
+  const chipCategoria = (cat, label) => `<button type="button" class="filter-chip ${archivosFiltroCategoria===cat?'active':''}" onclick="setArchivosFiltroCategoria('${escapeAttr(cat)}')">${escapeHtml(label)}</button>`;
 
   return `
     <div class="main-head">
@@ -4991,12 +5014,61 @@ async function subirArchivoCliente(clienteId){
   }
 }
 
-async function quitarArchivoCliente(clienteId, index){
-  const c = state.clientes.find(cl => cl.id === clienteId);
-  if(!c || !c.archivos) return;
-  c.archivos.splice(index, 1);
-  await saveClientes();
-  renderModal();
+// Quitar un archivo de la lista (ficha del cliente, minuta de reunión, trabajo especial o pestaña Archivos).
+// No borra nada de Drive: solo saca la referencia, así que «Deshacer» la vuelve a poner donde estaba.
+// La lista se redibuja al instante (antes quedaba la fila visible hasta otro redibujado y un segundo
+// clic quitaba el archivo siguiente, porque las posiciones ya se habían corrido).
+let ultimoQuitarArchivo_ = 0;
+function contenedorArchivos_(tipo, id){
+  if(tipo === 'cliente') return { obj: (state.clientes||[]).find(c => c.id === id), guardar: saveClientes };
+  if(tipo === 'reunion') return { obj: (state.reuniones||[]).find(r => r.id === id), guardar: saveReuniones };
+  return { obj: (state.trabajosEspeciales||[]).find(t => t.id === id), guardar: saveTrabajosEspeciales };
+}
+function redibujarTrasArchivo_(tipo){
+  if(detailClientId) renderModal();
+  else if(reunionModalModo) renderReunionModal();
+  if(activeTab === 'archivos' || tipo === 'trabajo') renderApp();
+}
+async function quitarArchivoConDeshacer_(tipo, id, index){
+  const ahora = Date.now();
+  if(ahora - ultimoQuitarArchivo_ < 450) return; // un doble clic no quita también el archivo de la fila siguiente
+  ultimoQuitarArchivo_ = ahora;
+  const { obj, guardar } = contenedorArchivos_(tipo, id);
+  if(!obj || !obj.archivos || !obj.archivos[index]) return;
+  const [quitado] = obj.archivos.splice(index, 1);
+  redibujarTrasArchivo_(tipo);
+  mostrarToastAccion(`Archivo quitado: ${quitado.nombre || ''}`, 'Deshacer', async () => {
+    const actual = contenedorArchivos_(tipo, id);
+    if(!actual.obj) return;
+    if(!actual.obj.archivos) actual.obj.archivos = [];
+    actual.obj.archivos.splice(Math.min(index, actual.obj.archivos.length), 0, quitado);
+    redibujarTrasArchivo_(tipo);
+    await actual.guardar();
+    showToast('Archivo restaurado.');
+  });
+  await guardar();
+}
+async function quitarArchivoCliente(clienteId, index){ return quitarArchivoConDeshacer_('cliente', clienteId, index); }
+
+// Aviso con una acción (por ejemplo «Deshacer»). A diferencia de showToast acepta clics y dura más.
+let toastAccionTimer_ = null;
+function mostrarToastAccion(msg, etiqueta, accion, ms){
+  let t = document.getElementById('toastAccion');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toastAccion';
+    t.className = 'toast-accion';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.innerHTML = `<span class="ta-msg"></span><button type="button" class="ta-btn"></button>`;
+  t.querySelector('.ta-msg').textContent = msg;
+  const b = t.querySelector('.ta-btn');
+  b.textContent = etiqueta;
+  b.onclick = () => { clearTimeout(toastAccionTimer_); t.classList.remove('show'); accion(); };
+  t.classList.add('show');
+  clearTimeout(toastAccionTimer_);
+  toastAccionTimer_ = setTimeout(() => t.classList.remove('show'), ms || 7000);
 }
 
 async function eliminarArchivoBackend(driveFileId){
@@ -6477,13 +6549,7 @@ async function subirArchivoReunion(reunionId){
   }
 }
 
-async function quitarArchivoReunion(reunionId, index){
-  const r = (state.reuniones||[]).find(x => x.id === reunionId);
-  if(!r || !r.archivos) return;
-  r.archivos.splice(index, 1);
-  await saveReuniones();
-  renderReunionModal();
-}
+async function quitarArchivoReunion(reunionId, index){ return quitarArchivoConDeshacer_('reunion', reunionId, index); }
 
 // Vista de agenda personal de Eduardo Llanos (dueño): reutiliza las mismas
 // reuniones de state.reuniones (mismo modal/guardado de siempre), solo
@@ -6866,13 +6932,7 @@ async function subirArchivoTrabajoEspecial(trabajoId, inputEl){
   }
 }
 
-async function quitarArchivoTrabajoEspecial(trabajoId, index){
-  const t = state.trabajosEspeciales.find(x => x.id === trabajoId);
-  if(!t || !t.archivos) return;
-  t.archivos.splice(index, 1);
-  await saveTrabajosEspeciales();
-  renderApp();
-}
+async function quitarArchivoTrabajoEspecial(trabajoId, index){ return quitarArchivoConDeshacer_('trabajo', trabajoId, index); }
 
 // Bloque que se inserta dentro de la pestaña Tareas de la persona asignada
 // (cualquier rol) para reflejar sus trabajos especiales pendientes. Además
@@ -8927,8 +8987,8 @@ function mallaListadoHtml(modelo){
       <input type="text" id="searchBox" placeholder="Buscar por cliente, RUT, socio o grupo…" value="${escapeHtml(searchQuery||'')}" oninput="onSearch(this.value)" style="flex:1 1 240px;min-width:240px;max-width:360px;">
     </div>
     <div class="filter-bar" style="align-items:center;">
-      <div class="filter-chip ${mallaFiltroEstado==='todos'?'active':''}" onclick="mallaSetFiltroEstado('todos')">Todos <span class="count">${base.length}</span></div>
-      ${MALLA_ESTADOS.map(s => `<div class="filter-chip ${mallaFiltroEstado===s.key?'active':''}" onclick="mallaSetFiltroEstado('${s.key}')">${s.label} <span class="count">${conteo[s.key]}</span></div>`).join('')}
+      <button type="button" class="filter-chip ${mallaFiltroEstado==='todos'?'active':''}" onclick="mallaSetFiltroEstado('todos')">Todos <span class="count">${base.length}</span></button>
+      ${MALLA_ESTADOS.map(s => `<button type="button" class="filter-chip ${mallaFiltroEstado===s.key?'active':''}" onclick="mallaSetFiltroEstado('${s.key}')">${s.label} <span class="count">${conteo[s.key]}</span></button>`).join('')}
       <select onchange="mallaSetFiltroGrupo(this.value)" title="Filtrar por grupo" style="margin-left:6px;">
         <option value="__todos__" ${mallaFiltroGrupo==='__todos__'?'selected':''}>Todos los grupos</option>
         <option value="__sin_grupo__" ${mallaFiltroGrupo==='__sin_grupo__'?'selected':''}>Sin grupo</option>
@@ -9451,7 +9511,7 @@ function renderFichaRRHHModal(){
         <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
           <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Contratos y documentos</div>
           <div class="filter-bar" style="margin-bottom:10px;flex-wrap:wrap;">
-            ${CATEGORIAS_RRHH_ARCHIVO.map(cat => `<div class="filter-chip ${fichaRRHHCategoria===cat?'active':''}" onclick="setFichaRRHHCategoria('${escapeAttr(cat)}')">${escapeHtml(cat)}</div>`).join('')}
+            ${CATEGORIAS_RRHH_ARCHIVO.map(cat => `<button type="button" class="filter-chip ${fichaRRHHCategoria===cat?'active':''}" onclick="setFichaRRHHCategoria('${escapeAttr(cat)}')">${escapeHtml(cat)}</button>`).join('')}
           </div>
           <div style="margin-bottom:10px;">
             ${archivosCategoria.length ? archivosCategoria.map(({a,i}) => `
