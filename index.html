@@ -293,6 +293,28 @@
   .toast-accion .ta-msg{ overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
   .toast-accion .ta-btn{ flex:none;background:none;border:1px solid rgba(255,255,255,0.35);color:var(--white);font:inherit;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer; }
   .toast-accion .ta-btn:hover{ background:rgba(255,255,255,0.12); }
+
+  /* Punto 3: indicador de guardado (barra azul) y diálogos propios */
+  .estado-guardado{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;}
+  .estado-guardado.guardando{color:rgba(255,255,255,0.85);}
+  .estado-guardado.ok{color:#A7E3C0;}
+  .estado-guardado.error{background:#FBE9E7;color:var(--danger);font-weight:600;}
+  .estado-guardado.error button{font:inherit;font-weight:600;color:var(--white);background:var(--danger);border:none;border-radius:var(--radius-pill);padding:2px 10px;cursor:pointer;}
+  .eg-punto{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:egPulso 1s ease-in-out infinite alternate;}
+  @keyframes egPulso{from{opacity:.35}to{opacity:1}}
+  .dlg-fondo{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:dlgFondo .15s ease-out;}
+  .dlg{background:var(--white);border-radius:var(--radius-card);padding:22px 22px 18px;width:100%;max-width:440px;box-shadow:0 24px 48px rgba(16,24,40,0.22), 0 2px 6px rgba(16,24,40,0.08);animation:dlgEntra .18s ease-out;}
+  .dlg-msg{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;user-select:text;}
+  .dlg-input{display:block;width:100%;margin-top:14px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:var(--radius-control);}
+  .dlg-acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+  .dlg .btn.peligro{background:var(--danger);border-color:var(--danger);}
+  .dlg .btn.peligro:hover{background:#8A3426;border-color:#8A3426;}
+  @keyframes dlgFondo{from{opacity:0}to{opacity:1}}
+  @keyframes dlgEntra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .eg-punto{animation:none;}
+    .dlg, .dlg-fondo{animation:none;}
+  }
   @media (prefers-reduced-motion: reduce){
     :where(button, .btn, .filter-chip):not(:disabled):active{ transform:none; }
     .toast-accion, .toast-accion.show{ transform:translate(-50%, 0); }
@@ -801,6 +823,7 @@
   <div class="whoami" id="whoamiBox" style="display:none;position:relative;">
     <span id="ufBox"></span>
     <span id="dolarBox"></span>
+    <span id="estadoGuardadoBox" aria-live="polite"></span>
     <span id="notifBox"></span>
     <span id="roleBadge"></span>
     <button class="switch-btn" onclick="goToGate()">Cambiar usuario</button>
@@ -1672,16 +1695,63 @@ async function loadState(){
   }
 }
 
+// Indicador de guardado (punto 3, criterio Apple: el estado se ve mientras ocurre). Cada colección avisa cuando
+// queda un cambio pendiente, cuando sale al servidor y cómo terminó; arriba, en la barra azul, se muestra
+// «Guardando…», luego «✓ Guardado» unos segundos o, si falló, «No se guardaron tus cambios · Reintentar»,
+// que queda fijo hasta que el reintento resulte. Mientras haya un error, cerrar la pestaña pide confirmación.
+// auditoria y notificaciones se guardan en segundo plano y no se muestran.
+const GUARDADO_SIN_INDICADOR_ = { auditoria: true, notificaciones: true };
+const estadoGuardado_ = { pendientes: new Set(), enVuelo: new Set(), errores: new Map(), okHasta: 0, pintado: '' };
+let estadoGuardadoTimer_ = null;
+function guardadoPendiente_(n){ estadoGuardado_.pendientes.add(n); pintarEstadoGuardado_(); }
+function guardadoCancelado_(n){ estadoGuardado_.pendientes.delete(n); pintarEstadoGuardado_(); }
+function guardadoEnVuelo_(n){ estadoGuardado_.pendientes.delete(n); estadoGuardado_.enVuelo.add(n); pintarEstadoGuardado_(); }
+function guardadoTermino_(n, resultado, reintentar){
+  estadoGuardado_.enVuelo.delete(n);
+  if(resultado === 'error') estadoGuardado_.errores.set(n, reintentar);
+  else{
+    estadoGuardado_.errores.delete(n);
+    if(resultado === 'ok') estadoGuardado_.okHasta = Date.now() + 2500;
+  }
+  pintarEstadoGuardado_();
+  clearTimeout(estadoGuardadoTimer_);
+  estadoGuardadoTimer_ = setTimeout(pintarEstadoGuardado_, 2600);
+}
+function reintentarGuardados(){
+  const pendientes = Array.from(estadoGuardado_.errores.values());
+  estadoGuardado_.errores.clear();
+  pendientes.forEach(f => { try{ f(); }catch(e){ console.error(e); } });
+  pintarEstadoGuardado_();
+}
+function pintarEstadoGuardado_(){
+  const box = document.getElementById('estadoGuardadoBox');
+  if(!box) return;
+  const e = estadoGuardado_;
+  const estado = e.errores.size ? 'error' : (e.pendientes.size || e.enVuelo.size) ? 'guardando' : Date.now() < e.okHasta ? 'ok' : '';
+  if(estado === e.pintado) return;
+  e.pintado = estado;
+  box.innerHTML = estado === 'error'
+    ? `<span class="estado-guardado error">No se guardaron tus cambios <button type="button" onclick="reintentarGuardados()">Reintentar</button></span>`
+    : estado === 'guardando' ? `<span class="estado-guardado guardando"><span class="eg-punto"></span>Guardando…</span>`
+    : estado === 'ok' ? `<span class="estado-guardado ok">✓ Guardado</span>` : '';
+}
+window.addEventListener('beforeunload', ev => {
+  if(estadoGuardado_.errores.size){ ev.preventDefault(); ev.returnValue = ''; }
+});
+
 // Un debouncer + función de guardado por colección (mismo patrón de
 // agrupado ~1.75s que ya usaba credenciales). flushPendingSaves() dispara
 // de inmediato lo que esté pendiente en CUALQUIERA de ellas.
 function crearGuardadoColeccion(nombreLlave, obtenerValor, mensajeError){
+  const seMuestra = !GUARDADO_SIN_INDICADOR_[nombreLlave];
   const debouncer = makeDebouncer(async () => {
+    if(seMuestra) guardadoEnVuelo_(nombreLlave);
+    let resultado = 'ok';
     try{
       if(ID_POR_COLECCION_MERGE[nombreLlave]){
         const listaActual = obtenerValor();
         const { cambios, eliminados } = calcularDiffColeccion(nombreLlave, listaActual);
-        if(!cambios.length && !eliminados.length) return;
+        if(!cambios.length && !eliminados.length){ resultado = 'nada'; return; }
         // Copia profunda ANTES de esperar la respuesta: si mientras se guarda
         // alguien sigue editando en pantalla, la base tiene que quedar
         // marcada con lo que de verdad se mandó, no con lo que haya en
@@ -1692,16 +1762,25 @@ function crearGuardadoColeccion(nombreLlave, obtenerValor, mensajeError){
         if(ok){
           baseSnapshots[nombreLlave] = snapshotEnviado;
         }else if(BACKEND_URL){
+          resultado = 'error';
           showToast(mensajeError);
         }
         return;
       }
       const ok = await kvSet(nombreLlave, JSON.stringify(obtenerValor()));
-      if(!ok && BACKEND_URL) showToast(mensajeError);
+      if(!ok && BACKEND_URL){ resultado = 'error'; showToast(mensajeError); }
     }catch(e){
+      resultado = 'error';
       showToast(mensajeError);
+    }finally{
+      if(seMuestra) guardadoTermino_(nombreLlave, resultado, () => { debouncer.run(); debouncer.flush(); });
     }
   }, 1750);
+  if(seMuestra){
+    const run0 = debouncer.run, cancel0 = debouncer.cancel;
+    debouncer.run = (...a) => { guardadoPendiente_(nombreLlave); return run0(...a); };
+    debouncer.cancel = (...a) => { guardadoCancelado_(nombreLlave); return cancel0(...a); };
+  }
   return debouncer;
 }
 
@@ -1947,6 +2026,75 @@ function showToast(msg){
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// Diálogos propios de la app (punto 3): reemplazan confirm(), alert() y prompt() del navegador, que bloquean
+// la página, no siguen el diseño y no dejan elegir qué botón queda enfocado. Devuelven una promesa:
+// confirmar → true/false, pedirTexto → texto o null (como prompt), avisar → se resuelve al cerrar.
+// Si el mensaje empieza con «¿Eliminar» o «¿Quitar», el botón dice eso, va en rojo y el foco queda en
+// «Cancelar» (lo seguro). Esc o clic fuera = cancelar. Se abren de a uno (los demás esperan su turno).
+let dialogoCola_ = Promise.resolve();
+function dialogo_(op){
+  const p = dialogoCola_.then(() => new Promise(resolve => abrirDialogo_(op, resolve)));
+  dialogoCola_ = p.catch(() => {});
+  return p;
+}
+function abrirDialogo_(op, resolve){
+  const previo = document.activeElement;
+  const fondo = document.createElement('div');
+  fondo.className = 'dlg-fondo';
+  fondo.innerHTML = `<div class="dlg" role="${op.tipo === 'avisar' ? 'dialog' : 'alertdialog'}" aria-modal="true" aria-labelledby="dlgMsg">
+      <div class="dlg-msg" id="dlgMsg"></div>
+      ${op.tipo === 'texto' ? '<input type="text" class="dlg-input" aria-labelledby="dlgMsg">' : ''}
+      <div class="dlg-acciones">
+        ${op.tipo === 'avisar' ? '' : '<button type="button" class="btn secondary" data-dlg="cancelar">Cancelar</button>'}
+        <button type="button" class="btn${op.peligro ? ' peligro' : ''}" data-dlg="aceptar"></button>
+      </div>
+    </div>`;
+  fondo.querySelector('.dlg-msg').textContent = op.mensaje;
+  fondo.querySelector('[data-dlg="aceptar"]').textContent = op.aceptar;
+  const input = fondo.querySelector('.dlg-input');
+  if(input) input.value = op.valor == null ? '' : String(op.valor);
+  let cerrado = false;
+  const cerrar = valor => {
+    if(cerrado) return;
+    cerrado = true;
+    fondo.remove();
+    document.removeEventListener('keydown', teclas, true);
+    try{ if(previo && previo.focus && document.contains(previo)) previo.focus(); }catch(e){}
+    resolve(valor);
+  };
+  const cancelarValor = op.tipo === 'texto' ? null : op.tipo === 'avisar' ? undefined : false;
+  const aceptarValor = () => op.tipo === 'texto' ? input.value : op.tipo === 'avisar' ? undefined : true;
+  function teclas(ev){
+    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); cerrar(cancelarValor); }
+    else if(ev.key === 'Enter' && ev.target === input){ ev.preventDefault(); cerrar(aceptarValor()); }
+    else if(ev.key === 'Tab'){
+      const f = Array.from(fondo.querySelectorAll('button, input'));
+      const i = f.indexOf(document.activeElement);
+      ev.preventDefault();
+      f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
+  }
+  fondo.addEventListener('click', ev => {
+    if(ev.target === fondo) return cerrar(cancelarValor);
+    const b = ev.target.closest('[data-dlg]');
+    if(b) cerrar(b.dataset.dlg === 'aceptar' ? aceptarValor() : cancelarValor);
+  });
+  document.addEventListener('keydown', teclas, true);
+  document.body.appendChild(fondo);
+  if(input){ input.focus(); input.select(); }
+  else fondo.querySelector(op.peligro ? '[data-dlg="cancelar"]' : '[data-dlg="aceptar"]').focus();
+}
+function confirmar(mensaje, opciones){
+  const m = /^¿(Eliminar|Quitar)\b/.exec(String(mensaje));
+  return dialogo_(Object.assign({ tipo: 'confirmar', mensaje: String(mensaje), aceptar: m ? m[1] : 'Aceptar', peligro: !!m }, opciones || {}));
+}
+function avisar(mensaje, opciones){
+  return dialogo_(Object.assign({ tipo: 'avisar', mensaje: String(mensaje), aceptar: 'Entendido' }, opciones || {}));
+}
+function pedirTexto(mensaje, valor, opciones){
+  return dialogo_(Object.assign({ tipo: 'texto', mensaje: String(mensaje), valor, aceptar: 'Aceptar' }, opciones || {}));
 }
 
 function goToGate(){
@@ -4611,7 +4759,7 @@ async function aplicarImportacionCaracteristicas(){
   }catch(e){
     s.fase = 'listo';
     renderImportarCaracteristicas();
-    alert((e && e.message ? e.message : 'No se pudo guardar.') + '\n\nLos cambios siguen en pantalla y se reintentarán al guardar. Si el aviso se repite, NO sigas guardando cambios: recarga la página y avisa para revisar el historial de versiones de la planilla. Volver a importar el mismo Excel no duplica nada.');
+    avisar((e && e.message ? e.message : 'No se pudo guardar.') + '\n\nLos cambios siguen en pantalla y se reintentarán al guardar. Si el aviso se repite, NO sigas guardando cambios: recarga la página y avisa para revisar el historial de versiones de la planilla. Volver a importar el mismo Excel no duplica nada.');
     return;
   }
   const lineas = Object.keys(contadores).sort().map(k => {
@@ -4735,7 +4883,7 @@ async function saveClientDetail(id){
   const grupoSel = document.getElementById('dt_grupo');
   if(grupoSel){
     if(grupoSel.value === '__nuevo__'){
-      const nombre = prompt('Nombre del nuevo grupo:');
+      const nombre = await pedirTexto('Nombre del nuevo grupo:');
       if(nombre && nombre.trim()) c.grupo = nombre.trim();
     }else{
       c.grupo = grupoSel.value || null;
@@ -5244,7 +5392,7 @@ async function cambiarGrupoCliente(clienteId, valor){
   const c = state.clientes.find(c => c.id === clienteId);
   if(!c) return;
   if(valor === '__nuevo__'){
-    const nombre = prompt('Nombre del nuevo grupo:');
+    const nombre = await pedirTexto('Nombre del nuevo grupo:');
     if(!nombre || !nombre.trim()){ renderApp(); return; } // cancelado o vacío: se revierte el <select> al re-renderizar
     c.grupo = nombre.trim();
   }else{
@@ -5259,7 +5407,7 @@ async function cambiarGrupoCliente(clienteId, valor){
 // `grupoActual` pasan al nuevo nombre de una sola vez, sin tener que
 // editarlos cliente por cliente.
 async function renombrarGrupo(grupoActual){
-  const nuevo = prompt(`Nuevo nombre para el grupo "${grupoActual}":`, grupoActual);
+  const nuevo = await pedirTexto(`Nuevo nombre para el grupo "${grupoActual}":`, grupoActual);
   if(!nuevo || !nuevo.trim() || nuevo.trim() === grupoActual) return;
   const nuevoNombre = nuevo.trim();
   const afectados = state.clientes.filter(c => (c.grupo||'') === grupoActual);
@@ -6501,7 +6649,7 @@ async function submitReunion(){
 }
 
 async function eliminarReunion(id){
-  if(!confirm('¿Eliminar esta reunión? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar esta reunión? Esta acción no se puede deshacer.')) return;
   state.reuniones = (state.reuniones||[]).filter(r => r.id !== id);
   await saveReuniones();
   cerrarReunionModal();
@@ -6883,7 +7031,7 @@ async function setTrabajoEspecialEstado(id, estado){
 }
 
 async function removeTrabajoEspecial(id){
-  if(!confirm('¿Eliminar este trabajo especial? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar este trabajo especial? Esta acción no se puede deshacer.')) return;
   state.trabajosEspeciales = state.trabajosEspeciales.filter(t => t.id !== id);
   await saveTrabajosEspeciales();
   renderApp();
@@ -7325,7 +7473,7 @@ async function derivarRequerimiento(id, destino){
 }
 
 async function removeRequerimiento(id){
-  if(!confirm('¿Eliminar este requerimiento? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar este requerimiento? Esta acción no se puede deshacer.')) return;
   state.requerimientos = state.requerimientos.filter(r => r.id !== id);
   await saveRequerimientos();
   renderApp();
@@ -7767,7 +7915,7 @@ async function pendTaxCambiarEstado(id, estado, selector){
 }
 
 async function pendTaxEliminar(id){
-  if(!confirm('¿Eliminar este pendiente? Se pierden también sus observaciones. Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar este pendiente? Se pierden también sus observaciones. Esta acción no se puede deshacer.')) return;
   showToast('Eliminando…');
   const ok = await pendTaxAplicarCambio(lista => {
     const i = lista.findIndex(x => x.id === id);
@@ -8120,7 +8268,7 @@ async function ctAgregar(){
 async function ctQuitar(id){
   const c = (state.clientes || []).find(x => x.id === id);
   if(!c) return;
-  if(!confirm(`¿Quitar a "${c.name}" de la cartera TAX? El cliente no se elimina ni cambia de encargado.`)) return;
+  if(!await confirmar(`¿Quitar a "${c.name}" de la cartera TAX? El cliente no se elimina ni cambia de encargado.`)) return;
   delete c.carteraTax;
   delete c.carteraTaxNota;
   await saveClientes();
@@ -9349,7 +9497,7 @@ async function guardarCampoClienteRemuneraciones(id, campo, valor){
 }
 
 async function eliminarClienteRemuneraciones(id){
-  if(!confirm('¿Eliminar este cliente de Remuneraciones? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar este cliente de Remuneraciones? Esta acción no se puede deshacer.')) return;
   state.clientesRemuneraciones = (state.clientesRemuneraciones||[]).filter(c => c.id !== id);
   await saveClientesRemuneraciones();
   renderApp();
@@ -9447,7 +9595,7 @@ async function submitRRHHFicha(){
 }
 
 async function eliminarFichaRRHH(id){
-  if(!confirm('¿Eliminar esta ficha de RR.HH.? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar esta ficha de RR.HH.? Esta acción no se puede deshacer.')) return;
   state.rrhhFichas = (state.rrhhFichas||[]).filter(f => f.id !== id);
   await saveRRHHFichas();
   renderApp();
@@ -10695,7 +10843,7 @@ async function crearYAbrirDocumento(tipo, contenido, fecha, clienteId, cli){
 }
 
 async function eliminarPlantillaUsuario(id){
-  if(!confirm('¿Eliminar esta plantilla guardada?')) return;
+  if(!await confirmar('¿Eliminar esta plantilla guardada?')) return;
   state.plantillasUsuarioDocumentos = (state.plantillasUsuarioDocumentos||[]).filter(p=>p.id!==id);
   await saveConfig();
   renderApp();
@@ -10730,7 +10878,7 @@ async function duplicarDocumento(id){
 async function eliminarDocumento(id){
   const d = (state.documentosTrabajo||[]).find(x=>x.id===id);
   if(!d) return;
-  if(!confirm(`¿Eliminar ${numeroDoc(d)} — "${d.ref}"? Esta acción no se puede deshacer.`)) return;
+  if(!await confirmar(`¿Eliminar ${numeroDoc(d)} — "${d.ref}"? Esta acción no se puede deshacer.`)) return;
   state.documentosTrabajo = state.documentosTrabajo.filter(x=>x.id!==id);
   if(docEditorId === id) docEditorId = null;
   await saveDocumentosTrabajo();
@@ -10996,11 +11144,11 @@ function duplicarBloqueDoc(i){
   bloqueEnfocadoDoc = i+1;
   tocarDocEnEdicion();
 }
-function eliminarBloqueDoc(i){
+async function eliminarBloqueDoc(i){
   const doc = currentDocEnEdicion();
   if(!doc) return;
   const b = doc.bloques[i];
-  if(['hon','acep','tabla'].includes(b.t) || String(b.texto||'').length > 120){ if(!confirm('¿Eliminar este bloque?')) return; }
+  if(['hon','acep','tabla'].includes(b.t) || String(b.texto||'').length > 120){ if(!await confirmar('¿Eliminar este bloque?')) return; }
   doc.bloques.splice(i,1);
   bloqueEnfocadoDoc = Math.min(i, doc.bloques.length-1);
   tocarDocEnEdicion();
@@ -11040,8 +11188,8 @@ function honAgregarGrupo(i){
   doc.bloques[i].grupos.push({actividad:'[SERVICIO]', periodicidad:'Mensual', items:[{detalle:'', uf:0}]});
   tocarDocEnEdicion();
 }
-function honEliminarGrupo(i, gi){
-  if(!confirm('¿Eliminar este grupo de honorarios?')) return;
+async function honEliminarGrupo(i, gi){
+  if(!await confirmar('¿Eliminar este grupo de honorarios?')) return;
   const doc = currentDocEnEdicion();
   doc.bloques[i].grupos.splice(gi,1);
   tocarDocEnEdicion();
@@ -11097,11 +11245,11 @@ async function honConsultarUF(i){
 }
 
 // ---- Imprimir / exportar ----
-function imprimirDocumentoActual(){
+async function imprimirDocumentoActual(){
   const doc = currentDocEnEdicion();
   if(!doc) return;
   const w = validarDoc(doc).filter(x=>x.startsWith('Hay '));
-  if(w.length && !confirm(w[0] + '\n\n¿Imprimir de todas formas?')) return;
+  if(w.length && !await confirmar(w[0] + '\n\n¿Imprimir de todas formas?')) return;
   const prevTitle = document.title;
   document.title = nombreArchivoDoc(doc);
   document.body.classList.add('imprimiendo-doc');
@@ -11110,7 +11258,7 @@ function imprimirDocumentoActual(){
   document.title = prevTitle;
   if(doc.estado === 'Borrador'){
     const siguiente = doc.tipo==='propuesta' ? 'Enviada' : 'Emitido';
-    if(confirm(`¿Marcar el documento como "${siguiente}"?`)){
+    if(await confirmar(`¿Marcar el documento como "${siguiente}"?`)){
       doc.estado = siguiente;
       tocarDocEnEdicion();
     }
@@ -12476,7 +12624,7 @@ async function setObligacionEstado(id, estado){
 }
 
 async function removeObligacion(id){
-  if(!confirm('¿Eliminar esta obligación tributaria? Esta acción no se puede deshacer.')) return;
+  if(!await confirmar('¿Eliminar esta obligación tributaria? Esta acción no se puede deshacer.')) return;
   state.obligaciones = state.obligaciones.filter(o => o.id !== id);
   await saveObligaciones();
   renderApp();
@@ -12712,7 +12860,7 @@ async function derivarCarteraMasiva(){
   const mensajeConfirm = destinoEsAsistente
     ? `¿Dar a ${destino.name} (Asistente) acceso de visualización a los ${clientesOrigen.length} clientes de ${origen.name}?`
     : `¿Reasignar los ${clientesOrigen.length} clientes de ${origen.name} a ${destino.name}?`;
-  if(!confirm(mensajeConfirm)) return;
+  if(!await confirmar(mensajeConfirm)) return;
 
   if(destinoEsAsistente){
     if(!destino.carterasVisibles) destino.carterasVisibles = [];
@@ -12997,7 +13145,7 @@ function generatePassword(){
 
 async function changePassword(id, label){
   if(!(await ensureCredsLoaded())) return;
-  const nueva = prompt(`Nueva clave para ${label}:`, generatePassword());
+  const nueva = await pedirTexto(`Nueva clave para ${label}:`, generatePassword());
   if(!nueva) return;
   const hash = await sha256(nueva.trim());
   const hashAnterior = creds.usuarios[id];
@@ -13007,7 +13155,7 @@ async function changePassword(id, label){
     if(hashAnterior === undefined) delete creds.usuarios[id]; else creds.usuarios[id] = hashAnterior;
     return;
   }
-  alert(`Clave actualizada para ${label}:\n\n${nueva}\n\nCompártela por un canal seguro. No se mostrará de nuevo.`);
+  avisar(`Clave actualizada para ${label}:\n\n${nueva}\n\nCompártela por un canal seguro. No se mostrará de nuevo.`);
 }
 
 // Correo usado para avisarle a la persona por email cuando le asignen un
@@ -13017,7 +13165,7 @@ async function changePassword(id, label){
 async function editarEmail(id, label){
   const u = state.usuarios.find(u => u.id === id);
   if(!u) return;
-  const nuevo = prompt(`Correo para ${label} (se usa para avisarle por correo cuando le asignen un requerimiento):`, u.email || '');
+  const nuevo = await pedirTexto(`Correo para ${label} (se usa para avisarle por correo cuando le asignen un requerimiento):`, u.email || '');
   if(nuevo === null) return;
   u.email = nuevo.trim();
   await saveUsuarios();
@@ -13043,7 +13191,7 @@ async function addClient(){
 async function removeClient(id){
   if(!currentUser.isAdmin && !esRolContabilidad(currentUser.rol)) return showToast('Solo un administrador o Contabilidad puede eliminar clientes.');
   const c = state.clientes.find(c => c.id === id);
-  if(!confirm(`¿Eliminar al cliente "${c ? c.name : ''}"? Esta acción no se puede deshacer.`)) return;
+  if(!await confirmar(`¿Eliminar al cliente "${c ? c.name : ''}"? Esta acción no se puede deshacer.`)) return;
   state.clientes = state.clientes.filter(c => c.id !== id);
   await saveClientes();
   renderApp();
@@ -13295,7 +13443,7 @@ async function estUsrAplicar(){
   const cambios = estUsr.filas.filter(estUsrCambia_);
   if(!cambios.length) return;
   const nuevos = cambios.filter(f => f.tipo === 'nuevo');
-  if(!confirm(`Se actualizarán ${cambios.length - nuevos.length} usuario(s) y se crearán ${nuevos.length}. Después se enviará el aviso por correo. ¿Continuar?`)) return;
+  if(!await confirmar(`Se actualizarán ${cambios.length - nuevos.length} usuario(s) y se crearán ${nuevos.length}. Después se enviará el aviso por correo. ¿Continuar?`)) return;
   const boton = document.getElementById('euAplicarBtn');
   if(boton){ boton.disabled = true; boton.textContent = 'Aplicando…'; }
 
@@ -13393,7 +13541,7 @@ async function addUsuario(){
   await saveCreds();
   nameInput.value = '';
   renderApp();
-  alert(`Acceso creado para ${name} (${etiquetaRolUsuario(nuevoUsuario)} · ${sucursal}):\n\nUsuario: ${usuarioLogin}\nClave: ${pass}\n\nCompártelos por un canal seguro. No se mostrarán de nuevo.`);
+  avisar(`Acceso creado para ${name} (${etiquetaRolUsuario(nuevoUsuario)} · ${sucursal}):\n\nUsuario: ${usuarioLogin}\nClave: ${pass}\n\nCompártelos por un canal seguro. No se mostrarán de nuevo.`);
 }
 
 /* ---- Edición de perfiles desde "Configuración" (Contabilidad) ---- */
@@ -13430,7 +13578,7 @@ async function actualizarPerfilRol(id, etiquetaRol){
   if(esRolAdmin(u.rol) && !esRolAdmin(rol)){
     const quedanAdmins = state.usuarios.filter(x => x.id !== id && esRolAdmin(x.rol)).length;
     if(quedanAdmins === 0){
-      alert('No puedes cambiarle el rol a este usuario: quedaría el sistema sin ningún Administrador.');
+      avisar('No puedes cambiarle el rol a este usuario: quedaría el sistema sin ningún Administrador.');
       renderApp(); // revierte el <select> a su valor real (el clic ya cambió lo que se ve)
       return;
     }
@@ -13519,11 +13667,11 @@ async function removeUsuario(id){
   if(esRolAdmin(u.rol)){
     const quedanAdmins = state.usuarios.filter(x => x.id !== id && esRolAdmin(x.rol)).length;
     if(quedanAdmins === 0){
-      alert('No puedes eliminar a este usuario: quedaría el sistema sin ningún Administrador.');
+      avisar('No puedes eliminar a este usuario: quedaría el sistema sin ningún Administrador.');
       return;
     }
   }
-  if(!confirm(`¿Eliminar a "${u.name}" (${u.rol})? Perderá su acceso y sus clientes quedarán sin asignar. Esta acción no se puede deshacer.`)) return;
+  if(!await confirmar(`¿Eliminar a "${u.name}" (${u.rol})? Perderá su acceso y sus clientes quedarán sin asignar. Esta acción no se puede deshacer.`)) return;
   state.usuarios = state.usuarios.filter(u => u.id !== id);
   state.clientes.forEach(c => { if(c.encargadoId === id) c.encargadoId = null; });
   await ensureCredsLoaded();
