@@ -209,6 +209,25 @@
   .nf-acciones{display:flex;gap:10px;align-items:center;margin-top:10px;}
   .nf-secundarias{margin-top:8px;}
   .nf-nota{font-size:0.75rem;color:var(--text-3);padding:12px 8px 4px;border-top:1px solid var(--line);margin-top:10px;}
+
+  /* Dashboard: Montos en UF por encargado */
+  .uf-enc-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;flex-wrap:wrap;}
+  .uf-enc-item{border-top:1px solid var(--line);}
+  .uf-enc-fila{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(110px,0.9fr) minmax(80px,1.4fr) auto 16px;align-items:center;gap:14px;width:100%;padding:11px 6px;border:none;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px;}
+  .uf-enc-fila:hover{background:var(--paper-2);}
+  .uf-enc-nombre{font-weight:600;font-size:0.875rem;color:var(--ink);}
+  .uf-enc-suc{font-weight:400;font-size:0.75rem;color:var(--text-3);margin-left:4px;}
+  .uf-enc-n{font-size:0.75rem;color:var(--text-3);}
+  .uf-enc-barra{height:8px;border-radius:var(--radius-pill);background:var(--paper-2);overflow:hidden;}
+  .uf-enc-barra span{display:block;height:100%;background:var(--gold);border-radius:var(--radius-pill);}
+  .uf-enc-total{font-family:'IBM Plex Mono',monospace;font-size:0.875rem;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap;}
+  .uf-enc-chev{color:var(--text-3);}
+  .uf-enc-item.abierto .uf-enc-fila{background:var(--paper-2);}
+  .uf-enc-detalle{padding:6px 6px 16px;}
+  .uf-enc-detalle tr.uf-sin td{color:var(--text-3);}
+  .uf-enc-detalle tr.uf-tot td{font-weight:700;border-top:2px solid var(--line-strong);}
+  .uf-enc-acciones{display:flex;justify-content:flex-end;margin-top:10px;}
+  @media (max-width:640px){ .uf-enc-fila{grid-template-columns:1fr auto 16px;} .uf-enc-n,.uf-enc-barra{display:none;} }
   .fila-resaltada td{animation:filaResaltada 2.6s ease-out;}
   @keyframes filaResaltada{0%,40%{background:var(--notif-nueva);}100%{background:transparent;}}
   @media (max-width:600px){ .nf-panel{width:calc(100vw - 24px);right:-60px;} .nf-extra{padding-left:10px;} }
@@ -8937,6 +8956,8 @@ function dashboardContent(){
 
       ${dashboardFlujoUF(sumaUFMensual)}
 
+      ${dashboardMontosUFContent()}
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div class="panel">
           <h3 class="text-sm font-bold text-gray-700 mb-4">Clientes por régimen tributario</h3>
@@ -8983,6 +9004,178 @@ function dashboardContent(){
       </div>
     </div>
   `;
+}
+
+// ===== Excel (.xlsx) sin librerías: un libro con una o más hojas, guardado como zip sin compresión =====
+// hojas: [{ nombre, anchos:[…], filas:[{ celdas:[valor…], negrita?:bool }] }]; valor = texto | número | { f:'SUM(F2:F9)', v:número }.
+// Los números usan el formato #,##0.00; la primera fila queda fija al desplazarse.
+const XLSX_CRC_TABLA_ = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function xlsxCrc32_(u8){ let c = 0xFFFFFFFF; for(let i = 0; i < u8.length; i++) c = XLSX_CRC_TABLA_[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function xlsxEsc_(s){ return String(s == null ? '' : s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+function xlsxCol_(i){ let s = ''; i++; while(i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function xlsxNombreHoja_(n, usados){
+  let base = String(n || 'Hoja').replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Hoja';
+  let s = base, k = 2;
+  while(usados.has(s.toLowerCase())){ const suf = ` (${k++})`; s = base.slice(0, 31 - suf.length) + suf; }
+  usados.add(s.toLowerCase());
+  return s;
+}
+function xlsxHojaXml_(h){
+  const filas = h.filas.map((f, i) => {
+    const r = i + 1;
+    const celdas = f.celdas.map((v, j) => {
+      const ref = xlsxCol_(j) + r;
+      if(v == null || v === '') return '';
+      if(typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${f.negrita ? 3 : 2}"><v>${v}</v></c>`;
+      if(typeof v === 'object' && v.f) return `<c r="${ref}" s="${f.negrita ? 3 : 2}"><f>${xlsxEsc_(v.f)}</f><v>${Number(v.v) || 0}</v></c>`;
+      return `<c r="${ref}" t="inlineStr" s="${f.negrita ? 1 : 0}"><is><t xml:space="preserve">${xlsxEsc_(v)}</t></is></c>`;
+    }).join('');
+    return `<row r="${r}">${celdas}</row>`;
+  }).join('');
+  const cols = (h.anchos || []).length ? `<cols>${h.anchos.map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${filas}</sheetData></worksheet>`;
+}
+function construirXlsx_(hojas){
+  const usados = new Set();
+  const nombres = hojas.map(h => xlsxNombreHoja_(h.nombre, usados));
+  const enc = new TextEncoder();
+  const archivos = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nombres.map((n, i) => `<sheet name="${xlsxEsc_(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...hojas.map((h, i) => [`xl/worksheets/sheet${i + 1}.xml`, xlsxHojaXml_(h)])
+  ].map(([n, x]) => [enc.encode(n), enc.encode(x)]);
+  // zip: método 0 (sin compresión)
+  const partes = [], central = [];
+  let off = 0;
+  const u16 = v => [v & 0xFF, (v >>> 8) & 0xFF], u32 = v => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+  for(const [nombre, datos] of archivos){
+    const crc = xlsxCrc32_(datos);
+    const comun = [...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(datos.length), ...u32(datos.length), ...u16(nombre.length), ...u16(0)];
+    const local = new Uint8Array([...u32(0x04034b50), ...comun]);
+    partes.push(local, nombre, datos);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...comun, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nombre);
+    off += local.length + nombre.length + datos.length;
+  }
+  const tamCentral = central.reduce((s, p) => s + p.length, 0);
+  const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(archivos.length), ...u16(archivos.length), ...u32(tamCentral), ...u32(off), ...u16(0)]);
+  const todo = [...partes, ...central, fin];
+  const salida = new Uint8Array(todo.reduce((s, p) => s + p.length, 0));
+  let p = 0; for(const t of todo){ salida.set(t, p); p += t.length; }
+  return salida;
+}
+function descargarXlsx_(nombreArchivo, hojas){
+  const blob = new Blob([construirXlsx_(hojas)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombreArchivo;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ===== Dashboard: Montos en UF por encargado (2026-12-08, pedido de Rolando) =====
+// Suma del valor de servicio mensual (UF) de la ficha administrativa de cada cliente, agrupada por encargado.
+// Al hacer clic en un encargado se despliega su facturación por cliente en UF, de mayor a menor (los que no tienen
+// monto cargado van al final), con descarga a Excel. El Dashboard es solo del Administrador (criterio de roles).
+let dashUFAbierto = null;
+function montoUFCliente_(c){ return (typeof c.valorServicioMensual === 'number' && c.valorServicioMensual > 0) ? c.valorServicioMensual : 0; }
+function fmtUF_(v){ return (v || 0).toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function montosUFPorEncargado_(){
+  const grupos = new Map();
+  (state.clientes || []).forEach(c => {
+    const u = c.encargadoId ? (state.usuarios || []).find(x => x.id === c.encargadoId) : null;
+    const k = u ? u.id : '__sin__';
+    if(!grupos.has(k)) grupos.set(k, { id: k, nombre: u ? u.name : 'Sin encargado', sucursal: u ? (u.sucursal || '') : '', clientes: [] });
+    grupos.get(k).clientes.push(c);
+  });
+  const lista = [...grupos.values()];
+  lista.forEach(g => {
+    g.clientes.sort((a, b) => montoUFCliente_(b) - montoUFCliente_(a) || String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+    g.total = g.clientes.reduce((s, c) => s + montoUFCliente_(c), 0);
+    g.conMonto = g.clientes.filter(c => montoUFCliente_(c) > 0).length;
+  });
+  lista.sort((a, b) => (a.id === '__sin__') - (b.id === '__sin__') || b.total - a.total || a.nombre.localeCompare(b.nombre, 'es'));
+  return lista;
+}
+function etiquetaSucursal_(s){ return s === 'Concepcion' ? 'Concepción' : s === 'Ambas' ? 'Ambas' : (s || '—'); }
+function dashAlternarUF(id){ dashUFAbierto = dashUFAbierto === id ? null : id; renderApp(); }
+function dashboardMontosUFContent(){
+  const lista = montosUFPorEncargado_();
+  if(!lista.length) return '';
+  const max = Math.max(1, ...lista.map(g => g.total));
+  const totalGeneral = lista.reduce((s, g) => s + g.total, 0);
+  const idJs = id => String(id).replace(/[^\w-]/g, '');
+  return `
+    <div class="panel uf-enc" style="margin-bottom:32px;">
+      <div class="uf-enc-cab">
+        <div>
+          <h3 class="text-sm font-bold text-gray-700" style="margin:0 0 4px;">Montos en UF por encargado</h3>
+          <p class="text-xs text-gray-400" style="margin:0;">Valor de servicio mensual (UF) de los clientes de cada encargado · total ${fmtUF_(totalGeneral)} UF. Haz clic en un encargado para ver su facturación por cliente.</p>
+        </div>
+        <button type="button" class="btn secondary small" onclick="descargarMontosUF()">Descargar Excel (todos)</button>
+      </div>
+      <div class="uf-enc-lista">
+        ${lista.map(g => {
+          const abierto = dashUFAbierto === g.id;
+          return `
+          <div class="uf-enc-item${abierto ? ' abierto' : ''}">
+            <button type="button" class="uf-enc-fila" aria-expanded="${abierto}" onclick="dashAlternarUF('${idJs(g.id)}')">
+              <span class="uf-enc-nombre">${escapeHtml(g.nombre)}${g.id !== '__sin__' ? ` <span class="uf-enc-suc">${escapeHtml(etiquetaSucursal_(g.sucursal))}</span>` : ''}</span>
+              <span class="uf-enc-n">${g.clientes.length} cliente${g.clientes.length === 1 ? '' : 's'}${g.conMonto < g.clientes.length ? ` · ${g.clientes.length - g.conMonto} sin monto` : ''}</span>
+              <span class="uf-enc-barra"><span style="width:${(g.total / max) * 100}%"></span></span>
+              <span class="uf-enc-total">${fmtUF_(g.total)} UF</span>
+              <span class="uf-enc-chev" aria-hidden="true">${abierto ? '▾' : '▸'}</span>
+            </button>
+            ${abierto ? `
+            <div class="uf-enc-detalle">
+              <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th style="width:44px;">N°</th><th>Cliente</th><th>RUT</th><th>Grupo</th><th>Sucursal</th><th style="text-align:right;">UF mensual</th></tr></thead>
+                <tbody>
+                  ${g.clientes.map((c, i) => `<tr${montoUFCliente_(c) ? '' : ' class="uf-sin"'}><td>${i + 1}</td><td class="client-name">${escapeHtml(c.name || '—')}</td><td class="mono" style="white-space:nowrap;">${escapeHtml(c.rut || '—')}</td><td>${escapeHtml(c.grupo || '—')}</td><td>${escapeHtml(etiquetaSucursal_(c.sucursal))}</td><td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${montoUFCliente_(c) ? fmtUF_(montoUFCliente_(c)) : 'Sin monto'}</td></tr>`).join('')}
+                  <tr class="uf-tot"><td></td><td colspan="4">Total ${escapeHtml(g.nombre)}</td><td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${fmtUF_(g.total)} UF</td></tr>
+                </tbody>
+              </table>
+              </div>
+              <div class="uf-enc-acciones"><button type="button" class="btn small" onclick="descargarMontosUF('${idJs(g.id)}')">Descargar Excel de ${escapeHtml(g.nombre)}</button></div>
+            </div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+function filasClientesUF_(g, conEncargado){
+  return g.clientes.map((c, i) => ({ celdas: [i + 1, ...(conEncargado ? [g.nombre] : []), c.name || '', c.rut || '', c.grupo || '', etiquetaSucursal_(c.sucursal), montoUFCliente_(c) || (conEncargado ? 0 : 'Sin monto')] }));
+}
+function descargarMontosUF(id){
+  const lista = montosUFPorEncargado_();
+  const fecha = todayISO();
+  const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'encargado';
+  if(id){
+    const g = lista.find(x => x.id === id);
+    if(!g) return;
+    const filas = filasClientesUF_(g, false);
+    const n = filas.length;
+    descargarXlsx_(`Montos_UF_${slug(g.nombre)}_${fecha}.xlsx`, [{
+      nombre: g.nombre, anchos: [6, 44, 14, 26, 14, 14],
+      filas: [{ celdas: ['N°', 'Cliente', 'RUT', 'Grupo', 'Sucursal', 'UF mensual'], negrita: true }, ...filas,
+               { celdas: ['', `Total ${g.nombre}`, '', '', '', { f: `SUM(F2:F${n + 1})`, v: g.total }], negrita: true }]
+    }]);
+    return;
+  }
+  const resumen = lista.map(g => ({ celdas: [g.nombre, g.id === '__sin__' ? '' : etiquetaSucursal_(g.sucursal), g.clientes.length, g.conMonto, g.total] }));
+  const total = lista.reduce((s, g) => s + g.total, 0);
+  const detalle = lista.flatMap(g => filasClientesUF_(g, true));
+  detalle.forEach((f, i) => { f.celdas[0] = i + 1; });
+  descargarXlsx_(`Montos_UF_por_encargado_${fecha}.xlsx`, [
+    { nombre: 'Resumen', anchos: [34, 14, 12, 12, 14], filas: [
+      { celdas: ['Encargado', 'Sucursal', 'Clientes', 'Con monto', 'Total UF'], negrita: true }, ...resumen,
+      { celdas: ['Total', '', lista.reduce((s, g) => s + g.clientes.length, 0), lista.reduce((s, g) => s + g.conMonto, 0), { f: `SUM(E2:E${resumen.length + 1})`, v: total }], negrita: true }] },
+    { nombre: 'Detalle por cliente', anchos: [6, 30, 44, 14, 26, 14, 14], filas: [
+      { celdas: ['N°', 'Encargado', 'Cliente', 'RUT', 'Grupo', 'Sucursal', 'UF mensual'], negrita: true }, ...detalle] }
+  ]);
 }
 
 /* ---------------- FACTURACIÓN (Tailwind) ---------------- */
