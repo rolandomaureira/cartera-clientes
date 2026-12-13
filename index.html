@@ -209,6 +209,85 @@
   .nf-acciones{display:flex;gap:10px;align-items:center;margin-top:10px;}
   .nf-secundarias{margin-top:8px;}
   .nf-nota{font-size:0.75rem;color:var(--text-3);padding:12px 8px 4px;border-top:1px solid var(--line);margin-top:10px;}
+  /* ===== Agenda de Eduardo: calendario grande (2026-12-13) ===== */
+  .ag-barra{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 14px;}
+  .ag-nav{display:flex;align-items:center;gap:10px;}
+  .ag-titulo{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-0.01em;min-width:200px;text-align:center;color:var(--ink);}
+  .ag-flecha{width:36px;height:36px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;}
+  .ag-flecha:hover{background:var(--paper-2);}
+  .ag-herramientas{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .ag-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-control);overflow:hidden;background:var(--surface);}
+  .ag-seg button{border:0;background:transparent;color:var(--text-2);padding:7px 16px;font:inherit;font-size:0.8125rem;font-weight:500;cursor:pointer;}
+  .ag-seg button.activo{background:var(--accent-bg);color:var(--on-accent);}
+  .ag-check{display:flex;align-items:center;gap:7px;font-size:0.8125rem;color:var(--text-2);cursor:pointer;}
+  .ag-cuerpo{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+  .ag-calendario{flex:1 1 640px;min-width:0;}
+  .ag-lateral{flex:0 0 320px;display:flex;flex-direction:column;gap:16px;}
+  @media (max-width:1100px){ .ag-lateral{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;} .ag-lateral .ag-panel{flex:1 1 300px;} }
+  .ag-cab-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);text-align:center;}
+  .ag-grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+  .ag-celda{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:122px;padding:6px 6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,box-shadow .15s,background .15s;}
+  .ag-celda:hover{border-color:var(--line-strong);box-shadow:0 2px 8px rgba(10,26,115,0.08);}
+  .ag-celda.ag-fds{background:var(--paper-2);}
+  .ag-celda.ag-fuera{opacity:0.5;}
+  .ag-celda.ag-sel{border-color:var(--accent-bg);box-shadow:0 0 0 2px var(--accent-bg);}
+  .ag-celda.ag-sobre{border-color:var(--accent-bg);background:var(--accent-bg-suave,var(--paper-2));box-shadow:0 0 0 2px var(--accent-bg) inset;}
+  .ag-celda-cab{display:flex;align-items:center;gap:6px;min-height:26px;}
+  .ag-num{display:flex;align-items:center;gap:6px;flex:1;}
+  .ag-n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:var(--radius-pill);font-size:0.875rem;font-weight:600;color:var(--ink);}
+  .ag-hoy .ag-n{background:var(--accent-bg);color:var(--on-accent);}
+  .ag-nomdia{font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-3);}
+  .ag-feriado{font-size:0.6875rem;color:var(--danger);font-weight:600;}
+  .ag-mas{opacity:0;border:0;background:var(--paper-2);color:var(--text-2);width:24px;height:24px;border-radius:var(--radius-pill);font-size:1rem;line-height:1;cursor:pointer;padding:0 0 2px;transition:opacity .15s;}
+  .ag-celda:hover .ag-mas,.ag-celda:focus-within .ag-mas,.ag-mas:focus-visible{opacity:1;}
+  .ag-mas:hover{background:var(--accent-bg);color:var(--on-accent);}
+  @media (hover:none){ .ag-mas{opacity:1;} }
+  .ag-eventos{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .ag-chip{display:flex;align-items:baseline;gap:5px;flex-wrap:nowrap;width:100%;text-align:left;border:0;border-radius:7px;padding:3px 7px;font:inherit;font-size:0.75rem;line-height:1.3;min-width:0;overflow:hidden;}
+  .ag-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto;}
+  .ag-chip small{flex:1 0 100%;font-size:0.6875rem;opacity:0.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ag-chip b{font-weight:600;font-variant-numeric:tabular-nums;}
+  .ag-mia{background:var(--accent-bg);color:var(--on-accent);cursor:grab;}
+  .ag-mia:hover{filter:brightness(1.12);}
+  .ag-mia:active{cursor:grabbing;}
+  .ag-equipo{background:var(--paper-2);color:var(--ink);border:1px solid var(--line-strong);cursor:pointer;}
+  .ag-plazo{padding:2px 7px;font-weight:500;background:transparent;border:1px dashed var(--line-strong);color:var(--text-2);align-items:center;}
+  .ag-plazo .ag-punto{flex:0 0 auto;margin-right:0;}
+  .ag-celda-semana .ag-plazo{flex-wrap:nowrap;}
+  .ag-pasada{opacity:0.6;}
+  .ag-arrastrando{opacity:0.4;}
+  .ag-resto{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:0.6875rem;font-weight:600;text-align:left;padding:1px 6px;cursor:pointer;}
+  .ag-resto:hover{text-decoration:underline;}
+  .ag-grilla-semana{gap:8px;}
+  .ag-celda-semana{min-height:380px;}
+  .ag-celda-semana .ag-chip{padding:6px 8px;font-size:0.8125rem;flex-wrap:wrap;}
+  .ag-ayuda{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:12px;font-size:0.75rem;color:var(--text-2);}
+  .ag-punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  .ag-p-mia{background:var(--accent-bg);}
+  .ag-p-equipo{background:var(--paper-2);border:1px solid var(--line-strong);}
+  .ag-tip{margin-top:8px;font-size:0.75rem;color:var(--text-3);}
+  .ag-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;}
+  .ag-panel-rel{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);}
+  .ag-panel-fecha{font-size:1.25rem;font-weight:600;color:var(--ink);margin:2px 0 12px;letter-spacing:-0.01em;}
+  .ag-panel-tit{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:8px;}
+  .ag-panel-lista{display:flex;flex-direction:column;gap:8px;}
+  .ag-vacio{font-size:0.8125rem;color:var(--text-3);padding:10px 0;}
+  .ag-det{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:0.8125rem;color:var(--ink);background:var(--paper-2);border:0;border-radius:10px;padding:10px 12px;width:100%;}
+  .ag-det small{display:block;color:var(--text-2);font-size:0.75rem;margin-top:2px;}
+  .ag-det-reu{cursor:pointer;}
+  .ag-det-reu:hover{background:var(--line);}
+  .ag-hora{font-variant-numeric:tabular-nums;font-weight:600;min-width:44px;color:var(--accent-bg);}
+  :root[data-tema="oscuro"] .ag-hora{color:#B4C4F8;}
+  .ag-det-cuerpo{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;}
+  .ag-etq{font-weight:600;}
+  .ag-prox{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;font-size:0.875rem;color:var(--on-accent);background:var(--accent-bg);border:0;border-radius:12px;padding:12px 14px;cursor:pointer;}
+  .ag-prox:hover{filter:brightness(1.12);}
+  .ag-prox small{opacity:0.85;font-size:0.75rem;}
+  .ag-prox-cuando{font-size:0.75rem;opacity:0.85;font-weight:600;}
+  .ag-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center;}
+  .ag-stats b{display:block;font-size:1.5rem;font-weight:600;color:var(--ink);line-height:1.1;}
+  .ag-stats span{font-size:0.6875rem;color:var(--text-3);}
+  @media (max-width:700px){ .ag-celda{min-height:76px;} .ag-chip{font-size:0.6875rem;padding:2px 4px;} .ag-titulo{min-width:0;font-size:1.25rem;} .ag-grilla-semana{grid-template-columns:1fr;} .ag-celda-semana{min-height:0;} }
 
   /* Dashboard: Montos en UF por encargado */
   .uf-enc-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;flex-wrap:wrap;}
@@ -7144,40 +7223,314 @@ async function quitarArchivoReunion(reunionId, index){ return quitarArchivoConDe
 // general (calendarioMiniGrid/tareasSemanaLista) — esto solo la destaca
 // aparte. Visible solo para Eduardo, Administrador y Contabilidad (ver
 // construirGruposNav).
+// ===== Agenda de Eduardo: calendario grande e interactivo (2026-12-13) =====
+// Vista Mes / Semana, día seleccionado con su detalle, arrastrar una reunión a otro día para moverla
+// (con «Deshacer»), clic en un día vacío para agendar, plazos tributarios y reuniones del equipo opcionales.
+let agendaEdMes = null;        // 'YYYY-MM' del mes que se mira
+let agendaEdVista = 'mes';     // 'mes' | 'semana'
+let agendaEdDia = null;        // día seleccionado 'YYYY-MM-DD'
+let agendaEdEquipo = false;    // mostrar también plazos tributarios y reuniones del equipo
+let agendaEdArrastrando = null;
+
+function agendaEdLunesDe_(iso){
+  const dow = new Date(iso + 'T00:00:00Z').getUTCDay();
+  return sumarDias(iso, -((dow + 6) % 7));
+}
+function agendaEdHoraNum_(h){ return h || '99:99'; }
+
+// Eventos entre dos fechas (inclusive): reuniones de Eduardo siempre; plazos y reuniones del equipo si está activado.
+function agendaEdEventos_(desde, hasta){
+  const out = [];
+  (state.reuniones || []).forEach(r => {
+    if(!r.fecha || r.fecha < desde || r.fecha > hasta) return;
+    const mia = r.agendaDe === EDUARDO_ID;
+    if(!mia && !agendaEdEquipo) return;
+    out.push({ fecha: r.fecha, hora: r.hora || '', clase: mia ? 'mia' : 'equipo', id: r.id, titulo: r.lugar || 'Sin lugar', sub: r.conQuien || '', r });
+  });
+  if(agendaEdEquipo){
+    const meses = new Set();
+    for(let f = desde; f <= hasta; f = sumarDias(f, 7)) meses.add(f.slice(0,7));
+    meses.add(hasta.slice(0,7));
+    meses.forEach(ym => {
+      const [yy, mm] = ym.split('-').map(Number);
+      eventosTributariosDelMes(yy, mm).forEach(e => {
+        if(e.fecha >= desde && e.fecha <= hasta) out.push({ fecha: e.fecha, hora: '', clase: 'plazo', tipo: e.tipo, titulo: e.label, sub: '' });
+      });
+    });
+  }
+  return out.sort((a, b) => a.fecha.localeCompare(b.fecha) || agendaEdHoraNum_(a.hora).localeCompare(agendaEdHoraNum_(b.hora)));
+}
+
+function agendaEdRefrescar_(){
+  const raiz = document.getElementById('agendaEdRaiz');
+  if(!raiz){ renderApp(); return; }
+  const a = document.activeElement;
+  const fecha = (a && a.classList && a.classList.contains('ag-celda')) ? a.getAttribute('data-fecha') : null;
+  raiz.innerHTML = agendaEdInterior_();
+  if(fecha){ const c = raiz.querySelector(`.ag-celda[data-fecha="${fecha}"]`); if(c) c.focus(); }
+}
+function agendaEdIrMes(delta){
+  const [y, m] = agendaEdMes.split('-').map(Number);
+  let ny = y, nm = m + delta;
+  if(nm < 1){ nm = 12; ny--; } else if(nm > 12){ nm = 1; ny++; }
+  agendaEdMes = `${ny}-${String(nm).padStart(2,'0')}`;
+  agendaEdDia = null;
+  agendaEdRefrescar_();
+}
+function agendaEdIrSemana(delta){
+  const base = agendaEdLunesDe_(agendaEdDia || todayISO());
+  agendaEdDia = sumarDias(base, delta * 7);
+  agendaEdMes = agendaEdDia.slice(0,7);
+  agendaEdRefrescar_();
+}
+function agendaEdAnterior(){ agendaEdVista === 'semana' ? agendaEdIrSemana(-1) : agendaEdIrMes(-1); }
+function agendaEdSiguiente(){ agendaEdVista === 'semana' ? agendaEdIrSemana(1) : agendaEdIrMes(1); }
+function agendaEdHoy(){ agendaEdDia = todayISO(); agendaEdMes = agendaEdDia.slice(0,7); agendaEdRefrescar_(); }
+function agendaEdCambiarVista(v){
+  agendaEdVista = v;
+  if(v === 'semana' && !agendaEdDia) agendaEdDia = (agendaEdMes === todayISO().slice(0,7)) ? todayISO() : agendaEdMes + '-01';
+  agendaEdRefrescar_();
+}
+function agendaEdAlternarEquipo(on){ agendaEdEquipo = !!on; agendaEdRefrescar_(); }
+function agendaEdElegirDia(iso){
+  agendaEdDia = iso;
+  if(agendaEdVista === 'mes' && iso.slice(0,7) !== agendaEdMes) agendaEdMes = iso.slice(0,7);
+  agendaEdRefrescar_();
+}
+function agendaEdAgendar(iso){ abrirReunionModal(iso, true); }
+
+// Arrastrar y soltar para cambiar la fecha de una reunión de Eduardo.
+function agendaEdInicioArrastre(ev, id){
+  agendaEdArrastrando = id;
+  try{ ev.dataTransfer.setData('text/plain', id); ev.dataTransfer.effectAllowed = 'move'; }catch(e){}
+  ev.currentTarget.classList.add('ag-arrastrando');
+}
+function agendaEdFinArrastre(ev){
+  agendaEdArrastrando = null;
+  ev.currentTarget.classList.remove('ag-arrastrando');
+  document.querySelectorAll('.ag-sobre').forEach(el => el.classList.remove('ag-sobre'));
+}
+function agendaEdSobre(ev, el){
+  if(!agendaEdArrastrando) return;
+  ev.preventDefault();
+  try{ ev.dataTransfer.dropEffect = 'move'; }catch(e){}
+  el.classList.add('ag-sobre');
+}
+function agendaEdFuera(el){ el.classList.remove('ag-sobre'); }
+async function agendaEdSoltar(ev, iso){
+  ev.preventDefault();
+  document.querySelectorAll('.ag-sobre').forEach(el => el.classList.remove('ag-sobre'));
+  const id = agendaEdArrastrando || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
+  agendaEdArrastrando = null;
+  const r = (state.reuniones || []).find(x => x.id === id);
+  if(!r || r.agendaDe !== EDUARDO_ID || r.fecha === iso) return;
+  const antes = r.fecha;
+  r.fecha = iso;
+  agendaEdDia = iso;
+  await saveReuniones();
+  agendaEdRefrescar_();
+  const fmt = f => `${f.slice(8,10)}/${f.slice(5,7)}`;
+  mostrarToastAccion(`Reunión movida del ${fmt(antes)} al ${fmt(iso)}.`, 'Deshacer', async () => {
+    const x = (state.reuniones || []).find(y => y.id === id);
+    if(!x) return;
+    x.fecha = antes;
+    agendaEdDia = antes;
+    await saveReuniones();
+    agendaEdRefrescar_();
+  });
+}
+
+function agendaEdChip_(e, compacto){
+  const hora = e.hora ? `<b>${escapeHtml(e.hora)}</b> ` : '';
+  if(e.clase === 'plazo'){
+    return `<div class="ag-chip ag-plazo" title="${escapeAttr('Plazo: ' + e.titulo)}"><i class="ag-punto" style="${CALENDARIO_COLOR_TIPO[e.tipo] || ''}"></i><span>${escapeHtml(e.titulo)}</span></div>`;
+  }
+  const pasada = e.fecha < todayISO() ? ' ag-pasada' : '';
+  const titulo = `${e.hora ? e.hora + ' · ' : ''}${e.titulo}${e.sub ? ' — ' + e.sub : ''}`;
+  if(e.clase === 'mia'){
+    return `<button type="button" class="ag-chip ag-mia${pasada}" draggable="true" ondragstart="agendaEdInicioArrastre(event,'${e.id}')" ondragend="agendaEdFinArrastre(event)" onclick="event.stopPropagation(); verReunion('${e.id}')" title="${escapeAttr(titulo)}">${hora}<span>${escapeHtml(e.titulo)}</span>${(!compacto && e.sub) ? `<small>${escapeHtml(e.sub)}</small>` : ''}</button>`;
+  }
+  return `<button type="button" class="ag-chip ag-equipo${pasada}" onclick="event.stopPropagation(); verReunion('${e.id}')" title="${escapeAttr('Equipo: ' + titulo)}">${hora}<span>${escapeHtml(e.titulo)}</span></button>`;
+}
+
+function agendaEdCelda_(iso, eventos, opc){
+  const hoy = todayISO();
+  const esHoy = iso === hoy;
+  const fuera = opc.mesRef && iso.slice(0,7) !== opc.mesRef;
+  const fds = esFinDeSemana(iso);
+  const feriado = festivosChile(+iso.slice(0,4)).has(iso);
+  const max = opc.max;
+  const visibles = eventos.slice(0, max);
+  const resto = eventos.length - visibles.length;
+  const cls = ['ag-celda', opc.semana ? 'ag-celda-semana' : '', fuera ? 'ag-fuera' : '', (fds || feriado) ? 'ag-fds' : '', iso === agendaEdDia ? 'ag-sel' : '', esHoy ? 'ag-hoy' : ''].filter(Boolean).join(' ');
+  const nombreDia = opc.semana ? `<span class="ag-nomdia">${DIAS_SEMANA_CORTO[(new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7]}</span>` : '';
+  return `
+    <div class="${cls}" data-fecha="${iso}" role="button" tabindex="0" data-clic onclick="agendaEdElegirDia('${iso}')" ondblclick="agendaEdAgendar('${iso}')"
+         ondragover="agendaEdSobre(event,this)" ondragleave="agendaEdFuera(this)" ondrop="agendaEdSoltar(event,'${iso}')"
+         aria-label="${escapeAttr(iso + ': ' + eventos.length + ' evento(s)')}">
+      <div class="ag-celda-cab">
+        <span class="ag-num">${nombreDia}<span class="ag-n">${+iso.slice(8,10)}</span></span>
+        ${feriado ? '<span class="ag-feriado">Feriado</span>' : ''}
+        <button type="button" class="ag-mas" title="Agendar reunión el ${iso.slice(8,10)}/${iso.slice(5,7)}" aria-label="Agendar reunión" onclick="event.stopPropagation(); agendaEdAgendar('${iso}')">+</button>
+      </div>
+      <div class="ag-eventos">
+        ${visibles.map(e => agendaEdChip_(e, !opc.semana)).join('')}
+        ${resto > 0 ? `<button type="button" class="ag-resto" onclick="event.stopPropagation(); agendaEdElegirDia('${iso}')">+${resto} más</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function agendaEdVistaMes_(){
+  const [y, m] = agendaEdMes.split('-').map(Number);
+  const primero = `${agendaEdMes}-01`;
+  const inicio = agendaEdLunesDe_(primero);
+  const ultimo = `${agendaEdMes}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2,'0')}`;
+  const fin = sumarDias(agendaEdLunesDe_(ultimo), 6);
+  const eventos = agendaEdEventos_(inicio, fin);
+  const porDia = {};
+  eventos.forEach(e => (porDia[e.fecha] = porDia[e.fecha] || []).push(e));
+  const celdas = [];
+  for(let f = inicio; f <= fin; f = sumarDias(f, 1)) celdas.push(agendaEdCelda_(f, porDia[f] || [], { mesRef: agendaEdMes, max: 3 }));
+  return `
+    <div class="ag-cab-semana">${DIAS_SEMANA_CORTO.map((d, i) => `<div${i > 4 ? ' class="ag-fds-t"' : ''}>${d}</div>`).join('')}</div>
+    <div class="ag-grilla">${celdas.join('')}</div>`;
+}
+
+function agendaEdVistaSemana_(){
+  const lunes = agendaEdLunesDe_(agendaEdDia || todayISO());
+  const domingo = sumarDias(lunes, 6);
+  const eventos = agendaEdEventos_(lunes, domingo);
+  const porDia = {};
+  eventos.forEach(e => (porDia[e.fecha] = porDia[e.fecha] || []).push(e));
+  const celdas = [];
+  for(let i = 0; i < 7; i++){
+    const f = sumarDias(lunes, i);
+    celdas.push(agendaEdCelda_(f, porDia[f] || [], { semana: true, max: 12 }));
+  }
+  return `<div class="ag-grilla ag-grilla-semana">${celdas.join('')}</div>`;
+}
+
+function agendaEdTituloPeriodo_(){
+  if(agendaEdVista === 'semana'){
+    const lunes = agendaEdLunesDe_(agendaEdDia || todayISO());
+    const dom = sumarDias(lunes, 6);
+    const f = x => `${+x.slice(8,10)} ${MESES_NOMBRE[+x.slice(5,7) - 1].toLowerCase()}`;
+    return `${f(lunes)} – ${f(dom)} ${dom.slice(0,4)}`;
+  }
+  return mesLabel(agendaEdMes);
+}
+
+function agendaEdPanelDia_(){
+  const hoy = todayISO();
+  const dia = agendaEdDia || ((agendaEdMes === hoy.slice(0,7)) ? hoy : `${agendaEdMes}-01`);
+  const eventos = agendaEdEventos_(dia, dia);
+  const d = new Date(dia + 'T00:00:00Z');
+  const larga = d.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' });
+  const dist = diasHasta_(hoy, dia);
+  const rel = dist === 0 ? 'Hoy' : dist === 1 ? 'Mañana' : dist === -1 ? 'Ayer' : dist > 0 ? `En ${dist} días` : `Hace ${-dist} días`;
+  const detalle = e => {
+    if(e.clase === 'plazo') return `<div class="ag-det"><span class="ag-punto" style="${CALENDARIO_COLOR_TIPO[e.tipo] || ''}"></span><div><b>${escapeHtml(e.titulo)}</b><small>Plazo tributario</small></div></div>`;
+    const r = e.r;
+    const nombres = (r.participantes || []).map(id => (state.usuarios.find(u => u.id === id) || {}).name).filter(Boolean);
+    return `
+      <button type="button" class="ag-det ag-det-reu" onclick="verReunion('${e.id}')">
+        <span class="ag-hora">${escapeHtml(e.hora || '—')}</span>
+        <span class="ag-det-cuerpo">
+          <b>${escapeHtml(e.titulo)}</b>
+          ${e.sub ? `<small>Con ${escapeHtml(e.sub)}</small>` : ''}
+          ${r.temas ? `<small>${escapeHtml(r.temas)}</small>` : ''}
+          ${nombres.length ? `<small>👥 ${escapeHtml(nombres.join(', '))}</small>` : ''}
+          ${e.clase === 'equipo' ? '<small class="ag-etq">Reunión del equipo</small>' : ''}
+        </span>
+      </button>`;
+  };
+  return `
+    <div class="ag-panel">
+      <div class="ag-panel-rel">${rel}</div>
+      <div class="ag-panel-fecha">${escapeHtml(larga.charAt(0).toUpperCase() + larga.slice(1))}</div>
+      <div class="ag-panel-lista">
+        ${eventos.length ? eventos.map(detalle).join('') : '<div class="ag-vacio">Sin reuniones este día.</div>'}
+      </div>
+      <button type="button" class="btn small" style="width:100%;margin-top:10px;" onclick="agendaEdAgendar('${dia}')">+ Agendar en este día</button>
+    </div>`;
+}
+
+function agendaEdResumen_(){
+  const hoy = todayISO();
+  const todas = (state.reuniones || []).filter(r => r.agendaDe === EDUARDO_ID && r.fecha)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || ''));
+  const prox = todas.find(r => r.fecha >= hoy);
+  const delMes = todas.filter(r => r.fecha.startsWith(agendaEdMes)).length;
+  const semana = (() => { const l = agendaEdLunesDe_(hoy); const d = sumarDias(l, 6); return todas.filter(r => r.fecha >= l && r.fecha <= d).length; })();
+  let proxHtml = '<div class="ag-vacio">No hay reuniones próximas agendadas.</div>';
+  if(prox){
+    const dist = diasHasta_(hoy, prox.fecha);
+    const cuando = dist === 0 ? 'Hoy' : dist === 1 ? 'Mañana' : `En ${dist} días`;
+    proxHtml = `
+      <button type="button" class="ag-prox" onclick="verReunion('${prox.id}')">
+        <span class="ag-prox-cuando">${cuando} · ${prox.fecha.slice(8,10)}/${prox.fecha.slice(5,7)} ${escapeHtml(prox.hora || '')}</span>
+        <b>${escapeHtml(prox.lugar || 'Sin lugar')}</b>
+        ${prox.conQuien ? `<small>Con ${escapeHtml(prox.conQuien)}</small>` : ''}
+      </button>`;
+  }
+  return `
+    <div class="ag-panel">
+      <div class="ag-panel-tit">Próxima reunión</div>
+      ${proxHtml}
+      <div class="ag-stats">
+        <div><b>${semana}</b><span>esta semana</span></div>
+        <div><b>${delMes}</b><span>en ${escapeHtml(MESES_NOMBRE[+agendaEdMes.slice(5,7) - 1].toLowerCase())}</span></div>
+        <div><b>${todas.filter(r => r.fecha >= hoy).length}</b><span>por venir</span></div>
+      </div>
+    </div>`;
+}
+
+function agendaEdInterior_(){
+  return `
+    <div class="ag-barra">
+      <div class="ag-nav">
+        <button type="button" class="ag-flecha" onclick="agendaEdAnterior()" aria-label="${agendaEdVista === 'semana' ? 'Semana anterior' : 'Mes anterior'}">‹</button>
+        <h3 class="ag-titulo">${escapeHtml(agendaEdTituloPeriodo_())}</h3>
+        <button type="button" class="ag-flecha" onclick="agendaEdSiguiente()" aria-label="${agendaEdVista === 'semana' ? 'Semana siguiente' : 'Mes siguiente'}">›</button>
+        <button type="button" class="btn secondary small" onclick="agendaEdHoy()">Hoy</button>
+      </div>
+      <div class="ag-herramientas">
+        <div class="ag-seg" role="group" aria-label="Vista">
+          <button type="button" class="${agendaEdVista === 'mes' ? 'activo' : ''}" onclick="agendaEdCambiarVista('mes')" aria-pressed="${agendaEdVista === 'mes'}">Mes</button>
+          <button type="button" class="${agendaEdVista === 'semana' ? 'activo' : ''}" onclick="agendaEdCambiarVista('semana')" aria-pressed="${agendaEdVista === 'semana'}">Semana</button>
+        </div>
+        <label class="ag-check"><input type="checkbox" ${agendaEdEquipo ? 'checked' : ''} onchange="agendaEdAlternarEquipo(this.checked)"> Mostrar plazos y reuniones del equipo</label>
+      </div>
+    </div>
+    <div class="ag-cuerpo">
+      <div class="ag-calendario">
+        ${agendaEdVista === 'semana' ? agendaEdVistaSemana_() : agendaEdVistaMes_()}
+        <div class="ag-ayuda">
+          <span><span class="ag-punto ag-p-mia"></span> Reunión de Eduardo (arrástrala a otro día para moverla)</span>
+          ${agendaEdEquipo ? '<span><span class="ag-punto ag-p-equipo"></span> Reunión del equipo</span>' + CALENDARIO_LEYENDA.filter(x => ['f29','acuse','cotizaciones','renta'].includes(x[0])).map(([t, l]) => `<span><span class="ag-punto" style="${CALENDARIO_COLOR_TIPO[t]}"></span> ${l}</span>`).join('') : ''}
+        </div>
+        <div class="ag-tip">Un clic en un día muestra su detalle · doble clic o el botón + agenda una reunión · en la vista Semana ves el detalle de cada reunión.</div>
+      </div>
+      <aside class="ag-lateral">
+        ${agendaEdPanelDia_()}
+        ${agendaEdResumen_()}
+      </aside>
+    </div>`;
+}
+
 function agendaEduardoContent(){
   const hoy = todayISO();
-  const reunionesEduardo = (state.reuniones||[])
-    .filter(r => r.agendaDe === EDUARDO_ID)
-    .sort((a,b) => a.fecha.localeCompare(b.fecha) || (a.hora||'').localeCompare(b.hora||''));
-  const proximas = reunionesEduardo.filter(r => r.fecha >= hoy);
-  const pasadas = reunionesEduardo.filter(r => r.fecha < hoy).reverse();
-
-  const fila = r => `
-    <div role="button" tabindex="0" data-clic onclick="verReunion('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;">
-      <div class="chip sm chip-blue">${ICONS_DOC.calendar}</div>
-      <span class="mono" style="min-width:76px;color:var(--text-3);font-size:0.75rem;">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)} · ${escapeHtml(r.hora||'')}</span>
-      <span style="flex:1;">
-        <b>${escapeHtml(r.lugar||'Sin lugar')}</b>${r.conQuien ? ` — ${escapeHtml(r.conQuien)}` : ''}
-      </span>
-    </div>
-  `;
-
+  if(!agendaEdMes) agendaEdMes = hoy.slice(0,7);
+  if(!agendaEdDia && agendaEdMes === hoy.slice(0,7)) agendaEdDia = hoy;
   return `
     <div class="main-head">
       <div>
         <h2 class="display">Agenda de Eduardo</h2>
         <div class="meta">Reuniones personales de Eduardo Llanos, aparte del calendario general del equipo.</div>
       </div>
-      <button class="btn" onclick="abrirReunionModal(null, true)">+ Agendar reunión</button>
+      <button class="btn" onclick="abrirReunionModal(agendaEdDia, true)">+ Agendar reunión</button>
     </div>
-    <div style="max-width:640px;">
-      <h4 style="margin:18px 0 8px;">Próximas</h4>
-      ${proximas.length ? proximas.map(fila).join('') : '<div class="empty-state" style="padding:16px;"><div>Sin reuniones próximas agendadas.</div></div>'}
-      ${pasadas.length ? `
-        <h4 style="margin:22px 0 8px;">Pasadas</h4>
-        ${pasadas.map(fila).join('')}
-      ` : ''}
-    </div>
+    <div id="agendaEdRaiz">${agendaEdInterior_()}</div>
   `;
 }
 
