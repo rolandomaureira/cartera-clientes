@@ -2669,7 +2669,7 @@ const ACCESO_TABS = {
   'pendientes-tax': 'ADM TAX',
   'clientes-tax': 'ADM TAX',
   'trabajos-especiales': 'ADM CON TAX ENC ASI REM',
-  'agenda-eduardo': 'ADM',
+  'agenda-eduardo': 'ADM CON TAX', // Contabilidad (Temuco y Concepción) y TAX, a pedido de Rolando 2026-12-13
   'cartera': 'ADM CON TAX ENC ASI REM',
   'obligaciones': 'ADM CON TAX ENC ASI REM',
   'f29': 'ADM CON TAX ENC ASI REM',
@@ -2803,6 +2803,7 @@ function construirGruposNav(){
       { key:'gestion', label:'Gestión', icon: NAV_ICONS.list, tabs: [
         {tab:'requerimientos', label:'Requerimientos'},
         ...(esRolTax(currentUser.rol) ? [{tab:'pendientes-tax', label:'Pendientes TAX'}] : []),
+        ...(esRolTax(currentUser.rol) ? [{tab:'agenda-eduardo', label:'Agenda de Eduardo'}] : []),
       ]},
       { key:'cartera', label:'Cartera', icon: NAV_ICONS.folder, tabs: [
         {tab:'cartera', label:'Cartera de Clientes'},
@@ -7119,7 +7120,7 @@ function renderReunionModal(){
             `).join('') || '<span style="font-size:0.8125rem;color:var(--text-3);">No hay usuarios disponibles.</span>'}
           </div>
         </div>
-        ${(currentUser.id === EDUARDO_ID || currentUser.isAdmin) ? `
+        ${(currentUser.id === EDUARDO_ID || currentUser.isAdmin || (reunionModalAgendaEduardoDefault && puedeVerTab('agenda-eduardo'))) ? `
           <label style="display:flex;align-items:center;gap:8px;font-size:0.8125rem;margin-bottom:14px;cursor:pointer;">
             <input type="checkbox" id="reunAgendaEduardo" ${reunionModalAgendaEduardoDefault ? 'checked' : ''}> ¿Es agenda personal de Eduardo?
           </label>
@@ -14951,6 +14952,7 @@ function encargadoLayout(){
     : activeTab === 'inicio' ? inicioContent()
     : activeTab === 'requerimientos' ? requerimientosContent()
     : activeTab === 'pendientes-tax' ? pendientesTaxContent()
+    : activeTab === 'agenda-eduardo' ? agendaEduardoContent()
     : activeTab === 'clientes-tax' ? clientesTaxContent()
     : activeTab === 'mallas-societarias' ? mallasSocietariasContent()
     : activeTab === 'obligaciones' ? obligacionesContent(verTodo)
