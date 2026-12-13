@@ -12121,6 +12121,7 @@ function facturacionContent(){
           <select onchange="flushPendingSaves(); clearBulkSelections(); facturacionMes=this.value; tablePage=1; renderApp();">
             ${meses.map(m => `<option value="${m}" ${m===mes?'selected':''}>${mesLabel(m)}</option>`).join('')}
           </select>
+          ${esRolAdmin(currentUser.rol) ? `<button onclick="abrirImportarFacturacion()" class="btn secondary">Importar facturación (Excel)</button>` : ''}
           ${isAdmin ? `<button onclick="exportarFacturacionCSV('${mes}')" class="btn secondary">Exportar CSV</button>` : ''}
         </div>
       </div>
@@ -13399,6 +13400,286 @@ function exportarCarteraCSV(){
     rows.push([c.name, c.rut, c.clave, enc, c.sucursal||'', c.regimenTributario||'', c.representanteLegal||'', c.actividadEconomica||'', c.codigoActividadEconomica||'', c.valorServicioMensual!=null?c.valorServicioMensual:'']);
   });
   descargarCSV(`cartera_clientes_${todayISO()}.csv`, rows);
+}
+
+// ===== Importar facturación (Excel) — Facturación del mes por sucursal (2026-12-13, pedido de Rolando) =====
+// Lee un Excel de facturas del mes (columnas Cliente · RUT · monto en UF bajo la fecha del mes, y una fila TOTAL),
+// busca cada cliente por RUT (aunque venga con comas o sin puntos) o, si no hay RUT o no calza, por nombre, y muestra
+// una vista previa. Al aplicar, cada cliente encontrado queda con facturacion[mes] = { montoUF, estado:'Facturado' }
+// y, si se marca, se completa su valor mensual (UF) de la ficha SOLO donde está vacío. Solo el Administrador.
+let impFac = null;
+function impFacRootEl_(){
+  let r = document.getElementById('importFacRoot');
+  if(!r){ r = document.createElement('div'); r.id = 'importFacRoot'; document.body.appendChild(r); }
+  return r;
+}
+function dvRutValido_(rutNorm){
+  const m = /^(\d+)-([\dK])$/.exec(rutNorm || '');
+  if(!m) return false;
+  let s = 0, f = 2;
+  for(let i = m[1].length - 1; i >= 0; i--){ s += Number(m[1][i]) * f; f = f === 7 ? 2 : f + 1; }
+  const r = 11 - (s % 11);
+  return (r === 11 ? '0' : r === 10 ? 'K' : String(r)) === m[2];
+}
+function nombreClaveFac_(s){
+  return normTexto(s).replace(/\b(S P A|S A|E I R L|SPA|LTDA|LIMITADA|SA|EIRL|SOCIEDAD|SOC|CIA)\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function serialExcelAMes_(n){
+  if(typeof n !== 'number' || n < 30000 || n > 80000) return null;
+  const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000);
+  return d.toISOString().slice(0, 7);
+}
+function mesDesdeTexto_(txt){
+  const t = normTexto(txt);
+  const anio = (/\b(20\d\d)\b/.exec(t) || [])[1];
+  const i = MESES_NOMBRE.findIndex(m => t.includes(normTexto(m)));
+  return anio && i >= 0 ? `${anio}-${String(i + 1).padStart(2, '0')}` : null;
+}
+// Interpreta las filas de la hoja (arreglo de arreglos) → { mes, lineas:[{fila,nombre,rut,uf}], totalDeclarado, titulo }
+function leerFacturacionDeFilas_(filas){
+  const celda = (r, c) => (filas[r] || [])[c];
+  const txt = v => (v == null ? '' : String(v)).trim();
+  let h = -1, colNombre = -1, colRut = -1;
+  for(let r = 0; r < Math.min(filas.length, 40) && h < 0; r++){
+    (filas[r] || []).forEach((v, c) => {
+      const n = normTexto(v);
+      if(n === 'CLIENTE' || n === 'NOMBRE' || n === 'RAZON SOCIAL') colNombre = colNombre < 0 ? c : colNombre;
+      if(n === 'RUT') colRut = colRut < 0 ? c : colRut;
+    });
+    if(colNombre >= 0 && colRut >= 0) h = r; else { colNombre = -1; colRut = -1; }
+  }
+  if(h < 0) throw new Error('No encontré las columnas «Cliente» y «RUT» en las primeras filas del Excel.');
+  // columna del monto en UF: la que está después del RUT y tiene números en las filas de abajo; si una celda bajo el
+  // encabezado dice «Mensual», esa gana
+  const ancho = Math.max(...filas.map(f => (f || []).length));
+  let colUF = -1, mejor = -1;
+  for(let c = colRut + 1; c < ancho; c++){
+    let numeros = 0;
+    for(let r = h + 1; r < Math.min(filas.length, h + 60); r++) if(typeof celda(r, c) === 'number') numeros++;
+    const marca = /MENSUAL/.test(normTexto(celda(h + 1, c))) ? 1000 : 0;
+    if(numeros + marca > mejor && numeros > 0){ mejor = numeros + marca; colUF = c; }
+  }
+  if(colUF < 0) throw new Error('No encontré la columna con los montos en UF.');
+  const titulo = filas.slice(0, h).map(f => (f || []).map(txt).filter(Boolean).join(' ')).filter(Boolean).join(' ');
+  const mes = serialExcelAMes_(celda(h, colUF)) || (/^\d{4}-\d{2}/.test(txt(celda(h, colUF))) ? txt(celda(h, colUF)).slice(0, 7) : null) || mesDesdeTexto_(titulo);
+  const lineas = []; let totalDeclarado = null;
+  for(let r = h + 1; r < filas.length; r++){
+    const nombre = txt(celda(r, colNombre)); const uf = celda(r, colUF);
+    if(!nombre) continue;
+    if(/^TOTAL\b/.test(normTexto(nombre))){ if(typeof uf === 'number') totalDeclarado = uf; continue; }
+    if(typeof uf === 'number' && uf > 0) lineas.push({ fila: r + 1, nombre, rut: txt(celda(r, colRut)), uf });
+  }
+  return { mes, lineas, totalDeclarado, titulo };
+}
+// Busca cada línea en los clientes y arma el plan (sin tocar nada).
+function planificarFacturacion_(lineas, clientes, mes, sucursalEsperada){
+  const agrega = (m, k, v) => { if(!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  const porRut = new Map(), porCuerpo = new Map(), porNombre = new Map();
+  clientes.forEach(c => {
+    const r = normRut(c.rut);
+    if(r){ agrega(porRut, r, c); agrega(porCuerpo, r.split('-')[0], c); }
+    const n = nombreClaveFac_(c.name);
+    if(n) agrega(porNombre, n, c);
+  });
+  const repetidos = {};
+  lineas.forEach(l => { const r = normRut(l.rut); if(r) repetidos[r] = (repetidos[r] || 0) + 1; });
+  const porCliente = new Map(), noEncontrados = [], pendientes = [];
+  const asignar = (l, c, via, aviso, dudoso) => {
+    if(!porCliente.has(c)) porCliente.set(c, { c, uf: 0, lineas: [], via, aviso, dudoso });
+    const g = porCliente.get(c);
+    g.uf += l.uf; g.lineas.push(l);
+    if(dudoso) g.dudoso = true;
+    if(aviso && !g.aviso) g.aviso = aviso;
+  };
+  // Pasada 1: RUT y nombre exacto. Lo que no calza queda pendiente.
+  lineas.forEach(l => {
+    const r = normRut(l.rut), n = nombreClaveFac_(l.nombre);
+    const dvOk = r ? dvRutValido_(r) : false, repetido = r && repetidos[r] > 1;
+    const porNom = n ? (porNombre.get(n) || []) : [];
+    let cand = [], via = '', aviso = '';
+    if(r && dvOk && !repetido){ cand = porRut.get(r) || []; via = 'RUT'; }
+    if(cand.length > 1){ const f = cand.filter(c => nombreClaveFac_(c.name) === n); if(f.length === 1){ cand = f; via = 'RUT y nombre'; } }
+    if(!cand.length && porNom.length){
+      cand = porNom; via = 'Nombre';
+      aviso = !r ? 'Sin RUT en el Excel' : repetido ? 'El RUT aparece en dos filas del Excel' : !dvOk ? 'RUT con dígito verificador inválido' : 'El RUT no coincide con el del cliente';
+    }
+    if(cand.length === 1) asignar(l, cand[0], via, aviso, false);
+    else if(cand.length > 1) noEncontrados.push({ l, motivo: 'Hay más de un cliente que calza' });
+    else pendientes.push({ l, r, n, dvOk, repetido });
+  });
+  // Pasada 2: coincidencias aproximadas, solo con clientes que ninguna otra línea del Excel haya reclamado
+  // (así «Inmobiliaria Eleva» no se lleva el monto de «Inmobiliaria Eleva Tres»).
+  pendientes.forEach(({ l, r, n, dvOk, repetido }) => {
+    const libres = c => !porCliente.has(c);
+    let cand = [], via = '', aviso = '';
+    if(r && !dvOk && !repetido){
+      const cu = (porCuerpo.get(r.split('-')[0]) || []).filter(libres);
+      if(cu.length === 1){ cand = cu; via = 'RUT (otro dígito verificador)'; aviso = 'Dígito verificador distinto al del cliente'; }
+    }
+    if(!cand.length && n.length >= 8){
+      const ap = clientes.filter(c => { const m = nombreClaveFac_(c.name); return libres(c) && m.length >= 8 && (m.includes(n) || n.includes(m)); });
+      if(ap.length === 1){ cand = ap; via = 'Nombre parecido'; aviso = 'Nombre parecido, no igual: confirmar'; }
+    }
+    if(cand.length === 1) asignar(l, cand[0], via, aviso, true);
+    else noEncontrados.push({ l, motivo: r && repetido ? 'RUT repetido en el Excel y no hay cliente con ese nombre' : 'No hay un cliente con ese RUT ni con ese nombre' });
+  });
+  const items = Array.from(porCliente.values()).map(g => {
+    const f = (g.c.facturacion || {})[mes];
+    g.antes = f ? { montoUF: f.montoUF, estado: f.estado } : null;
+    g.estadoCambio = !f ? 'nuevo' : (Number(f.montoUF) === Number(g.uf.toFixed(4)) && f.estado === 'Facturado') ? 'igual' : 'cambia';
+    g.sinValorMensual = !(typeof g.c.valorServicioMensual === 'number' && g.c.valorServicioMensual > 0);
+    g.otraSucursal = !!(sucursalEsperada && g.c.sucursal && g.c.sucursal !== sucursalEsperada);
+    g.uf = Number(g.uf.toFixed(4));
+    return g;
+  }).sort((a, b) => b.uf - a.uf);
+  return { items, noEncontrados };
+}
+function abrirImportarFacturacion(){
+  if(!currentUser || !esRolAdmin(currentUser.rol)){ showToast('Solo un administrador puede importar facturación.'); return; }
+  impFac = { fase: 'inicio', opts: { facturado: true, completar: true } };
+  renderImportarFacturacion();
+}
+function cerrarImportarFacturacion(){ impFac = null; impFacRootEl_().innerHTML = ''; }
+async function procesarArchivoFacturacion(file){
+  if(!file || !impFac) return;
+  impFac.fase = 'leyendo'; impFac.error = ''; renderImportarFacturacion();
+  try{
+    const filas = await leerXlsxPrimeraHoja(await file.arrayBuffer());
+    const lec = leerFacturacionDeFilas_(filas);
+    if(!lec.lineas.length) throw new Error('El Excel no trae ninguna línea con cliente y monto.');
+    impFac.archivo = file.name; impFac.lec = lec;
+    impFac.mes = lec.mes || (facturacionMes || todayISO().slice(0, 7));
+    impFac.mesDetectado = !!lec.mes;
+    impFac.sucursalEsperada = /temuco/i.test(file.name) ? 'Temuco' : /concepci/i.test(file.name) ? 'Concepcion' : null;
+    replanificarFacturacion_();
+    impFac.fase = 'listo';
+  }catch(e){
+    impFac.fase = 'inicio'; impFac.error = (e && e.message) ? e.message : 'No pude leer el archivo.';
+  }
+  renderImportarFacturacion();
+}
+function replanificarFacturacion_(){
+  const s = impFac;
+  s.plan = planificarFacturacion_(s.lec.lineas, state.clientes, s.mes, s.sucursalEsperada);
+  s.excluidos = new Set(s.plan.items.filter(g => g.dudoso).map(g => g.c.id)); // lo dudoso empieza sin marcar
+}
+function impFacCambiarMes(v){ impFac.mes = v; replanificarFacturacion_(); renderImportarFacturacion(); }
+function impFacMarcar(id, marcado){ if(marcado) impFac.excluidos.delete(id); else impFac.excluidos.add(id); renderImportarFacturacion(); }
+function impFacOpcion(k, v){ impFac.opts[k] = v; renderImportarFacturacion(); }
+function impFacDescargarNoEncontrados(){
+  const s = impFac; if(!s) return;
+  descargarXlsx_(`Facturacion_${s.mes}_no_encontrados.xlsx`, [{ nombre: 'No encontrados', anchos: [8, 44, 16, 12, 56], filas: [
+    { celdas: ['Fila', 'Cliente', 'RUT', 'UF', 'Motivo'], negrita: true },
+    ...s.plan.noEncontrados.map(x => ({ celdas: [x.l.fila, x.l.nombre, x.l.rut, x.l.uf, x.motivo] }))] }]);
+}
+function vistaImportarFacturacion_(s){
+  const it = s.plan.items, inc = it.filter(g => !s.excluidos.has(g.c.id));
+  const ufArchivo = s.lec.lineas.reduce((a, l) => a + l.uf, 0);
+  const ufAplica = inc.reduce((a, g) => a + g.uf, 0);
+  const ufNo = s.plan.noEncontrados.reduce((a, x) => a + x.l.uf, 0);
+  const nuevos = inc.filter(g => g.estadoCambio === 'nuevo').length, cambian = inc.filter(g => g.estadoCambio === 'cambia').length, iguales = inc.filter(g => g.estadoCambio === 'igual').length;
+  const completan = s.opts.completar ? inc.filter(g => g.sinValorMensual).length : 0;
+  const otraSuc = inc.filter(g => g.otraSucursal);
+  const meses = mesesDesdeEnero2026(); if(!meses.includes(s.mes)) meses.push(s.mes);
+  const f = n => fmtUF_(n);
+  const fila = g => `<tr><td><input type="checkbox" aria-label="Incluir" ${s.excluidos.has(g.c.id) ? '' : 'checked'} onchange="impFacMarcar('${idNotifJs_(g.c.id)}', this.checked)"></td><td class="client-name">${escapeHtml(g.c.name || '—')}</td><td style="text-align:right;white-space:nowrap;">${f(g.uf)}</td><td style="font-size:0.75rem;color:var(--text-3);">${escapeHtml(g.via)}${g.aviso ? ' · ' + escapeHtml(g.aviso) : ''}${g.lineas.length > 1 ? ` · ${g.lineas.length} líneas sumadas` : ''}</td></tr>`;
+  const revisar = it.filter(g => g.dudoso || g.aviso || g.lineas.length > 1);
+  const cambios = it.filter(g => g.estadoCambio === 'cambia');
+  return `
+    <p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Archivo: <b>${escapeHtml(s.archivo)}</b> · ${s.lec.lineas.length} líneas · ${f(ufArchivo)} UF${s.lec.totalDeclarado != null ? ` (el total del Excel dice ${f(s.lec.totalDeclarado)} UF${Math.abs(s.lec.totalDeclarado - ufArchivo) < 0.005 ? ', coincide' : ' — no coincide con la suma de las líneas'})` : ''}</p>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;">Mes a cargar
+        <select onchange="impFacCambiarMes(this.value)">${meses.map(m => `<option value="${m}" ${m === s.mes ? 'selected' : ''}>${mesLabel(m)}</option>`).join('')}</select></label>
+      <span style="font-size:0.75rem;color:var(--text-3);">${s.mesDetectado ? 'Mes detectado en el Excel.' : 'No pude detectar el mes en el Excel: elígelo.'}</span>
+    </div>
+    <div class="filter-bar" style="margin-bottom:14px;">
+      <span class="pill" style="background:var(--notif-nueva);color:var(--teal-dark);">Coinciden ${it.length}</span>
+      <span class="pill" style="background:var(--notif-nueva);color:var(--teal-dark);">Se aplicarán ${inc.length} · ${f(ufAplica)} UF</span>
+      <span class="pill" style="background:var(--paper-2);color:var(--text-2);">Nuevos ${nuevos} · Cambian ${cambian} · Iguales ${iguales}</span>
+      ${s.plan.noEncontrados.length ? `<span class="pill" style="background:var(--paper-2);color:var(--danger);">No encontrados ${s.plan.noEncontrados.length} · ${f(ufNo)} UF</span>` : ''}
+    </div>
+    ${otraSuc.length ? `<div class="nf-falta" style="margin-bottom:12px;">${otraSuc.length} de los clientes encontrados figuran en otra sucursal que la del archivo (${s.sucursalEsperada === 'Temuco' ? 'Temuco' : 'Concepción'}): ${escapeHtml(otraSuc.slice(0, 5).map(g => g.c.name).join(', '))}${otraSuc.length > 5 ? '…' : ''}.</div>` : ''}
+    ${revisar.length ? `<details open style="margin-bottom:12px;"><summary style="cursor:pointer;font-weight:600;font-size:0.875rem;">Por revisar (${revisar.length}) <span style="font-weight:400;color:var(--text-3);">— desmarcados: no se cargan</span></summary>
+      <div style="overflow-x:auto;"><table><thead><tr><th></th><th>Cliente del sistema</th><th style="text-align:right;">UF</th><th>Cómo se encontró</th></tr></thead><tbody>${revisar.map(fila).join('')}</tbody></table></div></details>` : ''}
+    ${s.plan.noEncontrados.length ? `<details style="margin-bottom:12px;"><summary style="cursor:pointer;font-weight:600;font-size:0.875rem;">No encontrados en el sistema (${s.plan.noEncontrados.length}) <span style="font-weight:400;color:var(--text-3);">— no se cargan</span></summary>
+      <div style="overflow-x:auto;"><table><thead><tr><th>Fila</th><th>Cliente del Excel</th><th>RUT</th><th style="text-align:right;">UF</th><th>Motivo</th></tr></thead><tbody>${s.plan.noEncontrados.map(x => `<tr><td>${x.l.fila}</td><td class="client-name">${escapeHtml(x.l.nombre)}</td><td class="mono" style="white-space:nowrap;">${escapeHtml(x.l.rut || '—')}</td><td style="text-align:right;">${f(x.l.uf)}</td><td style="font-size:0.75rem;color:var(--text-3);">${escapeHtml(x.motivo)}</td></tr>`).join('')}</tbody></table></div>
+      <button type="button" class="btn secondary small" style="margin-top:8px;" onclick="impFacDescargarNoEncontrados()">Descargar estos en Excel</button></details>` : ''}
+    ${cambios.length ? `<details style="margin-bottom:12px;"><summary style="cursor:pointer;font-weight:600;font-size:0.875rem;">Cambian lo que ya estaba cargado en ${escapeHtml(mesLabel(s.mes))} (${cambios.length})</summary>
+      <div style="overflow-x:auto;"><table><thead><tr><th>Cliente</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>${cambios.map(g => `<tr><td class="client-name">${escapeHtml(g.c.name || '—')}</td><td>${g.antes ? f(g.antes.montoUF || 0) + ' UF · ' + escapeHtml(g.antes.estado || '') : '—'}</td><td>${f(g.uf)} UF · ${s.opts.facturado ? 'Facturado' : 'sin cambiar estado'}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+    <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:6px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;margin-bottom:6px;"><input type="checkbox" ${s.opts.facturado ? 'checked' : ''} onchange="impFacOpcion('facturado', this.checked)"> Marcar como <b>Facturado</b> en ${escapeHtml(mesLabel(s.mes))}</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;margin-bottom:14px;"><input type="checkbox" ${s.opts.completar ? 'checked' : ''} onchange="impFacOpcion('completar', this.checked)"> Completar el valor mensual (UF) de la ficha en los clientes que no lo tienen <span style="color:var(--text-3);">(${inc.filter(g => g.sinValorMensual).length} cliente${inc.filter(g => g.sinValorMensual).length === 1 ? '' : 's'}; nunca se cambia uno que ya tiene valor)</span></label>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn secondary" onclick="cerrarImportarFacturacion()">Cancelar</button>
+        <button type="button" class="btn" ${inc.length ? '' : 'disabled'} onclick="aplicarImportacionFacturacion()">Cargar ${inc.length} cliente${inc.length === 1 ? '' : 's'} (${f(ufAplica)} UF)</button>
+      </div>
+    </div>`;
+}
+function renderImportarFacturacion(){
+  const root = impFacRootEl_();
+  const s = impFac;
+  if(!s){ root.innerHTML = ''; return; }
+  let cuerpo = '';
+  if(s.fase === 'inicio'){
+    cuerpo = `<p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Sube el Excel de facturación del mes: columnas <b>Cliente</b> y <b>RUT</b>, y el monto en <b>UF</b> bajo la fecha del mes (una fila TOTAL al final es opcional). Primero verás una vista previa; no se guarda nada hasta que confirmes.</p>
+      <input type="file" accept=".xlsx" onchange="procesarArchivoFacturacion(this.files[0])">
+      ${s.error ? `<div style="margin-top:12px;font-size:0.8125rem;color:var(--danger);">${escapeHtml(s.error)}</div>` : ''}`;
+  }else if(s.fase === 'leyendo') cuerpo = '<div style="font-size:0.875rem;">Leyendo el Excel…</div>';
+  else if(s.fase === 'listo') cuerpo = vistaImportarFacturacion_(s);
+  else if(s.fase === 'aplicando') cuerpo = `<div style="font-size:0.875rem;">Guardando… ${escapeHtml(s.avance || '')}</div><div style="font-size:0.75rem;color:var(--text-3);margin-top:6px;">No cierres esta ventana hasta que termine.</div>`;
+  else if(s.fase === 'fin') cuerpo = s.resumenFinal;
+  root.innerHTML = `
+    <div class="modal-backdrop" style="z-index:200;" onclick="if(event.target===this) cerrarImportarFacturacion()">
+      <div class="modal-card" style="max-width:960px;">
+        <div class="modal-head"><h3 class="display">Importar facturación (Excel)</h3><button class="switch-btn" onclick="cerrarImportarFacturacion()">Cerrar</button></div>
+        ${cuerpo}
+      </div>
+    </div>`;
+}
+async function aplicarImportacionFacturacion(){
+  const s = impFac;
+  if(!s || s.fase !== 'listo') return;
+  if(!currentUser || !esRolAdmin(currentUser.rol)){ showToast('Solo un administrador puede importar facturación.'); return; }
+  const inc = s.plan.items.filter(g => !s.excluidos.has(g.c.id));
+  if(!inc.length){ showToast('No hay clientes marcados para cargar.'); return; }
+  const mes = s.mes, TAM = 100;
+  let completados = 0, hechos = 0;
+  s.fase = 'aplicando'; s.avance = `0 de ${inc.length}`; renderImportarFacturacion();
+  try{
+    for(let i = 0; i < inc.length; i += TAM){
+      const trozo = inc.slice(i, i + TAM), itemsTrozo = [];
+      trozo.forEach(g => {
+        const c = g.c;
+        if(!c.facturacion) c.facturacion = {};
+        const previo = c.facturacion[mes] || {};
+        c.facturacion[mes] = { montoUF: g.uf, estado: s.opts.facturado ? 'Facturado' : (previo.estado || 'Pendiente') };
+        const set = { facturacion: c.facturacion };
+        if(s.opts.completar && g.sinValorMensual){ c.valorServicioMensual = g.uf; set.valorServicioMensual = g.uf; completados++; }
+        itemsTrozo.push({ c, set });
+      });
+      hechos = Math.min(i + TAM, inc.length);
+      s.avance = `${hechos} de ${inc.length}`; renderImportarFacturacion();
+      if(!(await guardarClientesYEsperar())) throw new Error(`No se pudo guardar el grupo de clientes que termina en el ${hechos}.`);
+      const motivo = await verificarGuardadoImportacion(itemsTrozo, []);
+      if(motivo) throw new Error(motivo);
+    }
+  }catch(e){
+    s.fase = 'listo'; renderImportarFacturacion();
+    avisar((e && e.message ? e.message : 'No se pudo guardar.') + '\n\nLos cambios siguen en pantalla y se reintentarán al guardar. Si el aviso se repite, NO sigas guardando cambios: recarga la página y revisa Facturación.');
+    return;
+  }
+  const ufTotal = inc.reduce((a, g) => a + g.uf, 0);
+  s.fase = 'fin';
+  s.resumenFinal = `
+    <div style="font-size:0.875rem;margin-bottom:10px;"><b>Listo.</b> ${inc.length} cliente${inc.length === 1 ? '' : 's'} con la facturación de ${escapeHtml(mesLabel(mes))} cargada (${fmtUF_(ufTotal)} UF)${s.opts.facturado ? ', marcados como Facturado' : ''}.</div>
+    <ul style="font-size:0.8125rem;margin:0 0 14px 18px;padding:0;line-height:1.6;">
+      ${completados ? `<li>Valor mensual de la ficha completado en ${completados} cliente${completados === 1 ? '' : 's'}.</li>` : ''}
+      ${s.plan.noEncontrados.length ? `<li>${s.plan.noEncontrados.length} línea${s.plan.noEncontrados.length === 1 ? '' : 's'} del Excel no se encontraron en el sistema y no se cargaron.</li>` : ''}
+    </ul>
+    ${s.plan.noEncontrados.length ? '<button class="btn secondary" style="margin-right:8px;" onclick="impFacDescargarNoEncontrados()">Descargar los no encontrados (Excel)</button>' : ''}
+    <button class="btn" onclick="facturacionMes=impFac.mes; cerrarImportarFacturacion(); renderApp();">Ver ${escapeHtml(mesLabel(mes))} en Facturación</button>`;
+  renderImportarFacturacion();
+  showToast('Facturación cargada.');
 }
 
 function exportarFacturacionCSV(mes){
