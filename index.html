@@ -1451,7 +1451,114 @@ const BACKEND_URL = ES_ENTORNO_PRUEBA
   : 'https://script.google.com/macros/s/AKfycbyWbEqfgc_dRyUZsqVg4Gle1Qq3HwMBdfKRhIvzOR2kQmLUPl6NmYLpNZvi0ZGwiYvzKw/exec';
 const API_TOKEN = '4612fb0489acc4364a4ec8fdbbc2c1b3a81d4781116827274056e2ff5f7df096'; // debe coincidir con API_TOKEN en Code.gs (ambos despliegues)
 
-const MARCADOR_LIMITE_TASA = '{"__rateLimited__":true}';
+// ---- Sesión con el backend (Fase 1, 2026-10) ----
+// Al iniciar sesión el servidor entrega un token firmado; de ahí en adelante todas
+// las peticiones POST al backend lo llevan en el campo "sesion" (se agrega acá,
+// una sola vez, en vez de en cada llamada) y el servidor saca de ahí quién eres.
+// Vive solo en memoria: recargar la página exige volver a entrar (o la opción
+// "mantener la sesión iniciada", que pide un token nuevo al cargar). Si el
+// backend aún no entrega sesiones (versión vieja), sesionToken queda en null y
+// todo funciona como antes.
+let sesionToken = null;
+let sesionExpiraEnMs = 0;
+let sesionRenovarTimer = null;
+let sesionInvalidaAvisada = false;
+let ultimoErrorLogin = null;
+const SESION_RENOVAR_CUANDO_QUEDEN_MS = 8 * 60 * 60 * 1000; // el token dura 12 h: se renueva al pasar ~4 h
+const SESION_REVISAR_CADA_MS = 5 * 60 * 1000;
+
+const fetchOriginal_ = window.fetch.bind(window);
+window.fetch = async function(url, opts){
+  const esPostBackend = !!BACKEND_URL && typeof url === 'string' && url.indexOf(BACKEND_URL) === 0 && !!opts && opts.method === 'POST' && typeof opts.body === 'string';
+  let opciones = opts;
+  if(esPostBackend && sesionToken){
+    try{
+      const cuerpo = JSON.parse(opts.body);
+      if(cuerpo && cuerpo.accion !== 'login' && !cuerpo.sesion){
+        cuerpo.sesion = sesionToken;
+        opciones = Object.assign({}, opts, { body: JSON.stringify(cuerpo) });
+      }
+    }catch(e){ /* cuerpo que no es JSON: se envía tal cual */ }
+  }
+  const res = await fetchOriginal_(url, opciones);
+  if(esPostBackend){
+    // Una respuesta chica con sesion_invalida significa que el token venció, o que
+    // le cambiaron o quitaron la clave a esta persona.
+    res.clone().text().then(txt => { if(txt.length < 300 && txt.indexOf('"sesion_invalida"') !== -1) avisarSesionInvalida_(); }).catch(() => {});
+  }
+  return res;
+};
+
+function establecerSesion_(token, expiraSeg){
+  sesionToken = token;
+  sesionExpiraEnMs = (Number(expiraSeg) || 0) * 1000;
+  sesionInvalidaAvisada = false;
+  if(sesionRenovarTimer) clearInterval(sesionRenovarTimer);
+  sesionRenovarTimer = setInterval(renovarSesionSiHaceFalta_, SESION_REVISAR_CADA_MS);
+}
+
+function olvidarSesion_(){
+  sesionToken = null;
+  sesionExpiraEnMs = 0;
+  sesionInvalidaAvisada = false;
+  if(sesionRenovarTimer){ clearInterval(sesionRenovarTimer); sesionRenovarTimer = null; }
+}
+
+async function renovarSesionSiHaceFalta_(){
+  if(!sesionToken || sesionInvalidaAvisada) return;
+  if(sesionExpiraEnMs - Date.now() > SESION_RENOVAR_CUANDO_QUEDEN_MS) return;
+  try{
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ accion: 'renovarSesion', token: API_TOKEN })
+    });
+    const data = await res.json().catch(() => null);
+    if(data && data.ok && data.sesion){
+      sesionToken = data.sesion;
+      sesionExpiraEnMs = (Number(data.expira) || 0) * 1000;
+    }
+  }catch(e){ /* se reintenta en la próxima revisión */ }
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) renovarSesionSiHaceFalta_(); });
+
+// Intenta renovar el token (hasta 2 veces): si el servidor lo renueva, el rechazo
+// fue pasajero (por ejemplo, justo mientras alguien más guardaba) y no pasa nada.
+let revalidandoSesion = false;
+async function revalidarSesion_(){
+  for(let intento = 1; intento <= 2 && sesionToken; intento++){
+    try{
+      const res = await fetchOriginal_(BACKEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'renovarSesion', sesion: sesionToken, token: API_TOKEN })
+      });
+      const data = await res.json().catch(() => null);
+      if(data && data.ok && data.sesion){
+        sesionToken = data.sesion;
+        sesionExpiraEnMs = (Number(data.expira) || 0) * 1000;
+        return true;
+      }
+    }catch(e){ /* se reintenta */ }
+    if(intento < 2) await new Promise(r => setTimeout(r, 700));
+  }
+  return false;
+}
+
+// Aviso fijo (no se borra solo) cuando el servidor rechaza la sesión y tampoco la
+// puede renovar. Antes de entrar no hay nada que avisar.
+function avisarSesionInvalida_(){
+  if(sesionInvalidaAvisada || !currentUser || revalidandoSesion) return;
+  revalidandoSesion = true;
+  revalidarSesion_().then(ok => {
+    revalidandoSesion = false;
+    if(ok){ if(coleccionesConErrorDeCarga.size) reintentarCargaFallida(); return; } if(sesionInvalidaAvisada || !currentUser) return;
+    sesionInvalidaAvisada = true;
+    detenerPollingNotificaciones();
+    if(sesionRenovarTimer){ clearInterval(sesionRenovarTimer); sesionRenovarTimer = null; }
+    renderErrorCargaBanner();
+  });
+}
 
 // Trae varias colecciones en UNA sola llamada al backend (en vez de una
 // petición HTTP por colección, como hacía antes loadState() con Promise.all
@@ -1461,18 +1568,22 @@ const MARCADOR_LIMITE_TASA = '{"__rateLimited__":true}';
 // "keys" (coma-separado) en doGet — ver comentario ahí.
 async function kvGetMany(keys){
   if(!BACKEND_URL) return {};
-  try{
-    const res = await fetch(`${BACKEND_URL}?keys=${encodeURIComponent(keys.join(','))}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
-    const data = await res.json();
-    if(data && data.__rateLimited__){
-      showToast('Demasiadas solicitudes seguidas. Espera un momento y reintenta.');
-      return {};
+  // Un reintento: Google a veces responde una página de error pasajera en vez del JSON.
+  for(let intento = 1; intento <= 2; intento++){
+    try{
+      const res = await fetch(`${BACKEND_URL}?keys=${encodeURIComponent(keys.join(','))}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
+      const data = await res.json();
+      if(data && data.__rateLimited__){
+        showToast('Demasiadas solicitudes seguidas. Espera un momento y reintenta.');
+        return {};
+      }
+      return data || {};
+    }catch(e){
+      console.error('No se pudo leer del backend (lote):', e);
+      if(intento < 2) await new Promise(r => setTimeout(r, 700));
     }
-    return data || {};
-  }catch(e){
-    console.error('No se pudo leer del backend (lote):', e);
-    return {};
   }
+  return {};
 }
 
 async function kvSet(key, value){
@@ -1574,6 +1685,7 @@ async function obtenerCredencialesClienteBackend(clienteId){
 }
 
 async function verificarLoginBackend(usuarioId, hash){
+  ultimoErrorLogin = null;
   if(!BACKEND_URL) return false;
   try{
     const res = await fetch(BACKEND_URL, {
@@ -1582,7 +1694,12 @@ async function verificarLoginBackend(usuarioId, hash){
       body: JSON.stringify({ accion: 'login', usuarioId, hash, token: API_TOKEN })
     });
     const data = await res.json().catch(() => null);
-    return !!(data && data.ok);
+    if(data && data.ok){
+      if(data.sesion) establecerSesion_(data.sesion, data.expira);
+      return true;
+    }
+    ultimoErrorLogin = (data && data.error) || null;
+    return false;
   }catch(e){
     console.error('No se pudo verificar el login:', e);
     return false;
@@ -2067,80 +2184,32 @@ async function saveConfig(){ registrarAuditoria('config'); configSaveDebouncer.r
 // volumen.
 async function saveNotificaciones(){ notificacionesSaveDebouncer.run(); }
 
-let creds = null; // { usuarios: { id: hash } }
-const CREDS_KEY = 'credenciales';
-
-// Lectura que distingue "falló" de "no existe": kvGet devuelve null en ambos
-// casos, y para el mapa de claves del equipo eso es peligroso (ver loadCreds).
-async function kvGetEstricto(key){
-  if(!BACKEND_URL) return { ok: false };
+// Las claves del equipo YA NO se descargan ni se suben como un mapa completo: el
+// navegador nunca ve los hashes de las demás personas. Se administran con la
+// acción claveUsuario del backend, que además controla el rol (crear: Administrador
+// o Contabilidad; cambiar o eliminar: solo Administrador).
+async function claveUsuarioBackend(operacion, objetivoId, hash){
+  if(!BACKEND_URL) return { ok: false, error: 'sin_backend' };
   try{
-    const res = await fetch(`${BACKEND_URL}?key=${encodeURIComponent(key)}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
-    const text = await res.text();
-    if(!text || text === MARCADOR_LIMITE_TASA) return { ok: false };
-    if(text === 'null') return { ok: true, value: null };
-    return { ok: true, value: text };
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ accion: 'claveUsuario', operacion, objetivoId, hash, token: API_TOKEN })
+    });
+    const data = await res.json().catch(() => null);
+    if(data && data.ok) return { ok: true };
+    return { ok: false, error: (data && data.error) || 'sin_respuesta' };
   }catch(e){
-    console.error('No se pudo leer del backend (estricto):', e);
-    return { ok: false };
+    console.error('No se pudo administrar la clave en el backend:', e);
+    return { ok: false, error: 'red' };
   }
 }
 
-// Falla cerrada: si no se puede leer el mapa real de claves, NO se inventa uno.
-// Antes, cualquier fallo de lectura (red, límite de tasa) caía a un respaldo
-// incrustado en este HTML público, y el siguiente guardado (cambiar clave,
-// crear o eliminar usuario) sobrescribía las claves reales de todo el equipo
-// con ese respaldo. Devuelve true solo si creds quedó cargado con datos reales.
-async function loadCreds(){
-  const r = await kvGetEstricto(CREDS_KEY);
-  if(!r.ok) return false;
-  let mapa = { usuarios: {} };
-  if(r.value !== null){
-    try{ mapa = JSON.parse(r.value); }catch(e){ return false; }
-  }
-  if(!mapa || typeof mapa !== 'object') return false;
-  if(!mapa.usuarios || typeof mapa.usuarios !== 'object') mapa.usuarios = {};
-  // Si ya hay usuarios pero el mapa llegó vacío, la lectura falló a medias:
-  // no se escribe encima.
-  if(Object.keys(mapa.usuarios).length === 0 && (state.usuarios || []).length > 0) return false;
-  creds = mapa;
-  return true;
-}
-
-// El login normal ya no necesita creds (se verifica en el backend, ver
-// verificarLoginBackend()). Esto solo se usa para las pantallas de admin que
-// de verdad necesitan leer/escribir claves (crear usuario, cambiar clave,
-// eliminar usuario) — se carga recién ahí, no en cada visita a la página.
-async function ensureCredsLoaded(){
-  if(creds) return true;
-  const ok = await loadCreds();
-  if(!ok) showToast('No se pudieron leer las claves del equipo. Revisa la conexión y reintenta; no se hizo ningún cambio.');
-  return ok;
-}
-
-const credsSaveDebouncer = makeDebouncer(async () => {
-  try{
-    const ok = await kvSet(CREDS_KEY, JSON.stringify(creds));
-    if(!ok && BACKEND_URL) showToast('No se pudo guardar la clave.');
-  }catch(e){
-    showToast('Error al guardar la clave.');
-  }
-}, 1750);
-
-async function saveCreds(){
-  registrarAuditoria('credenciales');
-  credsSaveDebouncer.run();
-}
-
-// Guarda el mapa de claves de inmediato (sin la ventana agrupada de 1,75 s) y
-// devuelve si el servidor lo aceptó: para cambiar una clave hay que saber de
-// verdad que quedó guardada antes de decirle al administrador que ya cambió.
-async function guardarCredsAhora(){
-  registrarAuditoria('credenciales');
-  credsSaveDebouncer.cancel();
-  const ok = await kvSet(CREDS_KEY, JSON.stringify(creds));
-  if(!ok) showToast('No se pudo guardar la clave en el servidor. No se hizo ningún cambio.');
-  return ok;
+function mensajeErrorClaveUsuario_(r){
+  if(r.error === 'sin_permiso') return 'No tienes permiso para hacer ese cambio de clave.';
+  if(r.error === 'sesion_invalida') return 'Tu sesión expiró. Recarga la página para volver a entrar.';
+  if(r.error === 'red' || r.error === 'sin_respuesta') return 'No se pudo confirmar el cambio (la respuesta del servidor no llegó bien). Vuelve a intentarlo.';
+  return 'No se pudo guardar la clave en el servidor. No se hizo ningún cambio.';
 }
 
 // Dispara de inmediato cualquier guardado agrupado que esté esperando su
@@ -2161,7 +2230,6 @@ function flushPendingSaves(){
   configSaveDebouncer.flush();
   auditoriaSaveDebouncer.flush();
   notificacionesSaveDebouncer.flush();
-  credsSaveDebouncer.flush();
 }
 
 async function sha256(text){
@@ -2431,6 +2499,7 @@ function goToGate(){
   searchDebouncer.cancel();
   clearBulkSelections();
   detenerPollingNotificaciones();
+  olvidarSesion_();
   currentUser = null;
   searchQuery = '';
   activeFolder = 'todos';
@@ -2488,6 +2557,19 @@ async function intentarAutoLogin(){
   return true;
 }
 
+function mostrarErrorListaUsuarios_(){
+  const box = document.getElementById('loginError');
+  if(!box) return;
+  box.innerHTML = 'No se pudo cargar la lista de usuarios. <button class="btn small" onclick="reintentarCargaInicial()">Reintentar</button>';
+}
+
+async function reintentarCargaInicial(){
+  const box = document.getElementById('loginError');
+  if(box) box.textContent = 'Reintentando…';
+  await loadState();
+  renderGate();
+}
+
 function renderGate(){
   document.getElementById('topbar').style.display = 'none';
   const app = document.getElementById('app');
@@ -2517,7 +2599,7 @@ function renderGate(){
   const uInput = document.getElementById('loginUsuario');
   const pInput = document.getElementById('loginClave');
   (recordado ? pInput : uInput).focus();
-  if(listaUsuariosNoCargada) document.getElementById('loginError').textContent = 'No se pudo cargar la lista de usuarios. Recarga la página (F5) e inténtalo de nuevo.';
+  if(listaUsuariosNoCargada) mostrarErrorListaUsuarios_();
   uInput.addEventListener('keydown', (ev)=>{ if(ev.key==='Enter') pInput.focus(); });
   pInput.addEventListener('keydown', (ev)=>{ if(ev.key==='Enter') checkLogin(); });
 }
@@ -2528,7 +2610,7 @@ async function checkLogin(){
   const errBox = document.getElementById('loginError');
   const u = state.usuarios.find(u => (u.usuario||'').toLowerCase() === usuarioVal);
   if(!u && listaUsuariosNoCargada){
-    errBox.textContent = 'No se pudo cargar la lista de usuarios. Recarga la página (F5) e inténtalo de nuevo.';
+    mostrarErrorListaUsuarios_();
     return;
   }
   if(!u){
@@ -2539,7 +2621,9 @@ async function checkLogin(){
   const hash = await sha256(claveVal);
   const ok = await verificarLoginBackend(u.id, hash);
   if(!ok){
-    errBox.textContent = 'Usuario o clave incorrectos.';
+    errBox.textContent = ultimoErrorLogin === 'bloqueado'
+      ? 'Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.'
+      : 'Usuario o clave incorrectos.';
     document.getElementById('loginClave').value = '';
     return;
   }
@@ -2627,6 +2711,17 @@ async function reintentarCargaFallida(){
 function renderErrorCargaBanner(){
   const box = document.getElementById('errorCargaBox');
   if(!box) return;
+  if(sesionInvalidaAvisada){
+    box.innerHTML = `
+      <div class="push-banner" style="border-color:var(--danger);">
+        <span style="color:var(--danger);">Tu sesión expiró o se cerró (por ejemplo, porque cambiaron tu clave). Recarga la página para volver a entrar.</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn small" onclick="location.reload()">Recargar</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
   if(!coleccionesConErrorDeCarga.size){ box.innerHTML = ''; return; }
   const nombres = [...coleccionesConErrorDeCarga].map(k => NOMBRE_COLECCION_LEGIBLE[k] || k).join(', ');
   box.innerHTML = `
@@ -4683,8 +4778,9 @@ function sucursalDesdeTexto(t){
 
 function combinarRegistros(a, b){
   const r = Object.assign({}, a);
-  ['razon', 'grupo', 'encargado', 'sucursal', 'clave', 'claveUnica', 'regimen', 'inicio', 'direccion'].forEach(k => { if(!r[k] && b[k]) r[k] = b[k]; });
+  ['razon', 'grupo', 'encargado', 'sucursal', 'clave', 'claveUnica', 'regimen', 'inicio', 'direccion', 'contacto', 'telContacto', 'correoContacto'].forEach(k => { if(!r[k] && b[k]) r[k] = b[k]; });
   if(r.capital == null && b.capital != null) r.capital = b.capital;
+  if(r.valor == null && b.valor != null) r.valor = b.valor;
   r.reps = unirPersonas(a.reps, b.reps).lista;
   r.socios = unirPersonas(a.socios, b.socios, (ex, p) => {
     if(ex.porcentaje == null && p.porcentaje != null){ ex.porcentaje = p.porcentaje; return true; }
@@ -4696,6 +4792,21 @@ function combinarRegistros(a, b){
   return r;
 }
 
+// "5,5" / "5.5" / 5.5 -> 5.5 (UF mensual). null si no es un número entre 0 y 100.000. Con coma = decimal (se quitan los puntos de miles).
+function parseValorUF_(v){
+  if(v == null || v === '') return null;
+  let n;
+  if(typeof v === 'number') n = v;
+  else{
+    let s = String(v).replace(/[^0-9,.\-]/g, '');
+    if(s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    n = parseFloat(s);
+  }
+  if(!isFinite(n) || n <= 0 || n > 100000) return null;
+  return Math.round(n * 10000) / 10000;
+}
+function correoValido_(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+
 // Matriz del Excel -> un registro por cliente (RUT). Ubica las columnas por su encabezado; los encabezados
 // repetidos (RUT, PORCENTAJE) se asignan a la persona que tienen a su izquierda.
 function leerRegistrosCaracteristicas(filas){
@@ -4706,6 +4817,7 @@ function leerRegistrosCaracteristicas(filas){
     rut: idx('Rut'), razon: idx('Razon Social'), grupo: idx('Grupo'), clave: idx('Clave'), claveUnica: idx('Clave unica'),
     encargado: idx('Encargado'), sucursal: idx('Sucursal'), regimen: idx('REGIMEN TRIBUTARIO'), actividades: idx('ACTIVIDADES ECONOMICAS'),
     inicio: idx('FECHA DE INICIO'), direccion: idx('DIRECCION'), capital: idx('CAPITAL ENTERADO'), obs: idx('OBSERVACIONES SII'),
+    valor: idx('Valor servicio mensual (UF)'), contacto: idx('Nombre contacto'), telContacto: idx('Telefono contacto'), correoContacto: idx('Correo contacto'),
     reps: [], socios: []
   };
   if(col.rut < 0) throw new Error('No encuentro la columna "Rut" en la primera fila del Excel.');
@@ -4735,6 +4847,8 @@ function leerRegistrosCaracteristicas(filas){
       inicio: parseFechaDMA(txt(f, col.inicio)),
       direccion: txt(f, col.direccion),
       capital: col.capital >= 0 ? parseCapital(f[col.capital]) : null,
+      valor: col.valor >= 0 ? parseValorUF_(f[col.valor]) : null,
+      contacto: txt(f, col.contacto), telContacto: txt(f, col.telContacto), correoContacto: txt(f, col.correoContacto),
       obs: txt(f, col.obs).slice(0, 160)
     };
     if(porRut.has(rut)){ repetidos++; porRut.set(rut, combinarRegistros(porRut.get(rut), reg)); }
@@ -4816,6 +4930,14 @@ function cambiosParaCliente(c, e, grupos){
   if(e.capital != null){
     if(c.capitalEnterado == null || c.capitalEnterado === '') add('capital', 'completar', { capitalEnterado: e.capital });
     else if(Number(c.capitalEnterado) !== e.capital) add('capital', 'actualizar', { capitalEnterado: e.capital });
+  }
+  if(e.valor != null && !(Number(c.valorServicioMensual) > 0)) add('valor', 'completar', { valorServicioMensual: e.valor });
+  {
+    const set = {};
+    if(e.contacto && !(c.nombreContacto || '').trim()) set.nombreContacto = e.contacto;
+    if(e.telContacto && !(c.telefonoContacto || '').trim()) set.telefonoContacto = e.telContacto;
+    if(e.correoContacto && correoValido_(e.correoContacto) && !(c.correoContacto || '').trim()) set.correoContacto = e.correoContacto;
+    if(Object.keys(set).length) add('contacto', 'completar', set);
   }
   if(e.obs){
     const hoy = todayISO();
@@ -4942,7 +5064,7 @@ function renderImportarCaracteristicas(){
   let cuerpo = '';
   if(s.fase === 'inicio'){
     cuerpo = `
-      <p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin:0 0 12px;">Sube el Excel de características (columnas Grupo, Rut, Clave, Razon Social, Sucursal (solo para clientes nuevos), Régimen, Representantes, Socios, Actividades, Dirección, Valor servicio mensual (UF), Nombre/Telefono/Correo contacto…). El archivo se lee en este computador. No se duplica nada: se completa lo que está vacío, se actualiza lo que cambió y se deja tal cual lo que el Excel trae en blanco.</p>
       <input type="file" accept=".xlsx" onchange="procesarArchivoCaracteristicas(this.files[0])">
       ${s.error ? `<div style="margin-top:12px;font-size:0.8125rem;color:var(--danger);">${escapeHtml(s.error)}</div>` : ''}`;
   }else if(s.fase === 'leyendo'){
@@ -4971,7 +5093,7 @@ function vistaPlanImportacion(s){
   const filasTabla = [
     ['regimen', 'Régimen tributario'], ['grupo', 'Grupo (solo si no tiene)'], ['representantes', 'Representantes legales'], ['socios', 'Socios'],
     ['actividades', 'Actividades económicas'], ['inicio', 'Inicio de actividades'], ['direccion', 'Dirección'],
-    ['capital', 'Capital enterado'], ['obs', 'Revisión SII (observación)']
+    ['capital', 'Capital enterado'], ['valor', 'Valor servicio mensual (UF)'], ['contacto', 'Contacto'], ['obs', 'Revisión SII (observación)']
   ];
   const tabla = filasTabla.map(([cat, et]) =>
     `<tr><td>${et}</td><td style="text-align:right;">${cuenta(cat, 'completar')}</td><td style="text-align:right;">${cuenta(cat, 'actualizar')}</td></tr>`).join('');
@@ -5033,7 +5155,7 @@ async function aplicarImportacionCaracteristicas(){
   if(!s || s.fase !== 'listo') return;
   if(!currentUser || !esRolAdmin(currentUser.rol)){ showToast('Solo un administrador puede importar datos.'); return; }
   const marcada = id => { const el = document.getElementById(id); return !!(el && el.checked && !el.disabled); };
-  const permitidas = new Set(['regimen', 'grupo', 'representantes', 'socios', 'actividades', 'inicio', 'direccion', 'capital', 'obs']);
+  const permitidas = new Set(['regimen', 'grupo', 'representantes', 'socios', 'actividades', 'inicio', 'direccion', 'capital', 'valor', 'contacto', 'obs']);
   if(marcada('imp_op_claves')){ permitidas.add('claveVacia'); permitidas.add('claveUnicaVacia'); }
   if(marcada('imp_op_clavesdif')) permitidas.add('claveDistinta');
   if(marcada('imp_op_razon')) permitidas.add('razon');
@@ -5091,7 +5213,7 @@ async function aplicarImportacionCaracteristicas(){
   }
   const lineas = Object.keys(contadores).sort().map(k => {
     const [cat, tipo] = k.split(':');
-    const et = { regimen: 'Régimen', grupo: 'Grupo', representantes: 'Representantes', socios: 'Socios', actividades: 'Actividades', inicio: 'Inicio de actividades', direccion: 'Dirección', capital: 'Capital', obs: 'Revisión SII', razon: 'Razón social', encargado: 'Encargado', claveVacia: 'Clave SII (vacía)', claveUnicaVacia: 'Clave Única (vacía)', claveDistinta: 'Clave SII (distinta)' }[cat] || cat;
+    const et = { regimen: 'Régimen', grupo: 'Grupo', representantes: 'Representantes', socios: 'Socios', actividades: 'Actividades', inicio: 'Inicio de actividades', direccion: 'Dirección', capital: 'Capital', valor: 'Valor mensual (UF)', contacto: 'Contacto', obs: 'Revisión SII', razon: 'Razón social', encargado: 'Encargado', claveVacia: 'Clave SII (vacía)', claveUnicaVacia: 'Clave Única (vacía)', claveDistinta: 'Clave SII (distinta)' }[cat] || cat;
     return `<li>${et}: ${contadores[k]} ${tipo === 'completar' ? 'completados' : 'actualizados'}</li>`;
   }).join('');
   s.fase = 'fin';
@@ -14393,17 +14515,13 @@ function generatePassword(){
 }
 
 async function changePassword(id, label){
-  if(!(await ensureCredsLoaded())) return;
   const nueva = await pedirTexto(`Nueva clave para ${label}:`, generatePassword());
   if(!nueva) return;
   const hash = await sha256(nueva.trim());
-  const hashAnterior = creds.usuarios[id];
-  creds.usuarios[id] = hash;
-  if(!(await guardarCredsAhora())){
-    // Sin confirmación del servidor no se anuncia el cambio: se deshace en memoria.
-    if(hashAnterior === undefined) delete creds.usuarios[id]; else creds.usuarios[id] = hashAnterior;
-    return;
-  }
+  // Solo se anuncia el cambio si el servidor confirmó que quedó guardado.
+  const r = await claveUsuarioBackend('establecer', id, hash);
+  if(!r.ok){ showToast(mensajeErrorClaveUsuario_(r)); return; }
+  registrarAuditoria('credenciales');
   avisar(`Clave actualizada para ${label}:\n\n${nueva}\n\nCompártela por un canal seguro. No se mostrará de nuevo.`);
 }
 
@@ -14772,7 +14890,6 @@ async function addUsuario(){
   // sucursal que se elija en el formulario.
   const sucursal = elegido.sucursal || (esRolAdmin(rol) ? 'Ambas' : sucursalSelect.value);
   if(!name) return showToast('Escribe el nombre del usuario.');
-  if(!(await ensureCredsLoaded())) return;
   const id = uid('u');
   const pass = generatePassword();
   const hash = await sha256(pass);
@@ -14783,11 +14900,12 @@ async function addUsuario(){
   if(esRolAsistente(rol)){
     nuevoUsuario.carterasVisibles = [];
   }
+  // Primero la clave en el servidor: si no se puede crear, no queda un usuario sin acceso.
+  const r = await claveUsuarioBackend('establecer', id, hash);
+  if(!r.ok){ showToast(mensajeErrorClaveUsuario_(r)); return; }
   state.usuarios.push(nuevoUsuario);
-  await ensureCredsLoaded();
-  creds.usuarios[id] = hash;
   await saveUsuarios();
-  await saveCreds();
+  registrarAuditoria('credenciales');
   nameInput.value = '';
   renderApp();
   avisar(`Acceso creado para ${name} (${etiquetaRolUsuario(nuevoUsuario)} · ${sucursal}):\n\nUsuario: ${usuarioLogin}\nClave: ${pass}\n\nCompártelos por un canal seguro. No se mostrarán de nuevo.`);
@@ -14912,7 +15030,6 @@ async function quitarCarteraVisibleRemuneraciones(usuarioId, carteraId){
 async function removeUsuario(id){
   const u = state.usuarios.find(u => u.id === id);
   if(!u) return;
-  if(!(await ensureCredsLoaded())) return;
   if(esRolAdmin(u.rol)){
     const quedanAdmins = state.usuarios.filter(x => x.id !== id && esRolAdmin(x.rol)).length;
     if(quedanAdmins === 0){
@@ -14921,14 +15038,15 @@ async function removeUsuario(id){
     }
   }
   if(!await confirmar(`¿Eliminar a "${u.name}" (${u.rol})? Perderá su acceso y sus clientes quedarán sin asignar. Esta acción no se puede deshacer.`)) return;
+  // Primero se quita el acceso en el servidor (y con eso sus sesiones abiertas); si falla, no se toca nada.
+  const r = await claveUsuarioBackend('eliminar', id);
+  if(!r.ok){ showToast(mensajeErrorClaveUsuario_(r)); return; }
   state.usuarios = state.usuarios.filter(u => u.id !== id);
   state.clientes.forEach(c => { if(c.encargadoId === id) c.encargadoId = null; });
-  await ensureCredsLoaded();
-  delete creds.usuarios[id];
   if(activeFolder === id) activeFolder = 'todos';
   await saveUsuarios();
   await saveClientes();
-  await saveCreds();
+  registrarAuditoria('credenciales');
   renderApp();
   showToast('Usuario y su acceso fueron eliminados. Sus clientes quedaron sin asignar.');
 }
@@ -15051,11 +15169,9 @@ window.addEventListener('pagehide', flushPendingSaves);
 window.addEventListener('beforeunload', flushPendingSaves);
 
 /* ---------------- INIT ---------------- */
-// Ya no se llama a loadCreds() acá: antes se descargaba el mapa completo de
-// hashes de clave a CUALQUIER visitante apenas abría la página, incluso
-// antes de loguearse. Ahora el login se verifica en el backend (ver
-// verificarLoginBackend()/Code.gs) y creds solo se carga bajo demanda, cuando
-// un administrador entra a gestionar usuarios/claves (ensureCredsLoaded()).
+// El mapa de hashes de clave ya no se descarga nunca al navegador: el login se
+// verifica en el backend (ver verificarLoginBackend()/Code.gs) y las claves del
+// equipo se administran con la acción claveUsuario (ver claveUsuarioBackend()).
 (async function init(){
   aplicarTema_();
   // Tailwind Play CDN se inyecta acá, en paralelo con loadState() de abajo,
