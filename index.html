@@ -14293,6 +14293,154 @@ function actividadContent(){
 // eliminar usuarios ni tocar accesos a cartera de Asistentes. Reutiliza
 // addUsuario() tal cual (no tiene guardia de isAdmin), incluida la
 // posibilidad de asignar el rol Administrador.
+/* Configuración ▸ Seguridad: control de sesiones y renovación de las claves del equipo. Las claves nuevas las genera y
+   envía el servidor (acción renovarClaves): nunca pasan por el navegador. */
+let segEstado = null;      // null = sin consultar · true / false = sesión obligatoria o no · texto = por qué no se pudo
+let segConsultando = false;
+let segClaves = null;      // lista preparada para renovar claves, o su resultado
+let segDe = null;          // de quién es lo anterior (se reinicia si entra otra persona)
+
+async function segPedir_(datos){
+  try{
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ token: API_TOKEN }, datos))
+    });
+    const data = await res.json().catch(() => null);
+    return data || { ok: false, error: 'sin_respuesta' };
+  }catch(e){
+    console.error('No se pudo completar la acción de seguridad:', e);
+    return { ok: false, error: 'red' };
+  }
+}
+
+function segMensaje_(r){
+  if(r.error === 'sin_permiso') return 'Solo el Administrador puede hacer esto.';
+  if(r.error === 'sesion_invalida') return 'Tu sesión expiró. Recarga la página y vuelve a entrar.';
+  if(r.error === 'sin_cupo') return `Hoy quedan ${r.cupo} correos disponibles: marca menos personas o inténtalo mañana.`;
+  if(r.error === 'no_guardado') return 'Los correos salieron pero las claves nuevas NO quedaron guardadas: siguen valiendo las anteriores. Vuelve a enviarlas.';
+  if(r.error === 'Falta key') return 'El servidor todavía no tiene esta función.';
+  if(r.error === 'red' || r.error === 'sin_respuesta') return 'No llegó la respuesta del servidor. Revisa antes de repetir.';
+  return 'No se pudo completar: ' + (r.error || 'error desconocido');
+}
+
+function segRedibujar_(){ if(activeTab === 'configuracion') renderApp(); }
+
+async function segConsultar_(){
+  if(segConsultando) return;
+  segConsultando = true;
+  const r = await segPedir_({ accion: 'estadoSesiones' });
+  segConsultando = false;
+  segEstado = r.ok ? !!r.obligatoria : segMensaje_(r);
+  segRedibujar_();
+}
+
+function segHorarioLaboral_(){
+  const d = new Date();
+  return d.getDay() >= 1 && d.getDay() <= 5 && d.getHours() >= 8 && d.getHours() < 19;
+}
+
+async function segCambiarSesiones(activar){
+  if(!esAdminEfectivo(currentUser)) return;
+  const texto = activar
+    ? '¿Activar el control de sesiones?\n\nDesde ese momento nadie puede ver ni guardar datos sin haber ingresado. Quien tenga abierta la página antigua no podrá guardar.'
+      + (segHorarioLaboral_() ? '\n\nOjo: ahora es horario de trabajo. Lo recomendado es hacerlo fuera de horario.' : '')
+    : '¿Desactivar el control de sesiones?\n\nSe vuelve a permitir el acceso sin haber ingresado, como antes. Úsalo solo si algo dejó de funcionar.';
+  if(!await confirmar(texto)) return;
+  const r = await segPedir_({ accion: 'cambiarSesionObligatoria', activar });
+  if(!r.ok){ avisar(segMensaje_(r)); return; }
+  segEstado = !!r.obligatoria;
+  registrarAuditoria('credenciales');
+  segRedibujar_();
+  showToast(segEstado ? 'Control de sesiones ACTIVADO.' : 'Control de sesiones desactivado.');
+}
+
+async function segPrepararClaves(){
+  if(!esAdminEfectivo(currentUser)) return;
+  const r = await segPedir_({ accion: 'renovarClaves', dryRun: true });
+  if(!r.ok){ avisar(segMensaje_(r)); return; }
+  const conClave = new Set(r.conClave || []);
+  const filas = [...state.usuarios].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(u => {
+    const email = (u.email || '').trim();
+    const correoOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const propia = u.id === currentUser.id;
+    const nota = !correoOk ? 'Sin correo: conserva su clave' : (propia ? 'Eres tú: márcala solo si ese correo es correcto' : (conClave.has(u.id) ? '' : 'Hoy no tiene acceso'));
+    return { id: u.id, name: u.name, usuario: u.usuario || '', email, puede: correoOk && !!u.usuario, marcada: correoOk && !!u.usuario && !propia && conClave.has(u.id), nota };
+  });
+  segClaves = { filas, cupo: r.cupo, enviando: false, resultado: null };
+  segRedibujar_();
+}
+
+function segMarcar(i, valor){
+  if(!segClaves || !segClaves.filas[i]) return;
+  segClaves.filas[i].marcada = !!valor;
+  const b = document.getElementById('segEnviarBtn');
+  if(b) b.textContent = segTextoBoton_();
+}
+function segTextoBoton_(){ return `Generar y enviar ${segClaves.filas.filter(f => f.marcada).length} clave(s)`; }
+function segCerrarClaves(){ segClaves = null; segRedibujar_(); }
+
+async function segEnviarClaves(){
+  if(!esAdminEfectivo(currentUser) || !segClaves || segClaves.enviando) return;
+  const ids = segClaves.filas.filter(f => f.marcada && f.puede).map(f => f.id);
+  if(!ids.length){ avisar('No hay nadie marcado.'); return; }
+  const propia = ids.includes(currentUser.id);
+  if(!await confirmar(`¿Generar ${ids.length} clave(s) nueva(s) y enviarlas por correo?\n\nLas claves actuales de esas personas dejan de servir y sus sesiones abiertas se cierran.${propia ? '\n\nIncluye la tuya: tendrás que volver a ingresar con la que llegue a tu correo.' : ''}`)) return;
+  segClaves.enviando = true;
+  segRedibujar_();
+  const r = await segPedir_({ accion: 'renovarClaves', ids, urlApp: location.origin + location.pathname });
+  if(!segClaves) return;
+  segClaves.enviando = false;
+  if(!r.ok){ segRedibujar_(); avisar(segMensaje_(r)); return; }
+  const nombre = id => (segClaves.filas.find(f => f.id === id) || {}).name || id;
+  segClaves.resultado = { enviados: r.enviados.map(nombre), sinCambio: (r.sinCorreo || []).concat(r.fallidos || []).map(nombre) };
+  registrarAuditoria('credenciales');
+  segRedibujar_();
+}
+
+function segClavesHtml_(){
+  const s = segClaves;
+  if(!s) return `<button class="btn secondary" onclick="segPrepararClaves()">Renovar claves y enviarlas por correo</button>`;
+  if(s.resultado){
+    return `<div style="font-size:0.8125rem;margin-bottom:10px;"><strong>${s.resultado.enviados.length} clave(s) enviada(s).</strong>
+      ${s.resultado.sinCambio.length ? `<div style="color:var(--danger);">Sin cambio (conservan la anterior): ${s.resultado.sinCambio.map(escapeHtml).join(', ')}</div>` : ''}
+      <div style="color:var(--text-2);">Si a alguien no le llega, revisa su correo en la tabla de abajo y repite solo para esa persona.</div></div>
+      <button class="btn secondary small" onclick="segCerrarClaves()">Cerrar</button>`;
+  }
+  return `<div style="overflow-x:auto;max-height:340px;overflow-y:auto;margin-bottom:10px;">
+      <table><thead><tr><th></th><th>Nombre</th><th>Usuario</th><th>Correo</th><th></th></tr></thead><tbody>
+      ${s.filas.map((f, i) => `<tr>
+        <td><input type="checkbox" aria-label="Renovar la clave de ${escapeAttr(f.name)}" style="width:auto;" ${f.marcada ? 'checked' : ''} ${f.puede && !s.enviando ? '' : 'disabled'} onchange="segMarcar(${i}, this.checked)"></td>
+        <td>${escapeHtml(f.name)}</td><td class="mono">${escapeHtml(f.usuario || '—')}</td><td>${escapeHtml(f.email || '—')}</td>
+        <td style="font-size:0.75rem;color:var(--text-3);">${escapeHtml(f.nota)}</td></tr>`).join('')}
+      </tbody></table></div>
+    <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:8px;">Cada persona recibe solo la suya. Revisa que los correos existan. Correos disponibles hoy: ${Number(s.cupo) || 0}.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="segEnviarBtn" class="btn" ${s.enviando ? 'disabled' : ''} onclick="segEnviarClaves()">${s.enviando ? 'Enviando…' : segTextoBoton_()}</button>
+      <button class="btn secondary" ${s.enviando ? 'disabled' : ''} onclick="segCerrarClaves()">Cancelar</button>
+    </div>`;
+}
+
+function seguridadContent_(){
+  if(!esAdminEfectivo(currentUser)) return '';
+  if(segDe !== currentUser.id){ segDe = currentUser.id; segEstado = null; segClaves = null; }
+  if(segEstado === null) segConsultar_();
+  const estado = segEstado === null ? 'Consultando…' : (segEstado === true ? 'Activado' : (segEstado === false ? 'Sin activar' : segEstado));
+  return `
+    <div class="manage-section" id="seguridadSec" style="margin-top:0;margin-bottom:28px;">
+      <h3 class="display">Seguridad</h3>
+      <p style="font-size:0.875rem;margin-bottom:8px;">Control de sesiones: <strong id="segEstadoTxt" style="color:${segEstado === true ? 'inherit' : 'var(--danger)'};">${escapeHtml(estado)}</strong></p>
+      <p style="font-size:0.8125rem;color:var(--text-2);margin-bottom:10px;">Activado, nadie puede ver ni guardar datos sin ingresar. Actívalo fuera del horario de trabajo y después de que todos hayan recargado la página.</p>
+      <div style="margin-bottom:18px;">
+        ${segEstado === false ? '<button class="btn" onclick="segCambiarSesiones(true)">Activar control de sesiones</button>' : ''}
+        ${segEstado === true ? '<button class="btn danger" onclick="segCambiarSesiones(false)">Desactivar control de sesiones</button>' : ''}
+        ${typeof segEstado === 'string' ? '<button class="btn secondary" onclick="segEstado=null;renderApp()">Reintentar</button>' : ''}
+      </div>
+      ${segClavesHtml_()}
+    </div>`;
+}
+
 function configuracionContent(){
   const usuariosOrdenados = [...state.usuarios].sort((a,b) => a.name.localeCompare(b.name, 'es'));
   return `
@@ -14304,6 +14452,7 @@ function configuracionContent(){
     </div>
 
     <div style="max-width:880px;margin:0 auto;">
+    ${seguridadContent_()}
     <div style="overflow-x:auto;">
     <table>
       <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Sucursal</th><th>Correo</th><th></th></tr></thead>
