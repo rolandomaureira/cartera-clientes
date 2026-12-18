@@ -1568,22 +1568,41 @@ function avisarSesionInvalida_(){
 // "keys" (coma-separado) en doGet — ver comentario ahí.
 async function kvGetMany(keys){
   if(!BACKEND_URL) return {};
-  // Un reintento: Google a veces responde una página de error pasajera en vez del JSON.
+  // Con la sesión obligatoria el servidor no entrega nada por GET: la lectura va por POST con la sesión (la agrega el
+  // envoltorio de fetch). Un reintento: Google a veces responde una página de error pasajera en vez del JSON.
   for(let intento = 1; intento <= 2; intento++){
     try{
-      const res = await fetch(`${BACKEND_URL}?keys=${encodeURIComponent(keys.join(','))}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
+      const res = await fetch(BACKEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'leerColecciones', keys, token: API_TOKEN })
+      });
       const data = await res.json();
-      if(data && data.__rateLimited__){
+      if(data && data.error === 'rate_limited'){
         showToast('Demasiadas solicitudes seguidas. Espera un momento y reintenta.');
         return {};
       }
-      return data || {};
+      if(data && data.ok && data.valores) return data.valores;
+      if(data && data.error === 'Falta key') return await kvGetManyPorGet_(keys); // servidor antiguo, sin esta acción
+      if(data && data.error === 'sesion_invalida') return {};
     }catch(e){
       console.error('No se pudo leer del backend (lote):', e);
-      if(intento < 2) await new Promise(r => setTimeout(r, 700));
     }
+    if(intento < 2) await new Promise(r => setTimeout(r, 700));
   }
   return {};
+}
+
+// Lectura antigua por GET: solo para un servidor que todavía no tiene leerColecciones.
+async function kvGetManyPorGet_(keys){
+  try{
+    const res = await fetch(`${BACKEND_URL}?keys=${encodeURIComponent(keys.join(','))}&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
+    const data = await res.json();
+    if(data && data.__rateLimited__) return {};
+    return data || {};
+  }catch(e){
+    return {};
+  }
 }
 
 async function kvSet(key, value){
@@ -1684,24 +1703,27 @@ async function obtenerCredencialesClienteBackend(clienteId){
   }
 }
 
-async function verificarLoginBackend(usuarioId, hash){
+// Devuelve el id de la persona (texto) si el ingreso es correcto, o false. Se ingresa con el NOMBRE DE USUARIO: la lista
+// de usuarios ya no se descarga antes de entrar (el servidor busca el id).
+async function verificarLoginBackend(usuarioId, hash, usuario){
   ultimoErrorLogin = null;
   if(!BACKEND_URL) return false;
   try{
     const res = await fetch(BACKEND_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ accion: 'login', usuarioId, hash, token: API_TOKEN })
+      body: JSON.stringify(Object.assign({ accion: 'login', hash, token: API_TOKEN }, usuarioId ? { usuarioId } : { usuario }))
     });
     const data = await res.json().catch(() => null);
     if(data && data.ok){
       if(data.sesion) establecerSesion_(data.sesion, data.expira);
-      return true;
+      return data.usuarioId || usuarioId || false;
     }
-    ultimoErrorLogin = (data && data.error) || null;
+    ultimoErrorLogin = data ? ((data.error) || null) : 'red';
     return false;
   }catch(e){
     console.error('No se pudo verificar el login:', e);
+    ultimoErrorLogin = 'red';
     return false;
   }
 }
@@ -1988,7 +2010,9 @@ function valorPorDefectoConfig(){
   };
 }
 
-async function loadState(){
+// sinRed=true: arma el estado vacío al abrir la página (antes de ingresar no se lee nada del servidor); sin ese parámetro
+// carga las colecciones base y exige tener sesión (se llama al ingresar, desde enterAsUsuario).
+async function loadState(sinRed){
   state = {};
   const seed = seedData();
 
@@ -1997,8 +2021,8 @@ async function loadState(){
   // entre sí y eran la causa principal de la demora al entrar. Ahora: una
   // sola llamada en lote (ver kvGetMany / Code.gs).
   const llaves = COLECCIONES_ESTADO.concat(['config']);
-  const valores = await kvGetMany(llaves);
-  listaUsuariosNoCargada = !valores['usuarios'];
+  const valores = sinRed ? {} : await kvGetMany(llaves);
+  listaUsuariosNoCargada = sinRed ? false : !valores['usuarios'];
 
   COLECCIONES_ESTADO.forEach((nombre) => {
     const raw = valores[nombre];
@@ -2545,15 +2569,13 @@ function guardarLoginRecordado(usuarioVal, hash){
 async function intentarAutoLogin(){
   const recordado = leerLoginRecordado();
   if(!recordado) return false;
-  // Sin lista de usuarios no se puede validar: se conserva el dispositivo recordado.
-  if(listaUsuariosNoCargada) return false;
-  const u = state.usuarios.find(u => (u.usuario||'').toLowerCase() === recordado.usuario);
-  const ok = u && await verificarLoginBackend(u.id, recordado.hash);
-  if(!ok){
-    try{ localStorage.removeItem(RECORDAR_LOGIN_KEY); }catch(e){}
+  const idLogin = await verificarLoginBackend(null, recordado.hash, recordado.usuario);
+  if(!idLogin){
+    // Sin conexión solo falla este intento: el dispositivo sigue recordado.
+    if(ultimoErrorLogin !== 'red'){ try{ localStorage.removeItem(RECORDAR_LOGIN_KEY); }catch(e){} }
     return false;
   }
-  enterAsUsuario(u.id);
+  enterAsUsuario(idLogin);
   return true;
 }
 
@@ -2608,19 +2630,18 @@ async function checkLogin(){
   const usuarioVal = document.getElementById('loginUsuario').value.trim().toLowerCase();
   const claveVal = document.getElementById('loginClave').value;
   const errBox = document.getElementById('loginError');
-  const u = state.usuarios.find(u => (u.usuario||'').toLowerCase() === usuarioVal);
-  if(!u && listaUsuariosNoCargada){
-    mostrarErrorListaUsuarios_();
-    return;
-  }
-  if(!u){
+  if(!usuarioVal){
     errBox.textContent = 'Usuario o clave incorrectos.';
     document.getElementById('loginClave').value = '';
     return;
   }
   const hash = await sha256(claveVal);
-  const ok = await verificarLoginBackend(u.id, hash);
-  if(!ok){
+  const idLogin = await verificarLoginBackend(null, hash, usuarioVal);
+  if(!idLogin){
+    if(ultimoErrorLogin === 'red'){
+      errBox.textContent = 'No se pudo conectar con el servidor. Inténtalo de nuevo en un momento.';
+      return;
+    }
     errBox.textContent = ultimoErrorLogin === 'bloqueado'
       ? 'Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.'
       : 'Usuario o clave incorrectos.';
@@ -2628,7 +2649,7 @@ async function checkLogin(){
     return;
   }
   guardarLoginRecordado(usuarioVal, hash);
-  enterAsUsuario(u.id);
+  enterAsUsuario(idLogin);
 }
 
 // Las 7 colecciones que se cargan al entrar como un usuario: independientes
@@ -2658,8 +2679,28 @@ const NOMBRE_COLECCION_LEGIBLE = {
 };
 
 async function enterAsUsuario(id){
+  // Antes de ingresar no se descarga nada del servidor: con la sesión ya iniciada se cargan usuarios, obligaciones,
+  // reuniones, configuración, etc.
+  const appCarga = document.getElementById('app');
+  if(appCarga) appCarga.innerHTML = `<div class="gate"><div style="color:var(--text-3);">Cargando…</div></div>`;
+  await loadState();
+  if(listaUsuariosNoCargada){
+    listaUsuariosNoCargada = false;
+    olvidarSesion_();
+    currentUser = null;
+    renderGate();
+    const cajaError = document.getElementById('loginError');
+    if(cajaError) cajaError.textContent = 'No se pudieron cargar los datos. Inténtalo de nuevo en un momento.';
+    return;
+  }
   const u = state.usuarios.find(u => u.id === id);
-  if(!u) return;
+  if(!u){
+    olvidarSesion_();
+    renderGate();
+    const cajaError = document.getElementById('loginError');
+    if(cajaError) cajaError.textContent = 'Usuario o clave incorrectos.';
+    return;
+  }
   // sucursal y carterasVisibles se copian del registro completo: sin esto,
   // carterasDeUsuario(currentUser) siempre devolvía [] para los Asistentes
   // (veían su cartera vacía sin importar lo que tuvieran asignado).
@@ -8471,10 +8512,10 @@ async function leerTareasTaxBackend(){
   let sospechosa = false;
   for(let intento = 1; intento <= 3; intento++){
     try{
-      const res = await fetch(`${BACKEND_URL}?keys=tareasTax&token=${encodeURIComponent(API_TOKEN)}`, { cache: 'no-store' });
-      const data = await res.json();
-      if(data && data.__rateLimited__) return { ok: false, lista: [] };
-      const raw = data && data.tareasTax;
+      const data = await kvGetMany(['tareasTax']);
+      // Una lectura fallida llega como {} (sin la llave): se reintenta, no se toma por "no hay pendientes".
+      if(!data || !('tareasTax' in data)) throw new Error('lectura incompleta');
+      const raw = data.tareasTax;
       const lista = raw ? JSON.parse(raw) : [];
       if(Array.isArray(lista)){
         const habiaDatos = !!(state && state.tareasTax && state.tareasTax.length);
@@ -15336,7 +15377,7 @@ window.addEventListener('beforeunload', flushPendingSaves);
   document.head.appendChild(tw);
 
   document.getElementById('app').innerHTML = `<div class="gate"><div style="color:var(--text-3);">Cargando…</div></div>`;
-  await loadState();
+  await loadState(true);
   await limpiarArchivosVencidos();
   loadUF(); // no bloquea el render inicial; se muestra apenas esté lista
   loadDolar();
